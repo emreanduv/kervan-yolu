@@ -1,0 +1,5 @@
+/* Çaykara-Soğanlı yerleşimi (harita-2): OpenStreetMap katkıcıları (ODbL), Overpass API, 28 Kasım 2026.
+   Rota çevresinde 160 m içindeki 75 bina izinden özet: 80 m'lik hücrelerde bina sayısı, ortalama taban alanı (×10 m²) ve baskın yön (derece, doğu ekseninden, mod 90).
+   H = 'i,j,sayı,alan,yön;' (hücre i doğu, j kuzey; başlangıç 40.608466 K, 40.202255 D). C = camiler 'x,z,alan;' (gerçek konum, metre).
+   Binalar oyunda bu yoğunluk ve yönle kurulur; tek tek bina izleri değil, gerçek yerleşimin dokusu. */
+window.BINA_KARADENIZ2={C:'',H:'-1,-1,3,9,31;-1,-2,4,9,51;-1,-4,3,17,0;-1,-6,1,6,39;-1,0,1,11,54;-10,-19,1,8,28;-12,-19,4,7,45;-13,-20,1,8,85;-2,-1,4,9,51;-2,-2,1,11,52;-2,-4,2,10,46;-2,-7,2,10,51;-2,-8,1,8,46;-2,-9,1,12,61;-3,-4,1,14,89;-3,-7,2,11,38;-4,-10,1,4,89;-4,-11,3,10,66;-4,-9,2,9,61;-5,-10,1,9,2;-5,-11,4,11,46;-5,-12,1,10,87;-5,-9,1,6,0;-6,-10,2,10,50;-6,-15,2,10,1;-7,-14,3,6,86;-7,-15,3,8,86;-8,-11,1,7,89;0,-1,2,9,46;0,-2,5,9,63;0,-4,2,12,89;0,-6,4,8,38;1,-1,4,12,26;1,-2,1,11,51;1,-4,1,10,60'};
