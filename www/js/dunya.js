@@ -49,17 +49,18 @@ window.dunyaAdim=function(px,pz,butce,R){if(!grp)return;R=R||(MOBILE?1250:1500);
 window.dunyaKaroSay=()=>({ag:MESH.size,veri:DATA.size});
 /* parçalı ağaçlar: ≈500 örnekte (≈1,1 km) bir parça, her parçanın kendi örnekli ağları */
 /* gerçek rüzgâr santralleri: OSM'deki türbinler gerçek yerinde (rotadan 2,5 km'ye kadar) */
-function resKur(){const GR=ROTA.yol(RG().rota);if(!GR||!GR.res)return;let n=0;for(const s of GR.res.split(';')){const [e,nn]=s.split(',').map(Number);const p=GR.ileri(e,nn);const x=p[0],z=p[1];
+function resKur(){const GR=ROTA.yol(RG().rota);const PL=GR&&(GR.parca||(GR.res?[{ileri:GR.ileri,res:GR.res}]:[]));if(!PL||!PL.length)return;let n=0;const TS=[];for(const PP of PL)if(PP.res)for(const s of PP.res.split(';')){if(!s)continue;const [e,nn]=s.split(',').map(Number);TS.push(PP.ileri(e,nn))}
+ for(const p of TS){const x=p[0],z=p[1];
  const r=yakin(x,z);let d=r.rd;if(d>=999){let bd=1e18;for(let i=0;i<NS;i+=20)bd=Math.min(bd,(RS[i].x-x)**2+(RS[i].z-z)**2);d=Math.sqrt(bd)}if(d>2500||d<35)continue;
- /* saha çevresi vinç çalışma alanı: istif, indirme ve montaj hattına gerçek türbin konmaz */
- if(typeof SITE!=='undefined'&&SITE&&(Math.hypot(x-SITE.x,z-SITE.z)<180||siteMask(x,z)>0))continue;if(world.turbines.some(q=>Math.hypot(q.x-x,q.z-z)<90))continue;
+ /* saha çevresi (260 m) vinç çalışma alanı: istif, indirme ve montaj hattına, 80 m kanadın inişine gerçek türbin konmaz */
+ if(typeof SITE!=='undefined'&&SITE&&(Math.hypot(x-SITE.x,z-SITE.z)<260||siteMask(x,z)>0))continue;if(world.turbines.some(q=>Math.hypot(q.x-x,q.z-z)<90))continue;
  const t=makeTurbine();t.g.position.set(x,getH(x,z)-.5,z);obsC(x,z,3);t.g.rotation.y=Math.PI/2+.25;t.rot.rotation.z=rnd()*6;scene.add(t.g);world.rotors.push({r:t.rot,s:.7+rnd()*.35});world.turbines.push({x,z});n++}console.log('gerçek türbin',n)}
 window.agacParca=function(){try{resKur()}catch(e){console.log('res',e)}const N0=MOBILE?320:520,AD=500;const d=new THREE.Object3D(),col=new THREE.Color();const pg=pineGeo(),lg=leafGeo(),tg=new THREE.CylinderGeometry(.22,.32,2.4,5);
  const m1=P('#2f5a2c',{shininess:8}),m2=P('#3f6b30',{shininess:8}),m3=P('#5a4128');
  for(let i0=0;i0<NS;i0+=AD){const i1=Math.min(NS,i0+AD);const N=Math.max(60,Math.round(N0*(i1-i0)/AD));
   const crown=new THREE.InstancedMesh(pg,m1,N),crown2=new THREE.InstancedMesh(lg,m2,N),trunk=new THREE.InstancedMesh(tg,m3,N*2);let c1=0,c2=0,ct=0,tries=0;
   while(c1+c2<N&&tries<N*10){tries++;const i=i0+Math.floor(rnd()*(i1-i0));const off=(rnd()<.5?-1:1)*(12+Math.pow(rnd(),1.6)*380);const p=sideAt(i,off);const x=p.x+(rnd()-.5)*30,z=p.z+(rnd()-.5)*30;
-   const h=getH(x,z);if(h<3.5)continue;const rd=getRD(x,z);if(rd<(RG().cift&&off<0?21:12))continue;if(yardMask(x,z)>0.01||siteMask(x,z)>0.01||onPad(x,z))continue;if(world.turbines.some(q=>Math.hypot(q.x-x,q.z-z)<12))continue;if(DOLU.has(dk(x,z))||(window.KENT&&KENT[i]&&Math.abs(off)<120&&rnd()<.85))continue;
+   const h=getH(x,z);if(h<3.5)continue;const rd=(r0=>r0<40?Math.min(r0,yakin(x,z).rd):r0)(getRD(x,z));if(rd<(RG().cift&&off<0?21:12))continue;if(yardMask(x,z)>0.01||siteMask(x,z)>0.01||onPad(x,z))continue;/* sahanın 150 m çevresi vinç ve kanat alanı: ağaç yok */if(Math.hypot(x-SITE.x,z-SITE.z)<150)continue;if(world.turbines.some(q=>Math.hypot(q.x-x,q.z-z)<12))continue;if(DOLU.has(dk(x,z))||(window.KENT&&KENT[i]&&Math.abs(off)<120&&rnd()<.85))continue;
    if(fbm(x*.01+9,z*.01,3)<-.05&&rnd()<.8)continue;const s=.7+rnd()*.7;const pine=h>320?rnd()<.8:rnd()<.35;
    if(pine&&c1<N){d.position.set(x,h+2.4*s+3.2*s,z);d.scale.set(s,s,s);d.rotation.set(0,rnd()*6,0);d.updateMatrix();crown.setMatrixAt(c1,d.matrix);col.setHSL(.27+rnd()*.06,.45,.22+rnd()*.08);crown.setColorAt(c1,col);c1++}
    else if(c2<N){d.position.set(x,h+2.4*s+1.8*s,z);d.scale.set(s*.95,s*.85,s*.95);d.rotation.set(0,rnd()*6,0);d.updateMatrix();crown2.setMatrixAt(c2,d.matrix);col.setHSL(.2+rnd()*.08,.5,.24+rnd()*.1);crown2.setColorAt(c2,col);c2++}else continue;
@@ -79,16 +80,21 @@ let facTex=null;function cephe(){if(facTex)return facTex;const c=document.create
 function kutuGeo(kat,yatay){const g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);const uv=g.attributes.uv,n=g.attributes.normal;
  for(let k=0;k<uv.count;k++){if(Math.abs(n.getY(k))>.5){uv.setXY(k,.02,.95);continue}uv.setXY(k,uv.getX(k)*yatay,uv.getY(k)*kat)}uv.needsUpdate=true;return g}
 const RENK=['#f1e6cf','#efe2c8','#f4efe6','#e9d3b5','#f0d9c4','#e7e0d2','#ddd3c0','#f2e0cf','#e8d9b8'];
-window.yapiKur=function(){DOLU.clear();window.KENT=new Uint8Array(NS);const GR=ROTA.yol(RG().rota);if(!GR||!GR.bina)return;const Bv=GR.bina;
- const p0=GR.ileri(0,0),p1=GR.ileri(1,0);const rot=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);
+window.yapiKur=function(){DOLU.clear();window.KENT=new Uint8Array(NS);const GR=ROTA.yol(RG().rota);
+ /* iki ayaklı seferde her ayağın kendi verisi ve dönüşü; bir ayağın binası yalnız o ayağın yol kesimine yakınsa kurulur */
+ const PL=GR&&(GR.parca||(GR.bina?[{ileri:GR.ileri,bina:GR.bina}]:[]));if(!PL||!PL.length)return;
  const grup={},ekle=(key,x,z,w,d,h,ang,col)=>{(grup[key]=grup[key]||[]).push([x,z,w,d,h,ang,col])};let sn=0;
- const rh=(a,b)=>hash2(a*13+b*7+(sn++),a-b*3);
+ const rh=(a,b)=>hash2(a*13+b*7+(sn++),a-b*3);const CAMI=[];const dsm=ROADLEN/(NS-1);
+ for(const PP of PL){if(!PP.bina)continue;const Bv=PP.bina,ILR=PP.ileri;
+ const p0=ILR(0,0),p1=ILR(1,0);const rot=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);
+ const icinde=(x,z)=>{if(PL.length<2)return true;const sv=yakinIdx(x,z)*dsm;return sv>=PP.s0-60&&sv<=PP.s1+60};
+ for(const s of Bv.C.split(';')){if(!s)continue;const [e,nn,A]=s.split(',').map(Number);const p=ILR(e,nn);if(icinde(p[0],p[1]))CAMI.push([p[0],p[1],A,rot])}
  for(const s of Bv.H.split(';')){const [i,j,n,a10,ad]=s.split(',').map(Number);const A=a10*10;const kat0=n>=10?4:n>=4?2:1,kat1=n>=10?7:n>=4?4:2;
-  for(let q=0;q<n;q++){const e=(i+rh(i,j))*80,nn=(j+rh(j,i))*80;const p=GR.ileri(e,nn);const x=p[0],z=p[1];
+  for(let q=0;q<n;q++){const e=(i+rh(i,j))*80,nn=(j+rh(j,i))*80;const p=ILR(e,nn);const x=p[0],z=p[1];if(!icinde(x,z))continue;
    const big=A>800;const asp=1+rh(i+q,j)*.8;const w=Math.min(60,Math.sqrt(A*asp)),d=Math.min(60,A/w);
-   const rd=getRD(x,z);if(rd<(RG().cift&&yanOf(x,z)<0?20:12)+Math.hypot(w,d)/2)continue;if(yardMask(x,z)>.01||siteMask(x,z)>.01||onPad(x,z))continue;if(getH(x,z)<1)continue;if(DOLU.has(dk(x,z)))continue;
+   const rd=(r0=>r0<40?Math.min(r0,yakin(x,z).rd):r0)(getRD(x,z));if(rd<(RG().cift&&yanOf(x,z)<0?20:12)+Math.hypot(w,d)/2)continue;if(yardMask(x,z)>.01||siteMask(x,z)>.01||onPad(x,z))continue;if(getH(x,z)<1)continue;if(DOLU.has(dk(x,z)))continue;
    const ang=-(ad*Math.PI/180+rot)+(rh(q,i)<.5?0:Math.PI/2);const kat=big?0:Math.round(kat0+rh(q,j)*(kat1-kat0));const h=big?8+rh(i,q)*2:kat*3+.6;
-   DOLU.add(dk(x,z));ekle(big?'s':'k'+kat,x,z,w,d,h,ang,big?'#c9ccc8':RENK[Math.floor(rh(i*3,q)*RENK.length)])}}
+   DOLU.add(dk(x,z));ekle(big?'s':'k'+kat,x,z,w,d,h,ang,big?'#c9ccc8':RENK[Math.floor(rh(i*3,q)*RENK.length)])}}}
  /* parça: yol örneğine göre 500'lük gruplar */const mat={};const dm=new THREE.Object3D(),col=new THREE.Color();const parc={};
  for(const key in grup)for(const b of grup[key]){const k=Math.floor(yakinIdx(b[0],b[1])/500);((parc[k]=parc[k]||{})[key]=parc[k][key]||[]).push(b)}
  for(const k in parc){const g=new THREE.Group();for(const key in parc[k]){const L=parc[k][key];const kat=key==='s'?3:+key.slice(1);
@@ -102,7 +108,7 @@ window.yapiKur=function(){DOLU.clear();window.KENT=new Uint8Array(NS);const GR=R
   scene.add(g);PARCA.push({i0:+k*500,i1:+k*500+500,g})}
  /* camiler: gerçek konum; ışıkla değil yapı olarak (saygı kuralı: yalnız durağan yapı, etkileşim yok) */
  const tas=P('#ebe6dc',{shininess:12}),kur=P('#8d969c',{shininess:40});
- for(const s of Bv.C.split(';')){const [e,nn,A]=s.split(',').map(Number);const p=GR.ileri(e,nn);const x=p[0],z=p[1];const r=Math.sqrt(A)/2;if(getRD(x,z)<12+r*1.5)continue;
+ for(const [x,z,A,rot] of CAMI){const r=Math.sqrt(A)/2;if(getRD(x,z)<12+r*1.5)continue;
   const y=getH(x,z)-.4;const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=-rot;const b=new THREE.Mesh(new THREE.BoxGeometry(r*2,r*1.1,r*2),tas);b.position.y=r*.55;g.add(b);
   const k=new THREE.Mesh(new THREE.SphereGeometry(r*.78,18,10,0,Math.PI*2,0,Math.PI/2),kur);k.position.y=r*1.1;g.add(k);
   const mh=r*3.2;const mn=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.1,mh,10),tas);mn.position.set(r*1.25,mh/2,-r*1.25);g.add(mn);const sr=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,.6,10),tas);sr.position.set(r*1.25,mh*.78,-r*1.25);g.add(sr);

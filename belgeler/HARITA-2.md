@@ -53,7 +53,33 @@ Kural: mağazadaki sürüm (main, 1.1.4) olduğu gibi kalır. Bu dal bitip sekiz
   - `animasyon-denetimi.py`: tır sahaya gelen yolun yönünde konur (gerçek rotalarda saha her yönden gelinir; eskiden yön hep -z sayılıyordu ve Trakya'da kanat saha ofisi konteynerine değiyordu).
 - Veri kanalı notu: Open-Meteo Elevation günlük kotası ve Open-Elevation anonim aylık kotası bu gün doldu; OpenTopoData (srtm30m, 100 nokta/istek, 1 istek/sn, günde 1000 istek) kendi sekmesinden (aynı köken) çalışıyor. OSRM ve Overpass oradan da çağrılabiliyor.
 
-## Öneri: limanı rüzgâr sahasından uzak bölgeler (uygulanmadı)
+## Durum (28 Kasım 2026, gece geç): iki ayaklı seferler (Sivas, Karadeniz, Kapadokya) ve Kasaba levhaları
+- **İki ayaklı sefer uygulandı** (`js/otoyol.js`, `rota.js` → `birlestir`, veri `veri/{rota,dem,bina,res}-<bölge>{1,2}.js` + `veri/otoyol-<bölge>.js`):
+  ayak 1 limandan ilk ≈10 km gerçek rota, ayak 2 rüzgâr sahasına son ≈20 km gerçek rota (OSRM/OSM, SRTM, OSM binaları, OSM türbinleri). Aradaki otoyol oynanmaz:
+  tır gişeye gelince **otoyol aktarma ekranı** açılır (oyunun yeşil panel çizgisi; gerçek güzergâh çizgisi altın, oynanan ayaklar yeşil, tır noktası otoyolda ilerler; TR + EN).
+  Ekranda gerçek otoyol uzunluğu, bu yükün yasal hızıyla süre (ağır yük refakatle 60, öbürü 80 km/sa), motorin (L ve ₺), kariyerde takograf molası; yakıt yetmiyorsa yolda alınan motorin.
+  "Yola devam" tırı gişenin öbür yanına taşır; dönüş seferinde tersi. Yakıt ihtiyacı (`fuelNeed`) gişeden önce otoyolu da sayar; `REAL_KM` artık yalnız oynanan km.
+  - **Sivas:** Samsun Limanı → Sivas kuzeyi rüzgâr sahası; otoyol 344 km (Havza · Amasya · Tokat · Sivas). 6 gerçek türbin.
+  - **Karadeniz:** Trabzon Limanı → Soğanlı Geçidi yöresi rüzgâr sahası; aradaki 88 km (Of · Çaykara). Ayak 2 1140 m'den 2600 m'ye tırmanır; 11 gerçek türbin.
+  - **Kapadokya:** Mersin Limanı → Develi-Yahyalı (Kayseri güneyi) rüzgâr sahası; otoyol 221 km (Adana · Kozan). 50 gerçek türbin. Mersin'de deniz sağda: Hatay düzeni.
+  - Yükseklik: oyunda deniz 0 m'dedir; ayak 2 kaydırılır, en alçak noktası ayak 1'in sonuyla aynı kota gelir (yerel biçim gerçek, mutlak kot değil). Ayak 2'nin başı daha yüksekse
+    bağlantı otoyolu farkı en çok %6,5 eğimle çıkar (Kapadokya: 450 m, 7,3 km bağlantı; bağlantı oynanmaz). Kar çizgisi gişenin üstünde: liman ayağı karsız, yayla ayağı karlı.
+  - Gişe: kanopi 8,6 m (yol zarfının üstünde), kulübeler ve adalar yolun ±6,5 m dışında; gişeden önce iki yanda yeşil otoyol levhası (gerçek km).
+    Tesis, cep, hemzemin geçit, etüt engeli, EDS ve düzenleme alanı bağlantıya konmaz (`otoyolda(i,m)`).
+- **Kasaba levhası** (gerçek ad, OSM/Nominatim, 9 km'den sonraki ilk kent kesimi): Trakya Kumbağ, Marmara Edincik, Ege Hacıömerli.
+- **Bölünmüş yol (`cift`) açılmadı:** OSM yol etiketlerine göre (Overpass, 100 m örnek) bölünmüş kesim payı Trakya ≈%33 (D-110 ve 59-55), Marmara ≈%32 (D-200), Ege ≈%45 (D-550, ilk 12 km);
+  geri kalanı tek yol, köy yolu ve stabilize. `cift` bugün bütün rotaya uygulandığı için açılırsa yolun çoğu gerçeğe aykırı olur. Sıradaki iş: kesim bazlı bölünmüş yol (rota verisine kesim sınırları; şerit, refüj, bariyer, trafik ve ağaç kuralları kesime göre).
+- Genel düzeltmeler: etüt engeli firkete ve sık virajda konmaz (`sikisik`, `darViraj`), şev ve kaya taşları yolun gerçek uzaklığıyla sınanır (`yolMes`; karo ızgarası dar virajda kaba);
+  ağaç ve bina için yola uzaklık 40 m içinde kesin hesaplanır.
+- Veri kaynağı notu: Open-Meteo günlük kotası bu gün doldu; yeni ayakların hepsi SRTM 1" (OpenTopoData). Liman koordinatları OSM (Overpass harbour / Nominatim).
+- Saha kuralları (bütün bölgeler): sahaya giriş yolunun son 160 m'si düz kurulur (`duz`, Trakya ve üç yayla ayağı; dolambaçlı gerçek yol sahaya yan girince kanat saha yerleşimine taşıyordu);
+  sahanın 260 m çevresine gerçek türbin, 150 m çevresine ağaç konmaz; istif yeri kanat yarıçapı içinde kule olmayan yerdir; temel çukuru yamaçta en alçak kenara oturur.
+  Peribacaları yalnız Kapadokya yaylasında (Mersin kıyısında değil), çay bahçeleri yalnız Karadeniz sahil ayağında.
+- Zincir takma köprü tabelası 1,2 m yükseldi (alt kiriş 9,6 m): %8 eğimli dağ yolunda 8,4 m'lik kiriş yol zarfına giriyor, tabela yoldan itiliyor ve direği yola biniyordu; yeri düz ve yanında başka yol kolu olmayan kesime kayar.
+  Etüt engeli yarıçapı 40 m'den dar virajda ve yanında 16 m içinde başka yol kolu olan yerde konmaz.
+- `animasyon-denetimi.py`: tırın yönü oyunun yön kuralıyla (`h=atan2(-ileri)`) sahaya giriş yönü (önceki sürümde ters bakıyordu).
+
+## Öneri (eski, uygulandı; yukarıya bakın): limanı rüzgâr sahasından uzak bölgeler
 Sivas (Samsun Limanı → Sivas, ≈340 km), Karadeniz (Trabzon → Çaykara, ≈95 km), Kapadokya (Mersin → Niğde-Kayseri, ≈260 km) tek parça gerçek rota olarak oyuna sığmaz (bugünkü en uzun Trakya 38 km; karo dünyası ve denetimler bu boyda sınandı). Öneri:
 1. **İki ayaklı sefer:** sefer gerçek limandan başlar, liman çıkışı + ilk 8–12 km gerçek rota (kent içi, çevreyolu); sonra "otoyol aktarması" ekranı (harita üzerinde gerçek güzergâh çizgisi, gerçek süre ve mazot hesabı, takograf molası), sonra son 15–25 km gerçek rota rüzgâr sahasına (geçit, köy yolu, saha yolu). Oynanan kısım iki ayrı gerçek rota dosyası (`rota-sivas-a.js`, `rota-sivas-b.js`), ortadaki otoyol oynanmaz ama ücret, süre ve yakıt gerçek uzaklıkla sayılır (REAL_KM zaten bu mantıkta).
 2. **Seçilecek son ayaklar (yalnız açık kaynaktan doğrulanacak):** Sivas: Sivas'a yakın OSM'de işaretli bir RES kümesine son 20 km (Yıldızeli/Kangal tarafı, OSM'de türbin var mı önce Overpass ile bakılır). Karadeniz: Trabzon'dan sahile paralel değil, yaylaya çıkan dağ yolu (serpantin) gerçekte en güzel kesim; RES yoksa saha "yayla" teslim noktası olarak kalır, uydurma türbin konmaz. Kapadokya: Niğde/Kayseri yöresindeki OSM türbin kümesine son 20 km.

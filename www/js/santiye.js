@@ -88,7 +88,7 @@ function hatTemiz(i){for(let s=-HAT_L;s<=HAT_L;s+=6){if(Math.abs(s)<14)continue;
 function hatProfil(ri){const P=new Map();const yol=RY[ri]+.2;P.set(0,yol);for(const yon of[1,-1]){let y=yol;for(let s=1.25;s<=HAT_L+60;s+=1.25){const ss=s*yon;let m=0,n=0;for(let k=-16;k<=16;k+=4){const q=sideAt(ri,ss+k);m+=getH(q.x,q.z);n++}let hd=m/n+.12;if(s<7)hd=yol;y=clamp(hd,y-.025,y+.025);P.set(Math.round(ss/1.25),y)}}return P}
 function hatY(H,ss){const k=ss/1.25,a=Math.floor(k),b=a+1,f=k-a;const ya=H.prof.get(a),yb=H.prof.get(b);if(ya==null||yb==null)return RY[H.ri]+.2;return ya+(yb-ya)*f}
 function hzKur(root){HZ=null;if(!RAIL.includes(REG))return;const E=(window.ETUT&&ETUT.EN())||[];let best=-1,bs=1e9;
- for(let i=Math.round(NS*.09);i<Math.round(NS*.62);i+=2){if(VZ&&i>VZ.v0-60&&i<VZ.wi+10)continue;if(CZ&&CZ.ci&&Math.abs(i-CZ.ci)<25)continue;if(E.some(o=>Math.abs(o.i-i)<16))continue;if(PORTOPS.kantar&&Math.abs(PORTOPS.kantar.ki-i)<25)continue;if(PLAN&&((PLAN.ri&&Math.abs(PLAN.ri-i)<40)||(PLAN.ki&&Math.abs(PLAN.ki-i)<30)))continue;if(PORTOPS.dz&&Math.abs(PORTOPS.dz.i-i)<30)continue;
+ for(let i=Math.round(NS*.09);i<Math.round(NS*.62);i+=2){if(otoyolda(i,90))continue;if(VZ&&i>VZ.v0-60&&i<VZ.wi+10)continue;if(CZ&&CZ.ci&&Math.abs(i-CZ.ci)<25)continue;if(E.some(o=>Math.abs(o.i-i)<16))continue;if(PORTOPS.kantar&&Math.abs(PORTOPS.kantar.ki-i)<25)continue;if(PLAN&&((PLAN.ri&&Math.abs(PLAN.ri-i)<40)||(PLAN.ki&&Math.abs(PLAN.ki-i)<30)))continue;if(PORTOPS.dz&&Math.abs(PORTOPS.dz.i-i)<30)continue;
   const a=sideAt(i-8,0).ang,b=sideAt(i+8,0).ang;let d=Math.abs(angDiff(a,b))*20;for(const off of[-60,-35,-15,15,35,60]){const q=sideAt(i,off);d+=Math.abs(getH(q.x,q.z)-RY[i])}if(d<bs&&hatTemiz(i)){bs=d;best=i}}
  window._hzBs=bs; if(best<0||bs>HZ_ESIK)return;const ri=best,c=sideAt(ri,0),ang=c.ang;const nx=Math.cos(ang),nz=-Math.sin(ang);// yola dik doğrultu
  const g=new THREE.Group();root.add(g);const pt=(s)=>{const p=sideAt(ri,s);return p};
@@ -170,7 +170,7 @@ function kuleKur(){KULE=null;ISTIF.length=0;try{const s=world.site;if(!s)return;
  const hub=new THREE.Group();hub.position.set(0,top+2,-4.6);g.add(hub);const hb=addCyl(1.6,2.2,3.4,20,MAT.turb,0,0,0,hub);hb.rotation.x=Math.PI/2;hub.visible=false;
  const bls=[];const bg=bladeGeom(56);for(let k=0;k<3;k++){const b=new THREE.Mesh(bg,MAT.turb);b.rotation.z=k*Math.PI*2/3;b.position.z=-1;hub.add(b);b.visible=false;bls.push(b)}
  // bir sonraki türbinin temel çukuru: ankraj kafesi buraya iner, sonra beton dökülmüş temel ve ankraj civataları görünür
- const tg=new THREE.Group();{const tx=x-px*44-ax*14,tz=z-pz*44-az*14;let ym=getH(tx,tz);for(let k=0;k<12;k++){const a=k/12*Math.PI*2;ym=Math.max(ym,getH(tx+Math.cos(a)*10,tz+Math.sin(a)*10))}tg.position.set(tx,ym-.15,tz)};scene.add(tg);WOBJ.push(tg);
+ const tg=new THREE.Group();{const tx=x-px*44-ax*14,tz=z-pz*44-az*14;/* yamaçta çukur ağzı en alçak kenara oturur (yamaca gömülür, yukarı taşmaz; vinç yükü ağzına değmez) */let ym=getH(tx,tz);for(let k=0;k<12;k++){const a=k/12*Math.PI*2;ym=Math.min(ym,getH(tx+Math.cos(a)*10,tz+Math.sin(a)*10))}tg.position.set(tx,ym-.15,tz)};scene.add(tg);WOBJ.push(tg);
  const cuk=new THREE.Group();tg.add(cuk);const toprak=P('#6b5540'),beton=P('#b4b0a6'),demir=P('#5a4a3c');
  addCyl(11,11.4,4,28,toprak,0,-1.85,0,cuk);addCyl(9.6,9.6,.1,28,P('#3b2f24'),0,.2,0,cuk);for(let k=0;k<10;k++){const a=k/10*Math.PI*2;const t=rbox(3.2,1.4,2.2,.4,toprak,Math.cos(a)*12.6,.6,Math.sin(a)*12.6,cuk);t.rotation.y=-a}
  const cit=P('#e8531f');for(let k=0;k<16;k++){const a=k/16*Math.PI*2;addCyl(.05,.05,1.1,5,cit,Math.cos(a)*15,.55,Math.sin(a)*15,cuk)}
@@ -203,7 +203,7 @@ function montajBasla(tip,bitti,ind){if(!KULE){bitti();return}const m=mtKayit();p
   const pos0=parca.position.clone(),qq=parca.quaternion.clone();parca.quaternion.copy(q1||qq);const v=new THREE.Vector3(),B=new THREE.Box3();
   const dolu=()=>{parca.updateMatrixWorld(true);let d=false;parca.traverse(o=>{if(d||!o.isMesh||!o.geometry)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;
     for(const fx of[0,.5,1])for(const fy of[0,.5,1])for(const fz of[0,.5,1]){v.set(b.min.x+(b.max.x-b.min.x)*fx,b.min.y+(b.max.y-b.min.y)*fy,b.min.z+(b.max.z-b.min.z)*fz).applyMatrix4(o.matrixWorld);for(let h=-.3;h<24;h+=1.5)if(katiDunyaVar(v.x,v.y+h,v.z)){d=true;return}/* iniş sütunu da boş olmalı */}});
-   if(d)return true;B.setFromObject(parca).expandByScalar(.6);for(const x of ISTIF){if(new THREE.Box3().setFromObject(x).intersectsBox(B))return true}return false};
+   if(d)return true;B.setFromObject(parca).expandByScalar(.6);/* yük havada istif yönüne dönerken (kanat 60-80 m) yarıçapı içinde kule olmamalı */{const S=B.getSize(new THREE.Vector3()),R=Math.max(S.x,S.z)/2+6;if((world.turbines||[]).some(t=>Math.hypot(t.x-parca.position.x,t.z-parca.position.z)<R))return true}for(const x of ISTIF){if(new THREE.Box3().setFromObject(x).intersectsBox(B))return true}return false};
   let bul=false;for(let n=0;n<16&&!bul;n++){const sira=34+((ISTIF.length+n)%4)*7+Math.floor(n/4)*4,yan=14+Math.floor(n/4)*9*(n%8<4?1:-1);const hx=KP.x+(-az/al)*sira+(ax/al)*yan,hz=KP.z+(ax/al)*sira+(az/al)*yan;
    parca.position.set(hx,getH(hx,hz)+yari+.55,hz);if(!dolu()){hedef.copy(parca.position);bul=true}}
   // sıra doluysa kulenin çevresinde halka halka ara (vinç erişimi içinde)

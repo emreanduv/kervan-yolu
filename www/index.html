@@ -206,7 +206,7 @@ body.fotom #speedo,body.fotom #cl,body.fotom #cr,body.fotom #bcam,body.fotom #hS
 <div id="hPause" class="tb">II</div>
 
 <script src="iletisim.js"></script>
-<script src="veri/rota-hatay.js"></script><script src="veri/dem-hatay.js"></script><script src="veri/bina-hatay.js"></script><script src="veri/res-hatay.js"></script><script src="veri/rota-canakkale.js"></script><script src="veri/dem-canakkale.js"></script><script src="veri/bina-canakkale.js"></script><script src="veri/res-canakkale.js"></script><script src="veri/rota-trakya.js"></script><script src="veri/dem-trakya.js"></script><script src="veri/bina-trakya.js"></script><script src="veri/res-trakya.js"></script><script src="veri/rota-ege.js"></script><script src="veri/dem-ege.js"></script><script src="veri/bina-ege.js"></script><script src="veri/res-ege.js"></script><script src="veri/rota-marmara.js"></script><script src="veri/dem-marmara.js"></script><script src="veri/bina-marmara.js"></script><script src="veri/res-marmara.js"></script><script src="js/rota.js"></script>
+<script src="veri/rota-hatay.js"></script><script src="veri/dem-hatay.js"></script><script src="veri/bina-hatay.js"></script><script src="veri/res-hatay.js"></script><script src="veri/rota-canakkale.js"></script><script src="veri/dem-canakkale.js"></script><script src="veri/bina-canakkale.js"></script><script src="veri/res-canakkale.js"></script><script src="veri/rota-trakya.js"></script><script src="veri/dem-trakya.js"></script><script src="veri/bina-trakya.js"></script><script src="veri/res-trakya.js"></script><script src="veri/rota-ege.js"></script><script src="veri/dem-ege.js"></script><script src="veri/bina-ege.js"></script><script src="veri/res-ege.js"></script><script src="veri/rota-marmara.js"></script><script src="veri/dem-marmara.js"></script><script src="veri/bina-marmara.js"></script><script src="veri/res-marmara.js"></script><script src="veri/rota-kapadokya1.js"></script><script src="veri/dem-kapadokya1.js"></script><script src="veri/bina-kapadokya1.js"></script><script src="veri/res-kapadokya1.js"></script><script src="veri/rota-kapadokya2.js"></script><script src="veri/dem-kapadokya2.js"></script><script src="veri/bina-kapadokya2.js"></script><script src="veri/res-kapadokya2.js"></script><script src="veri/otoyol-kapadokya.js"></script><script src="veri/rota-karadeniz1.js"></script><script src="veri/dem-karadeniz1.js"></script><script src="veri/bina-karadeniz1.js"></script><script src="veri/res-karadeniz1.js"></script><script src="veri/rota-karadeniz2.js"></script><script src="veri/dem-karadeniz2.js"></script><script src="veri/bina-karadeniz2.js"></script><script src="veri/res-karadeniz2.js"></script><script src="veri/otoyol-karadeniz.js"></script><script src="veri/rota-sivas1.js"></script><script src="veri/dem-sivas1.js"></script><script src="veri/bina-sivas1.js"></script><script src="veri/res-sivas1.js"></script><script src="veri/rota-sivas2.js"></script><script src="veri/dem-sivas2.js"></script><script src="veri/bina-sivas2.js"></script><script src="veri/res-sivas2.js"></script><script src="veri/otoyol-sivas.js"></script><script src="js/rota.js"></script>
 <script src="lib/three.min.js"></script>
 <script>
 "use strict";
@@ -361,19 +361,19 @@ const YARD_Y=3;
 const yardMask=(x,z)=>(1-sstep(0,18,Math.max(0,Math.abs(x+5)-62)))*(1-sstep(0,18,Math.max(0,Math.abs(z-5)-50)));
 // ================= BÖLGELER (gerçek rüzgâr bölgeleri) =================
 const REGIONS={
- marmara:{rota:'marmara',name:{tr:'Marmara',en:'Marmara'},from:{tr:'Bandırma Limanı',en:'Bandırma Port'},to:{tr:'Balıkesir Yaylası',en:'Balıkesir Uplands'},
+ marmara:{rota:'marmara',kasaba:'Edincik',name:{tr:'Marmara',en:'Marmara'},from:{tr:'Bandırma Limanı',en:'Bandırma Port'},to:{tr:'Balıkesir Yaylası',en:'Balıkesir Uplands'},
   rp:[[0,40],[0,-60],[22,-200],[95,-330],[122,-470],[62,-600],[4,-730],[22,-870],[110,-990],[230,-1070],[350,-1170],[418,-1290],[432,-1360]],
   amp:70,rid:12,climb:.035,coastW:20,sea:0x1f5f7a,fee:1,
   cols:{g1:'#6f8f3e',g2:'#47692c',dry:'#a59b5c',rock:'#857a6c'}},
- ege:{rota:'ege',name:{tr:'Ege',en:'Aegean'},from:{tr:'Aliağa Limanı',en:'Aliağa Port'},to:{tr:'Bergama Tepeleri',en:'Bergama Hills'},
+ ege:{rota:'ege',kasaba:'Hacıömerli',name:{tr:'Ege',en:'Aegean'},from:{tr:'Aliağa Limanı',en:'Aliağa Port'},to:{tr:'Bergama Tepeleri',en:'Bergama Hills'},
   rp:[[0,40],[0,-60],[26,-170],[105,-250],[200,-240],[262,-312],[244,-420],[170,-492],[156,-600],[232,-676],[344,-668],[452,-728],[480,-842],[414,-934],[380,-1044],[436,-1142],[548,-1182],[636,-1268],[650,-1392]],
   amp:96,rid:20,climb:.03,coastW:30,sea:0x17708f,fee:1.12,olive:1,village:1,
   cols:{g1:'#8c9a52',g2:'#5f7238',dry:'#bda86e',rock:'#a49580'}},
- sivas:{name:{tr:'İç Anadolu',en:'Central Anatolia'},from:{tr:'Samsun Limanı',en:'Samsun Port'},to:{tr:'Sivas Yaylası',en:'Sivas Plateau'},
+ sivas:{rota:'sivas',name:{tr:'İç Anadolu',en:'Central Anatolia'},from:{tr:'Samsun Limanı',en:'Samsun Port'},to:{tr:'Sivas Yaylası',en:'Sivas Plateau'},
   rp:[[0,40],[0,-70],[40,-200],[130,-300],[160,-430],[120,-560],[170,-690],[280,-760],[390,-850],[420,-980],[360,-1100],[400,-1230],[510,-1300],[600,-1400],[610,-1500]],
   amp:62,rid:14,climb:.07,coastW:18,sea:0x24506a,fee:1.18,snow:1,snowLine:22,
   cols:{g1:'#6f8a4a',g2:'#4c6a33',dry:'#9c9360',rock:'#7b7670'}},
- trakya:{rota:'trakya',name:{tr:'Trakya',en:'Thrace'},from:{tr:'Tekirdağ Limanı',en:'Tekirdağ Port'},to:{tr:'Ganos Dağı',en:'Mount Ganos'},
+ trakya:{rota:'trakya',kasaba:'Kumbağ',name:{tr:'Trakya',en:'Thrace'},from:{tr:'Tekirdağ Limanı',en:'Tekirdağ Port'},to:{tr:'Ganos Dağı',en:'Mount Ganos'},
   rp:[[0,40],[0,-80],[58,-230],[176,-330],[318,-384],[456,-470],[520,-620],[484,-782],[520,-944],[600,-1080],[640,-1240],[622,-1400],[640,-1520]],
   amp:30,rid:5,climb:.055,coastW:10,sea:0x2a6a8a,fee:1.1,fields:1,wind:1,
   cols:{g1:'#8fa04c',g2:'#6c8838',dry:'#c9b46a',rock:'#8a8070'}}};
@@ -385,6 +385,8 @@ const INV={marmara:['Jisanerya','Fenak Enerji'],ege:['Darlem Enerji','Lurzo Ener
 const RES={marmara:{tr:'Balıkesir RES',en:'Balıkesir Wind Farm'},ege:{tr:'Bergama RES',en:'Bergama Wind Farm'},sivas:{tr:'Sivas RES',en:'Sivas Wind Farm'},trakya:{tr:'Ganos RES',en:'Ganos Wind Farm'}};
 let REG='marmara',BUILT_REG=null,RPTS=REGIONS.marmara.rp;const RG=()=>REGIONS[REG];
 const ROADLENS={};const HOBS=[];let VZ=null,CZ=null;
+/* iki ayaklı seferde otoyol bağlantısı (gişe) RS[AKT.a..AKT.b]: oynanmaz, aktarma ekranıyla geçilir; tesis, cep, geçit, engel, kamera buraya konmaz */
+let AKT=null;function otoyolda(i,m){return !!(AKT&&i>AKT.a-(m||0)&&i<AKT.b+(m||0))}
 let NS=700;let RS=[],RY,ROADLEN=0,SITE,SITE_Y;
 const siteMask=(x,z)=>1-sstep(48,78,Math.hypot(x-SITE.x,z-SITE.z));
 const world={turbines:[],rotors:[],lights:[],markers:[],boards:[],clouds:[]};
@@ -397,7 +399,7 @@ let PLAN={},PADS=[];
 function onPad(x,z){for(const pd of PADS)if(Math.hypot(x-pd.x,z-pd.z)<pd.r0+4)return true;return false}
 function stPlan(){const avoid=[];if(RG().village){let best=-1,bi=300;for(let i=230;i<470;i++){const a=RS[i-12],b=RS[i],c=RS[i+12];const a1=Math.atan2(b.x-a.x,b.z-a.z),a2=Math.atan2(c.x-b.x,c.z-b.z);const k=Math.abs(angDiff(a2,a1));if(k>best){best=k;bi=i}}avoid.push(bi-26,bi,bi+26,bi+72,Math.max(60,bi-74))}
  if(RG().snow){const sl=RG().snowLine;let ci=NS-1;for(let i=40;i<NS;i++){if(RY[i]>sl-4){ci=i;break}}const c=Math.max(60,ci-18);avoid.push(c,Math.min(NS-80,c+120))}
- const free=(i,m)=>avoid.every(a=>Math.abs(a-i)>m)&&i>70&&i<NS-70&&Math.abs(RY[Math.min(NS-1,i+25)]-RY[Math.max(0,i-25)])<4;const pick=(f,m)=>{const c=Math.round(NS*f);for(let k=0;k<160;k+=6){if(free(c+k,m))return c+k;if(free(c-k,m))return c-k}return c};
+ const free=(i,m)=>avoid.every(a=>Math.abs(a-i)>m)&&!otoyolda(i,m+40)&&i>70&&i<NS-70&&Math.abs(RY[Math.min(NS-1,i+25)]-RY[Math.max(0,i-25)])<4;const pick=(f,m)=>{const c=Math.round(NS*f);for(let k=0;k<160;k+=6){if(free(c+k,m))return c+k;if(free(c-k,m))return c-k}return c};
  const ri=pick(.5,48);avoid.push(ri);const ki=pick(.22,36);PLAN={ri,ki};PADS=[];
  const pm=sideAt(ri,26);PADS.push({x:pm.x,z:pm.z,y:RY[ri]+.02,r0:36,r1:56});const pk=sideAt(ki,10.5);PADS.push({x:pk.x,z:pk.z,y:RY[ki]+.02,r0:17,r1:30})}
 function groundTex(){if(!TEX.ground){TEX.ground=ctex(256,256,(g,w,h)=>{g.fillStyle='#e9e9e4';g.fillRect(0,0,w,h);for(let i=0;i<5200;i++){const x=Math.random()*w,y=Math.random()*h,l=150+Math.random()*105|0;g.fillStyle=`rgba(${l},${l},${l-12},${.25+Math.random()*.35})`;g.fillRect(x,y,1+Math.random()*2,1+Math.random()*2)}g.lineWidth=1;for(let i=0;i<900;i++){const x=Math.random()*w,y=Math.random()*h,l=Math.random()<.5?205:255;g.strokeStyle=`rgba(${l},${l},${l-20},.35)`;g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*3,y-3-Math.random()*5);g.stroke()}for(let i=0;i<40;i++){const x=Math.random()*w,y=Math.random()*h,r=6+Math.random()*16;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(160,150,130,.28)');gr.addColorStop(1,'rgba(160,150,130,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}},true);TEX.ground.anisotropy=8}}
@@ -406,7 +408,7 @@ function buildWorld(){
  const GR=RG().rota&&window.ROTA&&ROTA.yol(RG().rota);TILED=!!GR;
  const GP=GR?(GR.bag||[]).map(p=>new THREE.Vector3(p[0],0,p[1])).concat(GR.x.map((x,i)=>new THREE.Vector3(x,0,GR.z[i]))):null;const curve=GR?new THREE.CatmullRomCurve3(GP,false,'centripetal'):new THREE.CatmullRomCurve3(RPTS.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'catmullrom',0.5);
  if(GR)NS=Math.round(curve.getLength()/2.2)+1;else NS=700;
- RS=curve.getSpacedPoints(NS-1);ROADLEN=curve.getLength();ROADLENS[REG]=ROADLEN;SITE=RS[NS-1];
+ RS=curve.getSpacedPoints(NS-1);ROADLEN=curve.getLength();ROADLENS[REG]=ROADLEN;SITE=RS[NS-1];AKT=null;if(GR&&GR.ara){const yk=p=>{let bi=0,bd=1e18;for(let i=0;i<NS;i++){const d=(RS[i].x-p[0])**2+(RS[i].z-p[1])**2;if(d<bd){bd=d;bi=i}}return bi};AKT={a:yk(GR.ara.a),b:yk(GR.ara.b),ara:GR.ara,oto:GR.otoyol};AKT.m=Math.round((AKT.a+AKT.b)/2)}
  RY=new Float32Array(NS);if(GR){const ss=new Float32Array(NS);for(let i=1;i<NS;i++)ss[i]=ss[i-1]+RS[i].distanceTo(RS[i-1]);/* bağlantı yolu boyunca gerçek rotanın ilk yüksekliği */let s0=0;if(GR.bag){let bi=0,bd=1e9;for(let i=0;i<NS;i++){const d=(RS[i].x-GR.x[0])**2+(RS[i].z-GR.z[0])**2;if(d<bd){bd=d;bi=i}}s0=ss[bi]}const pr=ROTA.profil(RG().rota,ss.map(v=>Math.max(0,v-s0)));for(let i=0;i<NS;i++)RY[i]=lerp(pr[i],YARD_Y,yardMask(RS[i].x,RS[i].z))}else for(let i=0;i<NS;i++){const p=RS[i];RY[i]=lerp(natural(p.x,p.z),YARD_Y,yardMask(p.x,p.z))}
  if(!GR)for(let pass=0;pass<3;pass++){const tmp=RY.slice();for(let i=0;i<NS;i++){let s=0,n=0;for(let k=-22;k<=22;k++){const q=clamp(i+k,0,NS-1);s+=tmp[q];n++}RY[i]=s/n}}
  const ds=ROADLEN/(NS-1),gmax=(GR?ROTA.EGIM:0.065)*ds;
@@ -452,7 +454,7 @@ function buildWorld(){
  const reflM=new THREE.MeshBasicMaterial({color:0xff9a1a});const refl=new THREE.InstancedMesh(new THREE.BoxGeometry(.2,.14,.2),reflM,NS);
  for(let i=4;i<NS-4;i+=4){if(yardMask(RS[i].x,RS[i].z)>.1||siteMask(RS[i].x,RS[i].z)>.1)continue;const a=RS[i-1],b=RS[i+1];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz);const nx=-tz/l,nz=tx/l;for(const s of(RG().cift?[1]:[1,-1])){if(pc>=NS)break;const x=RS[i].x+nx*s*6,z=RS[i].z+nz*s*6;const y=getH(x,z);dm.position.set(x,y+.5,z);dm.updateMatrix();posts.setMatrixAt(pc,dm.matrix);dm.position.y=y+.85;dm.updateMatrix();refl.setMatrixAt(pc,dm.matrix);pc++}}
  posts.count=refl.count=pc;posts.castShadow=true;scene.add(posts);scene.add(refl);
- buildPort();buildSite();buildTurbines();if(RG().village)buildVillage();if(RG().snow)buildSnowStuff();buildTrafficSigns();buildPortOps();if(RG().village)buildAktarma();buildDuzenleme();buildMola();buildKantar();if(TILED)agacParca();else if(RG().olive)buildTreesEge();else if(RG().fields)buildFields();else buildTrees();buildRoadside();if(GR&&RG().cift)ciftTemizle();
+ buildPort();buildSite();buildTurbines();if(RG().village)buildVillage();if(RG().snow)buildSnowStuff();buildTrafficSigns();buildPortOps();if(RG().village)buildAktarma();buildDuzenleme();buildMola();buildKantar();if(TILED)agacParca();if(window.OTOYOL)OTOYOL.kur();else if(RG().olive)buildTreesEge();else if(RG().fields)buildFields();else buildTrees();buildRoadside();if(GR&&RG().cift)ciftTemizle();
 }
 
 function drawSiteSign(inv,oem){const w=world.siteSign;if(!w)return;const g=w.c.getContext('2d');g.fillStyle='#f4f2ea';g.fillRect(0,0,1024,512);g.fillStyle='#14532d';g.fillRect(0,0,1024,150);g.fillStyle='#fff';g.textAlign='center';g.font='800 92px "Barlow Condensed",sans-serif';g.fillText(inv.toUpperCase(),512,112);
@@ -518,7 +520,7 @@ function buildAktarma(){if(!VZ)return;const ai=Math.max(60,VZ.v0-48);const p=sid
  const sp=sideAt(ai-14,8.6),sy=getH(sp.x,sp.z);const sgg=new THREE.Group();sgg.position.set(sp.x,sy,sp.z);sgg.rotation.y=sp.ang+Math.PI;scene.add(sgg);addBox(.15,3.6,.15,MAT.steel,-2.6,1.8,0,sgg);addBox(.15,3.6,.15,MAT.steel,2.6,1.8,0,sgg);sg.position.set(0,3.4,0);sgg.add(sg);
  for(const k of[-8,-3,3,8])worker(g,k>0?-4:-6,k,Math.PI/2);for(let z=-18;z<=18;z+=6)coneAt(g,-10,0,z);
  const rgP=sideAt(ai,LANE);PORTOPS.ak={ai,g,tur,bm,hook,tip,x:rgP.x,z:rgP.z,cr}}
-function buildDuzenleme(){const f=DUZ_REG[REG];if(f==null){PORTOPS.dz=null;return}let i=Math.round(NS*f);if(VZ&&Math.abs(i-VZ.v0)<40)i=VZ.v0-90;
+function buildDuzenleme(){const f=DUZ_REG[REG];if(f==null){PORTOPS.dz=null;return}let i=Math.round(NS*f);if(otoyolda(i,80))i=AKT.b+120;if(VZ&&Math.abs(i-VZ.v0)<40)i=VZ.v0-90;
  // en keskin viraj (yakın çevrede)
  let best=i,bk=0;for(let k=i-30;k<=i+30;k++){const a=sideAt(k-6,0).ang,b=sideAt(k+6,0).ang;const d=Math.abs(angDiff(a,b));if(d>bk){bk=d;best=k}}i=best;
  const g=new THREE.Group();scene.add(g);for(let k=-10;k<=10;k+=2){const s=sideAt(i+k,-8.2),y=getH(s.x,s.z);coneAt(g,s.x,y,s.z)}
@@ -625,7 +627,7 @@ const DIZEL_TL=89,TANK_L=800,REAL_KM={marmara:105,ege:55,sivas:340,trakya:65};
 const TON={nasel:90,hub:38,aktarma:56,ankraj:24,konteyner:24,kasa:12,kule:64,kanat:28.5,yedek:6,donus:0};
 function lPerKm(){const t=G&&G.job?G.job.type:'donus';return t==='donus'?.32:HEAVY.includes(t)?.6:.42}
 function routeKm(){return REAL_KM[REG]||80}
-function fuelNeed(i){return Math.max(0,(NS-1-i)/(NS-1))*routeKm()*lPerKm()}
+function fuelNeed(i){/* iki ayaklı seferde gişeden önce otoyolun yakıtı da hesaba girer */return Math.max(0,(NS-1-i)/(NS-1))*routeKm()*lPerKm()+(AKT&&AKT.oto&&i<AKT.a?AKT.oto.km*lPerKm():0)}
 function fuelInit(){const need=fuelNeed(0),r=hash2((G.job&&G.job.n)||7,REG.length*13);G.fuel=mode==='free'?TANK_L/2:Math.min(TANK_L,Math.round(need*(.45+r*.45)+30));G.fuelTL=0;G.fuelW=0;G.fuelOut=null;G.kantarOk=false;G.kantarF=0;G.kantarH=0;G.fuelHint=0;G.fuelT=null}
 function stopRing(col,txt){const g=new THREE.Group();const rm=new THREE.Mesh(new THREE.RingGeometry(3.4,4.1,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.9,side:THREE.DoubleSide}));rm.rotation.x=-Math.PI/2;rm.position.y=.3;g.add(rm);
  const bm=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,9,10,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,depthWrite:false}));bm.position.y=4.8;g.add(bm);
@@ -713,7 +715,7 @@ function limTex(n){return ctex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.beginPath(
 function buildTrafficSigns(){CAMS.length=0;const post=(i,off,mat,w,h,y)=>{const p=sideAt(i,off);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);addBox(.12,y,.12,MAT.steel,0,y/2,0,g);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.y=y+h/2-.1;g.add(m);obsC(p.x,p.z,.5);return g};
  let prev=null;for(let i=2;i<NS-2;i++){const l=baseLimit(i);if(l!==prev){if(prev!==null||i<5){const n=l;post(Math.max(3,i),6.4,new THREE.MeshBasicMaterial({map:limTex(n),transparent:true,side:THREE.DoubleSide}),1.2,1.2,2.4)}prev=l}}
  // EDS (elektronik denetleme) kameraları: tabela + direk
- for(const f of[.33,.68]){let i=Math.round(NS*f);if(VZ&&i>VZ.v0-20&&i<VZ.wi+10)i=VZ.wi+20;if(CZ&&Math.abs(i-CZ.ci)<20)i=CZ.ci+30;CAMS.push(i);
+ for(const f of[.33,.68]){let i=Math.round(NS*f);if(otoyolda(i,60))i=AKT.b+80;if(VZ&&i>VZ.v0-20&&i<VZ.wi+10)i=VZ.wi+20;if(CZ&&Math.abs(i-CZ.ci)<20)i=CZ.ci+30;CAMS.push(i);
   post(i-40,6.4,new THREE.MeshBasicMaterial({map:signTex(L==='tr'?'EDS · Hız kontrolü':'Speed camera'),side:THREE.DoubleSide}),3.2,1.2,2.6);
   const p=sideAt(i,6.8);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);addCyl(.12,.16,6,8,MAT.steel,0,3,0,g);addBox(1.6,.12,.12,MAT.steel,-.7,5.9,0,g);addBox(.55,.45,.8,P('#e8e8e4',{shininess:60}),-1.4,5.7,0,g);addBox(.3,.3,.06,MAT.glass,-1.4,5.7,-.42,g);obsC(p.x,p.z,.6)}}
 const CAMS=[];
@@ -818,14 +820,14 @@ function windStep(dt){if(!RG().wind||!G){G&&(G.wind=0);return}const t=G.t;let ba
 function windArea(){if(!G)return 0;const ty=G.job.type;return WIND_AREA[ty]!==undefined?WIND_AREA[ty]:.3}
 function windLat(sp){if(!RG().wind||!G||!G.wind)return 0;return Math.max(0,G.wind-9)**2*.03*windArea()*Math.min(1.6,sp/14)}
 // ---- İç Anadolu (Sivas): zincir takma cebi, ağıl, Kangal köpekleri, kar yağışı
-function buildSnowStuff(){const sl=RG().snowLine;let ci=NS-1;for(let i=40;i<NS;i++){if(RY[i]>sl-4){ci=i;break}}CZ={ci:Math.min(NS-90,Math.max(60,ci-18))};
+function buildSnowStuff(){const sl=RG().snowLine;let ci=NS-1;for(let i=40;i<NS;i++){if(RY[i]>sl-4){ci=i;break}}CZ={ci:Math.min(NS-90,Math.max(60,ci-18))};if(otoyolda(CZ.ci,40))CZ.ci=AKT.b+60;/* köprü tabela (direkler ±7,6 m) düz kesimde durur: virajda direk yola biner */{const R=i=>{const a=RS[Math.max(0,i-12)],b=RS[i],c=RS[Math.min(NS-1,i+12)];const ab=Math.hypot(b.x-a.x,b.z-a.z),bc=Math.hypot(c.x-b.x,c.z-b.z),ca=Math.hypot(a.x-c.x,a.z-c.z);const ar=Math.abs((b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x))/2;return ar<1e-6?1e9:ab*bc*ca/(4*ar)};const ayak=i=>[-7.6,7.6].every(o=>{const p=sideAt(i,o);for(let j=Math.max(0,i-400);j<Math.min(NS,i+400);j++){if(Math.abs(j-i)<6)continue;if((RS[j].x-p.x)**2+(RS[j].z-p.z)**2<64)return false}return true});for(let k=0;k<400&&CZ.ci+k<NS-90;k+=2){const ok=[-30,-26,-22].every(d=>R(CZ.ci+k+d)>120)&&ayak(CZ.ci+k-26);if(ok){CZ.ci+=k;break}}}
  const sgn=(i,txt,off)=>{const p=sideAt(i,off);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);addBox(.15,3.6,.15,MAT.steel,0,1.8,0,g);const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.8,1.35),new THREE.MeshBasicMaterial({map:signTex(txt),side:THREE.DoubleSide}));pl.position.y=3.7;g.add(pl);obsC(p.x,p.z,.6)};
  sgn(CZ.ci-45,L==='tr'?'Zincir takma alanı 150 m':'Chain-up area 150 m',7.8);sgn(CZ.ci-45,L==='tr'?'Zincir takma alanı 150 m':'Chain-up area 150 m',-7.8);
  // yolun üstünde köprü tabela (gelen tıra bakar)
  {const q=sideAt(CZ.ci-26,0);const gy=getH(q.x,q.z);const g=new THREE.Group();g.position.set(q.x,gy,q.z);g.rotation.y=q.ang+Math.PI;scene.add(g);const gm=P('#d8dadc',{shininess:60});
-  for(const x of[-7.6,7.6]){addCyl(.25,.3,10,8,gm,x,5,0,g)}addBox(15.6,.35,.35,gm,0,9.8,0,g);addBox(15.6,.35,.35,gm,0,8.4,0,g);
+  /* gerçek dağ yolunda (%8 eğim) kirişin altı yol zarfının (7,8 m) üstünde kalsın: alt kiriş 9,6 m */for(const x of[-7.6,7.6]){addCyl(.25,.3,11.2,8,gm,x,5.6,0,g)}addBox(15.6,.35,.35,gm,0,11,0,g);addBox(15.6,.35,.35,gm,0,9.6,0,g);
   const bc=document.createElement('canvas');bc.width=1024;bc.height=256;const bx=bc.getContext('2d');bx.fillStyle='#1f5d9c';bx.fillRect(0,0,1024,256);bx.strokeStyle='#fff';bx.lineWidth=10;bx.strokeRect(10,10,1004,236);bx.fillStyle='#fff';bx.textAlign='center';bx.font='800 96px "Barlow Condensed",sans-serif';bx.fillText(L==='tr'?'ZİNCİR TAKMA ALANI':'CHAIN-UP AREA',512,120);bx.font='600 58px "Barlow Condensed",sans-serif';bx.fillText(L==='tr'?'Mavi halkada dur · Zincir tak':'Stop in the blue ring · Fit chains',512,204);
-  const bm=new THREE.Mesh(new THREE.PlaneGeometry(11,2.75),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(bc),side:THREE.DoubleSide}));bm.position.set(0,10.3,0);g.add(bm);
+  const bm=new THREE.Mesh(new THREE.PlaneGeometry(11,2.75),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(bc),side:THREE.DoubleSide}));bm.position.set(0,11.5,0);g.add(bm);
   for(const x of[-7.6,7.6]){const q2=sideAt(CZ.ci-26,x);obsC(q2.x,q2.z,.5)}}
  // dubalar
  const dm=P('#ff6a1a',{shininess:30}),dw=P('#ffffff');for(let i=CZ.ci-14;i<=CZ.ci+14;i+=4)for(const sd of[-5.6,12.2]){const q=sideAt(i,sd);const y=getH(q.x,q.z);const c=new THREE.Group();c.position.set(q.x,y,q.z);scene.add(c);addCyl(.06,.28,.75,8,dm,0,.38,0,c);addCyl(.12,.19,.14,8,dw,0,.45,0,c)}
@@ -1453,7 +1455,7 @@ function bladeLogic(dt){chainLogic(dt);if(aktarmaLogic(dt))return;if(!bladeOn())
  if(VZ){const i=roadIdx(v);
   if(G.blT<.5&&(G.lifter||!needLift())&&i>VZ.v0-60&&i<VZ.v0+2&&G.warnT<=0){toast(T('t_village'),'#ffe08a',2.4);G.warnT=3;coach('lifter')}
   if(G.blT>.5&&i>VZ.v1&&i<VZ.wi-2&&G.warnT<=0){toast(T('t_wire'),'#ffe08a',2.4);G.warnT=3}}}
-function driveLogic(dt){const v=truck.v;const sp=Math.abs(v.speed);G.dist+=sp*dt;bladeLogic(dt);trafficRules(dt);
+function driveLogic(dt){const v=truck.v;const sp=Math.abs(v.speed);G.dist+=sp*dt;if(window.OTOYOL&&OTOYOL.adim(dt))return;bladeLogic(dt);trafficRules(dt);
  if(G.bhitT>0||(v.ice&&!G.chain)||G.chT>0){if(G.bhitT>0)G.bhitT-=dt;G.stuckT=0;if(actFn===rescue&&v.ice)setAct(null)}else if((mode==='free'||G.strapped)&&(input.gas||input.brake)&&sp<.3)G.stuckT=(G.stuckT||0)+dt;else if(sp>1)G.stuckT=0;if(G.stuckT===0&&actFn===rescue)setAct(null);
  if(G.stuckT>2.5&&(!actFn||actFn.blade&&!actFn.dozer&&!actFn.chain&&!actFn.man)){setAct(T('rescue'),rescue);return}/* dozer, zincir ve manevra düğmesinin üstüne kurtarma yazılmaz: o yerin kendi çözümü öndedir */
  if(mode==='free'){portLogic(dt);if(yakitLogic(dt))return;G.score=Math.floor(G.dist/100)+(G.bonus||0);freeLogic();return}
@@ -1699,6 +1701,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/santiye.js"></script>
 <script src="js/cep.js"></script>
 <script src="js/dunya.js"></script>
+<script src="js/otoyol.js"></script>
 <script src="js/kati.js"></script>
 <script src="js/bildirim.js"></script>
 </body>
