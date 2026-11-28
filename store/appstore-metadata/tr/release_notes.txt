@@ -1,4 +1,5 @@
-1.1.7:
-- Vinç bağlaması gerçek oldu: kanca yükün ağırlık merkezinin üstünde, kaldırma kirişi ve dört sapanla kaldırılır.
-- Takılma yok: saha rampasında geri manevra halkasını geçince manevra düğmesi durduğun yerde çıkar; en ağır yükle de yokuşlar sürünme vitesinde çıkılır.
-- Çamurlu saha yolunda dozer çamurun başladığı yerde çağrılabilir; aynı yerde iki kez kalırsan çekici seni ileri çeker.
+1.1.8:
+- Yeni haritalar, gerçek yollar: sekiz bölgenin hepsi artık gerçek güzergâhta. Tekirdağ'dan Ganos Dağı'na, Bandırma'dan Edincik'e, Aliağa'dan Yuntdağı'na, Karabiga'dan Biga'ya, İskenderun'dan Belen'e.
+- Gerçek arazi yüksekliği, gerçek yerleşim izleri, camiler ve yol boyundaki gerçek rüzgâr türbinleri.
+- Uzak sahalarda iki ayaklı sefer: limandan çıkış ve sahaya tırmanış sürülür, aradaki otoyol aktarma ekranında gerçek km, süre ve motorinle geçilir (Samsun-Sivas, Trabzon-Soğanlı, Mersin-Develi).
+- Gerçek adlı kasaba levhaları; dağ yollarında daha güvenli etüt engelleri ve saha yerleşimi.

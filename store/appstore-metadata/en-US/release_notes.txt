@@ -1,4 +1,5 @@
-1.1.7:
-- Realistic crane rigging: the hook sits above the load centre of gravity, lifting with a spreader beam and four slings.
-- No more getting stuck: after passing the reverse-manoeuvre ring, the button appears where you stop; even the heaviest load crawls up every grade.
-- On a muddy site road the dozer can be called where the mud starts; stuck twice in the same place, a tow truck pulls you ahead.
+1.1.8:
+- New maps on real roads: all eight regions now follow real routes. Tekirdag to Mount Ganos, Bandirma to Edincik, Aliaga to Yuntdag, Karabiga to Biga, Iskenderun to Belen.
+- Real terrain elevation, real town footprints, mosques and the real wind turbines along the way.
+- Two-leg hauls to far-off sites: you drive out of the port and up to the site, while the motorway in between is a transfer screen with real distance, time and diesel (Samsun-Sivas, Trabzon-Soganli, Mersin-Develi).
+- Town signs with real names; safer route-survey obstacles and site layouts on mountain roads.
