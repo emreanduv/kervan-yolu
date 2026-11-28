@@ -20,7 +20,9 @@ def patch(p,body):
 build=None
 MIN=int(os.environ.get('MIN_BUILD') or (open('store/DERLEME').read().strip() if os.path.exists('store/DERLEME') else 0) or 0)
 print('beklenen derleme no ≥',MIN)
-for i in range(70):
+# Zamanlanmış çalışmada uzun bekleme yok (Actions dakikası): tek bakış, olmuyorsa çık
+HIZLI=os.environ.get('GITHUB_EVENT_NAME')=='schedule'
+for i in range(1 if HIZLI else 70):
     d=get('/builds',**{'filter[app]':APP,'sort':'-uploadedDate','limit':1})['data']
     if d and int(d[0]['attributes']['version'])<MIN: print('derleme',MIN,'henüz görünmüyor'); time.sleep(60); continue
     if d:
@@ -28,7 +30,9 @@ for i in range(70):
         if st=='VALID': build=d[0]; break
         if st in ('FAILED','INVALID'): raise SystemExit('Derleme işlenemedi: '+st)
     time.sleep(60)
-if not build: raise SystemExit('Derleme 70 dakikada işlenmedi')
+if not build:
+    if HIZLI: print('derleme hazır değil; sonraki zamanlanmış bakışta'); raise SystemExit(0)
+    raise SystemExit('Derleme 70 dakikada işlenmedi')
 bid=build['id']
 # 2) ihracat uyumu (şifreleme yok)
 if build['attributes'].get('usesNonExemptEncryption') is None:
@@ -88,9 +92,10 @@ except Exception as e: print('dahili grup kurulamadı:',e)
 # 7) derlemeyi gruba ver + incelemeye gönder
 post(f'/betaGroups/{gid}/relationships/builds',{'data':[{'type':'builds','id':bid}]})
 # Aynı sürümde başka derleme beta incelemesindeyse (ANOTHER_BUILD_IN_REVIEW) o bitene kadar bekle ve yeniden dene
-for den in range(13):
+for den in range(1 if HIZLI else 13):
     r=post('/betaAppReviewSubmissions',{'data':{'type':'betaAppReviewSubmissions','relationships':{'build':{'data':{'type':'builds','id':bid}}}}})
     print('beta incelemesi',r.status_code)
     if r.status_code<400 or 'ANOTHER_BUILD_IN_REVIEW' not in r.text: break
+    if HIZLI: print('önceki derleme incelemede; sonraki zamanlanmış bakışta'); break
     print('önceki derleme incelemede; 5 dk sonra yeniden…'); time.sleep(300)
 print('✓ Bitti: derleme',build['attributes']['version'],'→',GRUP)

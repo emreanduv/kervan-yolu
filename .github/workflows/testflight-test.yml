@@ -8,7 +8,7 @@ on:
     types: [completed]
   workflow_dispatch:
   schedule:
-    - cron: '23 */2 * * *'   # önceki derleme beta incelemesindeyse sonrakini yeniden göndermek için
+    - cron: '23 */6 * * *'   # önceki derleme beta incelemesindeyse sonrakini yeniden göndermek için
   push:
     branches: [main]
     paths: ['store/DERLEME', '.github/workflows/testflight-test.yml']
@@ -21,7 +21,7 @@ jobs:
   ac:
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: ${{ github.event_name == 'schedule' && 5 || 75 }}
     steps:
       - uses: actions/checkout@v4
       - run: pip install pyjwt cryptography requests
