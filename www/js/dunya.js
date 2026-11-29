@@ -10,7 +10,17 @@
 'use strict';
 const TS=320,SG=10,NQ=TS/SG+1;const DATA=new Map(),MESH=new Map();let grp=null,BK=null;const BKS=50;
 const PARCA=[];let sonT=0;
-function bkKur(){BK=new Map();for(let i=0;i<NS;i++){const k=Math.floor(RS[i].x/BKS)+','+Math.floor(RS[i].z/BKS);let a=BK.get(k);if(!a)BK.set(k,a=[]);a.push(i)}}
+/* Yol üstünde yükseklik yolun kendisidir (Zemin kuralı): 10 m'lik karo ızgarası virajlı rampada, özellikle iç içe kıvrımlarda (öteki kolun yüksekliği
+   karışıyordu) tekerleği yol şeridinin 1-2 m altına/üstüne koyuyordu. Şeridin üstünde (yol ekseninden ±6 m, çift yolda ±17,6 m) yükseklik en yakın yol
+   parçasının RY'sinden doğrusal, kenarda 2 m'de karo yüksekliğine geçer (cep ve tesis zeminleri karoda kalır). */
+const YKS=8;let YK=null;
+function ykKur(){YK=new Map();for(let i=0;i<NS;i++){const k=Math.floor(RS[i].x/YKS)*100003+Math.floor(RS[i].z/YKS);let a=YK.get(k);if(!a)YK.set(k,a=[]);a.push(i)}}
+function yolY(x,z){if(!YK)return null;const cx=Math.floor(x/YKS),cz=Math.floor(z/YKS);let bd=1e18,bk=-1;
+ for(let a=cx-1;a<=cx+1;a++)for(let b=cz-1;b<=cz+1;b++){const l=YK.get(a*100003+b);if(!l)continue;for(const i of l){const d=(RS[i].x-x)**2+(RS[i].z-z)**2;if(d<bd){bd=d;bk=i}}}
+ if(bk<0)return null;let best=null;for(const a of[bk-1,bk]){if(a<0||a+1>=NS)continue;const p=RS[a],q=RS[a+1],ux=q.x-p.x,uz=q.z-p.z,L2=ux*ux+uz*uz;if(!L2)continue;const t=clamp(((x-p.x)*ux+(z-p.z)*uz)/L2,0,1);const dx=x-p.x-ux*t,dz=z-p.z-uz*t,d=Math.hypot(dx,dz);
+  /* çift yolda öteki kol yolun soluna (negatif yan) düşer */const yan=(ux*dz-uz*dx)<0?-1:1;if(!best||d<best.d)best={d,y:RY[a]+(RY[a+1]-RY[a])*t,yan}}
+ return best}
+function bkKur(){ykKur();BK=new Map();for(let i=0;i<NS;i++){const k=Math.floor(RS[i].x/BKS)+','+Math.floor(RS[i].z/BKS);let a=BK.get(k);if(!a)BK.set(k,a=[]);a.push(i)}}
 function yakin(x,z){const cx=Math.floor(x/BKS),cz=Math.floor(z/BKS);let bd=1e18,bk=-1;
  for(let r=1;r<=2;r++){for(let a=cx-r;a<=cx+r;a++)for(let b=cz-r;b<=cz+r;b++){const l=BK.get(a+','+b);if(!l)continue;for(const i of l){const d=(RS[i].x-x)**2+(RS[i].z-z)**2;if(d<bd){bd=d;bk=i}}}if(bk>=0)break}
  return bk<0?{rd:999,k:0}:{rd:Math.sqrt(bd),k:bk}}
@@ -25,7 +35,7 @@ function veri(ti,tj){const k=ti+','+tj;let t=DATA.get(k);if(t)return t;const H=n
  for(let j=0;j<NQ;j++)for(let i=0;i<NQ;i++){const r=hesapla(ti*TS+i*SG,tj*TS+j*SG);H[j*NQ+i]=r[0];D[j*NQ+i]=r[1]}t={H,D};DATA.set(k,t);return t}
 function ornek(w,x,z){const ti=Math.floor(x/TS),tj=Math.floor(z/TS);const t=veri(ti,tj);const A=t[w];let fx=(x-ti*TS)/SG,fz=(z-tj*TS)/SG;const i=Math.min(NQ-2,fx|0),j=Math.min(NQ-2,fz|0);fx-=i;fz-=j;
  const a=A[j*NQ+i],b=A[j*NQ+i+1],c=A[(j+1)*NQ+i],d=A[(j+1)*NQ+i+1];return lerp(lerp(a,b,fx),lerp(c,d,fx),fz)}
-window.tileH=(x,z)=>ornek('H',x,z);window.tileRD=(x,z)=>ornek('D',x,z);
+window.tileH=(x,z)=>{const h=ornek('H',x,z),r=yolY(x,z);if(!r)return h;const W=RG().cift&&r.yan<0?17.6:6;if(r.d>=W+2)return h;return lerp(r.y,h,sstep(W,W+2,r.d))};window.tileRD=(x,z)=>ornek('D',x,z);
 const cG1=new THREE.Color(),cG2=new THREE.Color(),cDry=new THREE.Color(),cRock=new THREE.Color(),cSand=new THREE.Color('#d6c597'),cDirt=new THREE.Color('#97805c'),cCon=new THREE.Color('#8f8d86'),cGrav=new THREE.Color('#a39883'),cUW=new THREE.Color('#5d6b5a'),cHigh=new THREE.Color('#8a8a6a'),tc=new THREE.Color(),hs={};
 function agKur(ti,tj){const t=veri(ti,tj);const RC=RG().cols;cG1.set(RC.g1);cG2.set(RC.g2);cDry.set(RC.dry);cRock.set(RC.rock);
  const pos=new Float32Array(NQ*NQ*3),nor=new Float32Array(NQ*NQ*3),col=new Float32Array(NQ*NQ*3),uv=new Float32Array(NQ*NQ*2);
@@ -111,8 +121,9 @@ window.yapiKur=function(){DOLU.clear();window.KENT=new Uint8Array(NS);const GR=R
  for(const [x,z,A,rot] of CAMI){const r=Math.sqrt(A)/2;if(getRD(x,z)<12+r*1.5)continue;
   const y=getH(x,z)-.4;const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=-rot;const b=new THREE.Mesh(new THREE.BoxGeometry(r*2,r*1.1,r*2),tas);b.position.y=r*.55;g.add(b);
   const k=new THREE.Mesh(new THREE.SphereGeometry(r*.78,18,10,0,Math.PI*2,0,Math.PI/2),kur);k.position.y=r*1.1;g.add(k);
-  const mh=r*3.2;const mn=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.1,mh,10),tas);mn.position.set(r*1.25,mh/2,-r*1.25);g.add(mn);const sr=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,.6,10),tas);sr.position.set(r*1.25,mh*.78,-r*1.25);g.add(sr);
-  const kl=new THREE.Mesh(new THREE.ConeGeometry(1,3.4,10),kur);kl.position.set(r*1.25,mh+1.7,-r*1.25);g.add(kl);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);DOLU.add(dk(x,z))}
+  /* minare yapının yoldan en uzak köşesinde; o köşe bile yoldan 14 m'den yakınsa (dorse süpürmesi) minare konmaz, yalnız kubbe */const th=-rot;let mk=null;for(const[sx,sz]of[[1,-1],[1,1],[-1,1],[-1,-1]]){const lx=r*1.25*sx,lz=r*1.25*sz;const wx=x+lx*Math.cos(th)+lz*Math.sin(th),wz=z-lx*Math.sin(th)+lz*Math.cos(th);const d=getRD(wx,wz);if(!mk||d>mk[2])mk=[lx,lz,d]}
+  const mh=r*3.2;if(mk[2]>=14){const mn=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.1,mh,10),tas);mn.position.set(mk[0],mh/2,mk[1]);g.add(mn);const sr=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,.6,10),tas);sr.position.set(mk[0],mh*.78,mk[1]);g.add(sr);
+  const kl=new THREE.Mesh(new THREE.ConeGeometry(1,3.4,10),kur);kl.position.set(mk[0],mh+1.7,mk[1]);g.add(kl)}g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);DOLU.add(dk(x,z))}
  /* kent kesimi: gerçekten kurulan binalardan; yoldan 90 m içinde, yol boyunca ±150 m'de en az 8 bina varsa hız sınırı 50 */
  const say=new Uint16Array(NS);for(const key in grup)for(const b of grup[key]){const n=yakin(b[0],b[1]);if(n.rd<90)say[n.k]++}
  const W=Math.round(150/2.2);let acc=0;const pre=new Uint32Array(NS+1);for(let i=0;i<NS;i++)pre[i+1]=pre[i]+say[i];

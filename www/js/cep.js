@@ -6,7 +6,7 @@ const EDGE=4.5;
 // ceplerin zemini düzlensin diye stPlan'a düz alan ekle (arazi bundan sonra kurulur)
 function dsmRS(i){return RS[Math.max(1,Math.min(NS-1,i))].distanceTo(RS[Math.max(0,Math.min(NS-2,i-1))])||2}
 function serPad(c,ilk,son,off,r0){const d=dsmRS(c);for(let i=Math.round(c-ilk/d);i<=Math.round(c+son/d);i+=Math.max(1,Math.round(4/d))){if(i<1||i>=NS-1)continue;const q=sideAt(i,off);PADS.push({x:q.x,z:q.z,y:RY[i]+.02,r0,r1:r0+5})}}
-const _sp=stPlan;stPlan=function(){_sp();try{
+const _sp=stPlan;stPlan=function(a){_sp(a);try{
  if(PLAN&&PLAN.ri)serPad(PLAN.ri,66,66,7.6,3.4);
  if(PLAN&&PLAN.ki)serPad(PLAN.ki,46,46,6,2.4);
  if(RG().snow){const sl=RG().snowLine;let ci=NS-1;for(let i=40;i<NS;i++){if(RY[i]>sl-4){ci=i;break}}serPad(Math.min(NS-90,Math.max(60,ci-18)),58,58,8.2,4.2)}}catch(e){console.log('cep pad',e)}};
