@@ -69,7 +69,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1410;font-family:Ru
 #speedo .u{font-size:12px;color:var(--mut);letter-spacing:.15em}
 #speedo .row{font-size:14px;margin-top:4px;display:flex;justify-content:space-between;gap:10px}
 #mini{left:calc(env(safe-area-inset-left) + 10px);top:calc(var(--sat,env(safe-area-inset-top)) + 58px);width:112px;height:112px;border-radius:50%;border:2px solid #3c5c45;background:rgba(15,26,19,.82);overflow:hidden}
-#toast{position:fixed;z-index:25;top:38%;left:50%;transform:translate(-50%,-50%);font-family:'Barlow Condensed';font-size:25px;font-weight:800;letter-spacing:.04em;text-shadow:0 3px 14px rgba(0,0,0,.8);opacity:0;transition:opacity .3s;text-align:center;pointer-events:none;max-width:92vw}
+/* Geçici uyarılar tek yerden (toast): ekranın üst bölümünde, görev çubuğunun altında; yeri JS ile piksel olarak (toastYer) */#toast{position:fixed;z-index:25;top:calc(var(--sat,env(safe-area-inset-top)) + 60px);left:8px;width:calc(100vw - 16px);box-sizing:border-box;font-family:'Barlow Condensed';font-size:20px;line-height:1.12;font-weight:800;letter-spacing:.03em;text-shadow:0 1px 3px rgba(0,0,0,.8);opacity:0;transition:opacity .3s;text-align:center;pointer-events:none;padding:6px 12px 7px;background:rgba(15,26,19,.86);border:1px solid #3c5c45;border-top:3px solid currentColor;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.35);transform:translateX(-50%)}
 #coach{position:fixed;z-index:14;left:50%;transform:translateX(-50%);top:calc(var(--sat,env(safe-area-inset-top)) + 56px);width:min(380px,74vw);background:rgba(20,34,25,.94);border:1px solid #6b9a73;border-left:4px solid var(--acc);border-radius:6px;padding:9px 12px;font-size:13.5px;line-height:1.4;display:none;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #coach b{display:block;font-family:'Barlow Condensed';font-size:17px;letter-spacing:.04em;color:#ffe29a;margin-bottom:2px}
 .ctl{position:fixed;z-index:12;display:none;bottom:calc(env(safe-area-inset-bottom) + 14px)}
@@ -845,16 +845,15 @@ function titre(g){try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plu
 let HMK=null;function hitMark(c){if(!HMK){const t=ctex(128,128,(q,w,h)=>{q.fillStyle='#e0262b';q.beginPath();q.arc(64,64,58,0,7);q.fill();q.strokeStyle='#fff';q.lineWidth=8;q.stroke();q.fillStyle='#fff';q.font='900 86px sans-serif';q.textAlign='center';q.fillText('!',64,94)});HMK=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,sizeAttenuation:false}));HMK.scale.set(.07,.07,1);HMK.renderOrder=999;scene.add(HMK)}
  if(HMK.parent!==scene)scene.add(HMK);HMK.visible=!!c;if(c){HMK.userData.c=c}}
 function roadF(v){const i=roadIdx(v);const j=i<NS-1?i+1:i-1;const ax=RS[i].x,az=RS[i].z,bx=RS[j].x-ax,bz=RS[j].z-az;let t=((v.x-ax)*bx+(v.z-az)*bz)/(bx*bx+bz*bz||1);if(t<0&&i>0){const k=i-1,cx=RS[k].x-ax,cz=RS[k].z-az;const u=((v.x-ax)*cx+(v.z-az)*cz)/(cx*cx+cz*cz||1);return i-clamp(u,0,1)}return i+(j>i?1:-1)*clamp(t,0,1)}
-function onRoad(o,fi,off,dirS,dt){fi=clamp(fi,1,NS-2);o.fi=(o.fi===undefined||Math.abs(o.fi-fi)>8)?fi:o.fi+(fi-o.fi)*Math.min(1,dt*8);const i0=Math.floor(o.fi),f=o.fi-i0;const a=sideAt(i0,off),b=sideAt(i0+1,off);const x=lerp(a.x,b.x,f),z=lerp(a.z,b.z,f);
- const tx=RS[i0+1].x-RS[i0].x,tz=RS[i0+1].z-RS[i0].z;const h=Math.atan2(-tx*dirS,-tz*dirS);let dh=h-(o.hh===undefined?h:o.hh);dh=Math.atan2(Math.sin(dh),Math.cos(dh));o.hh=(o.hh===undefined?h:o.hh)+dh*Math.min(1,dt*6);
- o.g.position.set(x,getH(x,z)+.05,z);o.g.rotation.set(0,o.hh,0)}
+function onRoad(o,fi,off,dirS,dt){fi=clamp(fi,1,NS-2);if(o.fi===undefined||Math.abs(o.fi-fi)>8){o.fi=fi;o._y=o._eg=undefined}else o.fi+=(fi-o.fi)*Math.min(1,dt*8);
+ /* akıcı: eğri üstünde konum, teğetten yön; kayma (şerit/park) da yumuşak değişir */o.of=(o.of===undefined||Math.abs(o.of-off)>12)?off:o.of+clamp(off-o.of,-3*dt,3*dt);const h=yolAracKoy(o,o.fi,o.of,dirS,dt,4.8);o.hh=h;o.g.rotation.x=o._eg||0}
 /* refakat araçları raya park etmez: geçit kapalıyken yaklaşan dur çizgisinde bekler, raya çok yakın olan karşıya geçer */
 function gecitKis(ei,sgn,ds){const gr=window.GECIT?GECIT():null;if(gr===null)return ei;const dm=(ei-gr)*sgn*ds;if(dm>=8||dm<=-9*ds)return ei;return dm>-12?gr+sgn*8/ds:gr-sgn*9}
 function trafficStep(dt){if(!G||!TRAF.length)return;const v=truck.v;const ti=roadIdx(v);const tf=roadF(v);const ds=ROADLEN/(NS-1);
  const a=RS[Math.max(0,ti-2)],b=RS[Math.min(NS-1,ti+2)];const fwdx=-Math.sin(v.h),fwdz=-Math.cos(v.h);const sgn=((b.x-a.x)*fwdx+(b.z-a.z)*fwdz)>=0?1:-1;G.trSgn=sgn;
  const tOff=laneOf(ti,v.x,v.z);const max=MOBILE?4:5;G.trT=(G.trT||0)-dt;
  if(G.trT<=0&&Math.abs(v.speed)>2){G.trT=4+Math.random()*7;const act=TRAF.filter(c=>c.on).length;if(act<max){const free=TRAF.filter(c=>!c.on);const c=free[Math.floor(Math.random()*free.length)];
-   const cf=TILED&&RG().cift&&sgn>0;/* bölünmüş yolda araçların bir kısmı aynı yönde, sol şeritte: kimi önde uzaklaşır, kimi arkadan gelip sollar */const ay=cf&&Math.random()<.45,ayG=ay&&Math.random()<.5;const i0=ay?(ayG?ti-sgn*(90+Math.floor(Math.random()*40)):ti+sgn*(70+Math.floor(Math.random()*50))):ti+sgn*(130+Math.floor(Math.random()*90));const vil=VZ&&i0>VZ.v0-15&&i0<VZ.v1+15;if(c&&i0>50&&i0<NS-50&&!vil&&!TRAF.some(o=>o.on&&Math.abs(o.i-i0)<35)){c.on=true;c.i=i0;c.dir=ay?sgn:-sgn;c.ayni=ay?1:0;c.izle=false;/* bölünmüş yol: karşı yön refüjün öbür yanındaki yolda akar */c.cift=cf&&!ay?1:0;c.off=ay?-LANE*sgn:cf?-(9.9+(Math.random()<.5?0:4.6)):-LANE*sgn;c.spd=c.spd0*(RG().snow?.7:1)*(.9+Math.random()*.2);c.brake=false;c.honk=0;c.crashT=0;c.hit=0;c.tlz=0;c.g.visible=true}}}
+   const cf=TILED&&RG().cift&&sgn>0;/* bölünmüş yolda araçların bir kısmı aynı yönde, sol şeritte: kimi önde uzaklaşır, kimi arkadan gelip sollar */const ay=cf&&Math.random()<.45,ayG=ay&&Math.random()<.5;const i0=ay?(ayG?ti-sgn*(90+Math.floor(Math.random()*40)):ti+sgn*(70+Math.floor(Math.random()*50))):ti+sgn*(130+Math.floor(Math.random()*90));const vil=VZ&&i0>VZ.v0-15&&i0<VZ.v1+15;if(c&&i0>50&&i0<NS-50&&!vil&&!TRAF.some(o=>o.on&&Math.abs(o.i-i0)<35)){c.on=true;c.i=i0;c._y=c._eg=undefined;c.dir=ay?sgn:-sgn;c.ayni=ay?1:0;c.izle=false;/* bölünmüş yol: karşı yön refüjün öbür yanındaki yolda akar */c.cift=cf&&!ay?1:0;c.off=ay?-LANE*sgn:cf?-(9.9+(Math.random()<.5?0:4.6)):-LANE*sgn;c.spd=c.spd0*(RG().snow?.7:1)*(.9+Math.random()*.2);c.brake=false;c.honk=0;c.crashT=0;c.hit=0;c.tlz=0;c.g.visible=true}}}
  for(const c of TRAF){if(!c.on)continue;
   const ahead=(c.i-ti)*sgn*ds;// tıra olan uzaklık (önde +)
   const heavy=HEAVY.includes(G.job.type)&&G.job.type!=='free';if(heavy&&ahead>0&&ahead<170&&!c.cift&&!c.ayni){c.yield=true}else if(ahead<-25)c.yield=false;
@@ -864,17 +863,15 @@ function trafficStep(dt){if(!G||!TRAF.length)return;const v=truck.v;const ti=roa
   const inLane=!c.cift&&Math.abs(tOff-c.off)<(c.wid/2+1.45);
   if(c.crashT>0){c.crashT-=dt;if(window.vehAnim)vehAnim(c,dt,c.g.rotation.y);if(c.crashT<=0){hitMark(null)}continue}
   if(c.ayni){c.brake=false;c.izle=inLane&&ahead<0&&ahead>-38}
-  else if(inLane&&ahead>0&&ahead<90&&!c.yield){c.brake=true;/* uyarı yalnız tır gerçekten karşı şeride taşınca: gövdenin sol kenarı orta çizgiyi geçer (merkez çizgiye 0,9 m'den yakın); kendi şeridinde, kapıda ya da virajda iç yana sokulmuşken uyarı yok */if(!c.honk&&tOff*sgn<.9){c.honk=1;blip(420,420,.25);setTimeout(()=>blip(330,330,.3),280);if(G.warnT<=0){toast(T('t_oncoming'),'#ffb36b',2.2);G.warnT=2.5}G.laneV=(G.laneV||0)+1}}
+  else if(inLane&&ahead>0&&ahead<90&&!c.yield){c.brake=true;/* uyarı yalnız tır gerçekten karşı şeride taşınca: gövdenin sol kenarı orta çizgiyi geçer (merkez çizgiye 0,9 m'den yakın); kendi şeridinde, kapıda ya da virajda iç yana sokulmuşken uyarı yok */if(!c.honk&&tOff*sgn<.9){c.honk=1;blip(420,420,.25);setTimeout(()=>blip(330,330,.3),280);if(G.warnT<=0){toast(T('t_oncoming'),'#ff8a7f',2.2);G.warnT=2.5}G.laneV=(G.laneV||0)+1}}
   else if(!inLane&&c.brake&&ahead>10)c.brake=false;
   /* hemzemin geçit: bariyer inerken ya da inikken dur çizgisinde bekler (fren mesafesi yetmiyorsa geçip gider) */
   const gr=window.GECIT?GECIT():null;let gStop=null;if(gr===null)c.gb=false;else{const sI=gr-c.dir*9;const rem=(sI-c.i)*c.dir*ds;const cc=c.cur===undefined?c.spd:c.cur;if(c.gb||(rem>-.5&&rem<140&&rem>cc*cc/12-1)){c.gb=true;gStop=sI}}
   /* rayda durmaz: ağır yüke yol verirken ya da frenlerken duruş yeri hemzemin geçide düşecekse araç geçidi geçip öyle durur */
   const gd=gr===null?null:(gr-c.i)*c.dir*ds,ccr=c.cur===undefined?c.spd:c.cur,rayda=gStop===null&&gd!==null&&gd<ccr*ccr/12+3&&gd>-(c.len||5)-4;
-  let target=c.izle?Math.max(0,Math.abs(v.speed)-.5):(gStop!==null||c.brake||(c.yield&&ahead>0&&(ahead<130||c.vir===1)))?0:(c.yield?c.spd*.45:c.spd);if(rayda&&!c.izle)target=Math.max(target,c.spd*.45);/* Kazanımlar korunur: öndeki araca (aynı yön, aynı şerit) en az 9 m + hızla orantılı ara bırakır, iki araç iç içe girmez */{let gap=1e9,lc=null;for(const o of TRAF){if(o===c||!o.on||o.dir!==c.dir||Math.abs(o.off-c.off)>1.6)continue;const g2=(o.i-c.i)*c.dir*ds-((o.len||5)+(c.len||5))/2;if(g2>-2&&g2<gap){gap=g2;lc=o}}if(lc){const oc=lc.cur===undefined?lc.spd:lc.cur;const hedefAra=4+Math.max(0,c.cur||0)*1.2;if(gap<hedefAra+25){target=Math.min(target,Math.max(0,oc+(gap-hedefAra)*.35))}if(gap<1.5){c.cur=Math.min(c.cur===undefined?0:c.cur,Math.max(0,oc-1))}}}c.cur=(c.cur===undefined?c.spd:c.cur);if(gStop!==null){const rem=(gStop-c.i)*c.dir*ds;c.cur=Math.min(c.cur,Math.sqrt(Math.max(0,12*rem)))}c.cur+=clamp(target-c.cur,-6*dt,2*dt);c.i+=c.dir*c.cur*dt/ds;if(gStop!==null&&(c.i-gStop)*c.dir>0)c.i=gStop;
+  let target=c.izle?Math.max(0,Math.abs(v.speed)-.5):(gStop!==null||c.brake||(c.yield&&ahead>0&&(ahead<130||c.vir===1)))?0:(c.yield?c.spd*.45:c.spd);if(rayda&&!c.izle)target=Math.max(target,c.spd*.45);/* Kazanımlar korunur: öndeki araca (aynı yön, aynı şerit) en az 9 m + hızla orantılı ara bırakır, iki araç iç içe girmez */{let gap=1e9,lc=null;for(const o of TRAF){if(o===c||!o.on||o.dir!==c.dir||Math.abs(o.off-c.off)>1.6)continue;const g2=(o.i-c.i)*c.dir*ds-((o.len||5)+(c.len||5))/2;if(g2>-2&&g2<gap){gap=g2;lc=o}}if(lc){const oc=lc.cur===undefined?lc.spd:lc.cur;const hedefAra=4+Math.max(0,c.cur||0)*1.2;if(gap<hedefAra+25){target=Math.min(target,Math.max(0,oc+(gap-hedefAra)*.35))}if(gap<1.5){c.cur=Math.min(c.cur===undefined?0:c.cur,Math.max(0,oc-1))}}}c.cur=(c.cur===undefined?c.spd:c.cur);if(gStop!==null){const rem=(gStop-c.i)*c.dir*ds;c.cur=Math.min(c.cur,Math.sqrt(Math.max(0,12*rem)))}c.cur+=clamp(target-c.cur,-6*dt,2*dt);/* gerçek şerit uzunluğuyla: hız göstergedeki hızla aynı (dış şeritte de) */c.i+=c.dir*c.cur*dt/yolAdim(c.i,c.off);if(gStop!==null&&(c.i-gStop)*c.dir>0)c.i=gStop;
   if(c.i<40||c.i>NS-40||(c.ayni?ahead<-220||ahead>420:ahead<-60)){c.on=false;c.g.visible=false;continue}
-  const i0=Math.floor(c.i),f=c.i-i0;const p0=sideAt(i0,c.off),p1=sideAt(Math.min(NS-1,i0+1),c.off);const x=lerp(p0.x,p1.x,f),z=lerp(p0.z,p1.z,f);
-  const tx=RS[Math.min(NS-1,i0+1)].x-RS[i0].x,tz=RS[Math.min(NS-1,i0+1)].z-RS[i0].z;const h=Math.atan2(-tx*c.dir,-tz*c.dir);
-  c.g.position.set(x,getH(x,z)+.05,z);c.g.rotation.set(0,h,0);if(window.vehAnim)vehAnim(c,dt,h);for(const w of c.W)w.g.rotation.x-=c.cur/0.4*dt;
+  const h=yolAracKoy(c,c.i,c.off,c.dir,dt,c.len);const x=c.g.position.x,z=c.g.position.z;if(window.vehAnim)vehAnim(c,dt,h);c.g.rotation.x+=c._eg||0;for(const w of c.W)w.g.rotation.x-=c.cur/0.4*dt;
   // çarpışma: çekici ya da dorse/yük
   const hitCab=!c.hit&&Math.hypot(x-(v.x-Math.sin(v.h)*3.5),z-(v.z-Math.cos(v.h)*3.5))<(c.len/2+1.6)&&inLane;
   let hitTr=false;if(!hitCab&&!c.hit){const kan=G.job.type==='kanat'&&CARGO.kanat.visible;const M=kan?(CARGO.kanat.updateMatrixWorld(true),CARGO.kanat.matrixWorld):(trailer.g.updateMatrixWorld(),trailer.g.matrixWorld);const zs=kan?(G.job.kl80?[6,14,24,34,44,54,62,70,78]:[6,14,24,34,44,54,62,70]):G.job.type==='kule'?[3,8,13,18,22]:[3,7,11];const ch=c.type==='otobus'?3.6:c.type==='tir'?4:c.type==='traktor'?2.9:2.3;for(const zz of zs){_v.set(0,kan?-1:0,zz).applyMatrix4(M);if(_v.y>getH(_v.x,_v.z)+ch+.4)continue;const rr=kan?(zz<16?1.7:zz<40?1.1:.6):1.4;if(Math.hypot(x-_v.x,z-_v.z)<c.wid/2+rr){hitTr=true;break}}}
@@ -930,7 +927,7 @@ function buildSnowStuff(){const sl=RG().snowLine;let ci=NS-1;for(let i=40;i<NS;i
  const dm=P('#ff6a1a',{shininess:30}),dw=P('#ffffff');for(let i=CZ.ci-14;i<=CZ.ci+14;i+=4)for(const sd of[-5.6,12.2]){const q=sideAt(i,sd);const y=getH(q.x,q.z);const c=new THREE.Group();c.position.set(q.x,y,q.z);scene.add(c);addCyl(.06,.28,.75,8,dm,0,.38,0,c);addCyl(.12,.19,.14,8,dw,0,.45,0,c)}
  // mavi halka: tır burada durur
  const rc=sideAt(CZ.ci,8.4);const ry=getH(rc.x,rc.z);const cr=new THREE.Mesh(new THREE.RingGeometry(5.4,6.4,48),new THREE.MeshBasicMaterial({color:0x4fb8ff,transparent:true,opacity:.9,side:THREE.DoubleSide}));cr.rotation.x=-Math.PI/2;cr.position.set(rc.x,ry+.4,rc.z);scene.add(cr);
- const cb=new THREE.Mesh(new THREE.CylinderGeometry(5.9,5.9,26,40,1,true),new THREE.MeshBasicMaterial({color:0x4fb8ff,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));cb.position.set(rc.x,ry+13,rc.z);scene.add(cb);CZ.ring=cr;CZ.beam=cb;CZ.x=rc.x;CZ.z=rc.z;
+ const cb=isikSutunu(5.9,0x4fb8ff,.13);cb.position.set(rc.x,ry+13,rc.z);scene.add(cb);CZ.ring=cr;CZ.beam=cb;CZ.x=rc.x;CZ.z=rc.z;
  // ağıl: taş duvar, koyunlar, iki Kangal köpeği (yolun yanında, yolun ortasında)
  /* yer: hiçbir yol kolundan (serpantinde üst/alt kol dahil) 30 m'den yakın olmayan ilk nokta */let ai=Math.min(NS-80,CZ.ci+120),ap=sideAt(ai,34);{const uzak=(x,z)=>{for(let j=0;j<NS;j+=2)if((RS[j].x-x)**2+(RS[j].z-z)**2<900)return false;return true};let ok=false;for(let d=0;d<400&&!ok;d+=8)for(const sd of[34,-34,44,-44]){const i=Math.min(NS-80,CZ.ci+120+d),q=sideAt(i,sd);if(uzak(q.x,q.z)){ai=i;ap=q;ok=true;break}}}const ay=getH(ap.x,ap.z);const ag=new THREE.Group();ag.position.set(ap.x,ay,ap.z);ag.rotation.y=ap.ang;scene.add(ag);obsC(ap.x,ap.z,13);
  const st=new THREE.MeshLambertMaterial({map:TEX.stone});for(const[w,d,x,z]of[[24,.8,0,-9],[24,.8,0,9],[.8,18,-12,0],[.8,18,12,0]])addBox(w,1.2,d,st,x,.6,z,ag);
@@ -997,7 +994,11 @@ function buildTreesEge(){const N=MOBILE?1500:2200;const d=new THREE.Object3D(),c
 
 function addBox(w,h,d,mat,x,y,z,parent=scene,ry=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;parent.add(m);return m}
 function addCyl(rt,rb,h,seg,mat,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
-function buildPort(){
+/* forklift park cebi: sarı çizgili kutu ve yerde FORKLİFT yazısı (yassı, katı değil) */
+function forkParkCiz(){const y=YARD_Y+.03,ym=MAT.yellow;for(const[w,d,x,z]of[[3.4,.12,0,-2.7],[3.4,.12,0,2.7],[.12,5.5,-1.7,0],[.12,5.5,1.7,0]])addBox(w,.04,d,ym,FPARK.x+x,y,FPARK.z+z);
+ const c=document.createElement('canvas');c.width=256;c.height=64;const q=c.getContext('2d');q.fillStyle='#f2c230';q.font='800 50px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(L==='tr'?'FORKLİFT':'FORKLIFT',128,50);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(3,.75),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(FPARK.x,y+.02,FPARK.z+3.3);m.userData.gecirgen=1;scene.add(m)}
+function buildPort(){forkParkCiz();
  addBox(10,22,104,MAT.concrete,-70,YARD_Y-11,5);for(let z=-44;z<=54;z+=6)addCyl(.35,.45,.6,10,MAT.dark2,-66.5,YARD_Y+.3,z);
  const wh=new THREE.Group();wh.position.set(36,YARD_Y,8);scene.add(wh);obsR(21,51,-12,28);obsR(-50.5,-37,-38,-2);
  const wm=new THREE.MeshPhongMaterial({map:TEX.corr,shininess:30});TEX.corr.repeat.set(4,1);
@@ -1093,6 +1094,19 @@ function buildTrees(){const N=MOBILE?900:1500;const crown=new THREE.InstancedMes
  if(RG().snow){const cap=new THREE.InstancedMesh(new THREE.ConeGeometry(1.5,3.2,7),P('#f4f7fa',{shininess:20}),c1);const m4=new THREE.Matrix4(),q=new THREE.Vector3(),qs=new THREE.Vector3(),qr=new THREE.Quaternion();let cc=0;
   for(let k=0;k<c1;k++){crown.getMatrixAt(k,m4);m4.decompose(q,qr,qs);if(getH(q.x,q.z)<RG().snowLine-6)continue;d.position.set(q.x,q.y+1.9*qs.y,q.z);d.scale.copy(qs);d.rotation.set(0,0,0);d.updateMatrix();cap.setMatrixAt(cc++,d.matrix)}cap.count=cc;cap.castShadow=true;scene.add(cap)}
  crown.count=c1;crown2.count=c2;trunk.count=ct;for(const m of[crown,crown2,trunk]){m.castShadow=true;m.receiveShadow=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;scene.add(m)}}
+/* Akıcı yol konumu (Emre, 1.1.8: trafik araçları "kare kare donarak" gidiyordu: konum 2,2 m'lik yol parçaları arasında düz çizgiyle,
+   yön her parçada sıçrayarak değişiyordu). Yol ekseni Catmull-Rom eğrisiyle (konum ve teğet sürekli); şerit kayması eğrinin normaliyle.
+   f: kesirli yol dizini, off: şerit kayması. Trafik, eskort ve polis bununla yürür. Denetim: kazanım K11. */
+function _cr(a,b,c,d,t){const t2=t*t,t3=t2*t;return .5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3)}
+function _crd(a,b,c,d,t){const t2=t*t;return .5*((-a+c)+2*(2*a-5*b+4*c-d)*t+3*(-a+3*b-3*c+d)*t2)}
+function yolPoz(f,off){f=Math.max(0,Math.min(NS-1.0001,f));const i=Math.floor(f),t=f-i;const A=RS[Math.max(0,i-1)],B=RS[i],C=RS[Math.min(NS-1,i+1)],D=RS[Math.min(NS-1,i+2)];
+ const x=_cr(A.x,B.x,C.x,D.x,t),z=_cr(A.z,B.z,C.z,D.z,t);let tx=_crd(A.x,B.x,C.x,D.x,t),tz=_crd(A.z,B.z,C.z,D.z,t);const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;return{x:x-tz*off,z:z+tx*off,tx,tz}}
+/* şerit kaymasıyla eğri uzunluğu: kesirli dizinde 1 birim kaç metre (iç şerit kısa, dış şerit uzun) */
+function yolAdim(f,off){const a=yolPoz(f-.05,off),b=yolPoz(f+.05,off);return Math.max(.2,Math.hypot(b.x-a.x,b.z-a.z)/.1)}
+/* yol üstündeki aracın yeri, yönü, yüksekliği ve eğimi tek yerden; yükseklik birkaç karede yumuşar (zemin örnekleme pürüzü sıçratmaz) */
+function yolAracKoy(o,f,off,dirS,dt,len){const p=yolPoz(f,off);const h=Math.atan2(-p.tx*dirS,-p.tz*dirS);const gy=getH(p.x,p.z)+.05;
+ o._y=(o._y===undefined||Math.abs(o._y-gy)>1.5)?gy:o._y+(gy-o._y)*Math.min(1,dt*14);const L2=(len||4.4)/2,fx=-Math.sin(h)*L2,fz=-Math.cos(h)*L2;const eg=Math.atan2(getH(p.x+fx,p.z+fz)-getH(p.x-fx,p.z-fz),2*L2);
+ o._eg=(o._eg===undefined)?eg:o._eg+(eg-o._eg)*Math.min(1,dt*10);o.g.position.set(p.x,o._y,p.z);o.g.rotation.set(0,h,0);return h}
 function sideAt(i,off){const a=RS[Math.max(0,i-1)],b=RS[Math.min(NS-1,i+1)];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz);tx/=l;tz/=l;return{x:RS[i].x-tz*off,z:RS[i].z+tx*off,ang:Math.atan2(tx,tz)}}
 function buildRoadside(){
  (TILED?Array.from({length:Math.max(1,Math.floor((NS-300)/1100))},(_,k)=>70+k*1100):[70,260,470,600]).forEach((i,bi)=>{const p=sideAt(i,-15);const h=getH(p.x,p.z);const g=new THREE.Group();g.position.set(p.x,h,p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);obsC(p.x,p.z,1.2);
@@ -1240,8 +1254,8 @@ function setupVehicles(){MAT.blade.map=bladeTex();MAT.blade.needsUpdate=true;set
  arrow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.arrow,transparent:true,depthTest:false,depthWrite:false}));arrow.scale.set(1.6,1.6,1);arrow.renderOrder=10;scene.add(arrow);
  world.straps=[];for(let i=0;i<3;i++){const s=new THREE.Group();for(const dz of[-.45,.45]){addBox(2.62,.05,.09,MAT.strap,0,1.42,dz,s);for(const x of[-1.31,1.31])addBox(.05,1.42,.09,MAT.strap,x,.71,dz,s)}s.visible=false;trailer.g.add(s);s.position.copy(trailer.slots[i]);world.straps.push(s)}
  ring=new THREE.Mesh(new THREE.RingGeometry(8,9.2,48),new THREE.MeshBasicMaterial({color:0x6dff8c,transparent:true,opacity:.85,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;scene.add(ring);
- pickRing=new THREE.Mesh(new THREE.RingGeometry(8,9.2,48),new THREE.MeshBasicMaterial({color:0xffc93c,transparent:true,opacity:.9,side:THREE.DoubleSide}));pickRing.rotation.x=-Math.PI/2;scene.add(pickRing);pickBeam=new THREE.Mesh(new THREE.CylinderGeometry(8.6,8.6,26,40,1,true),new THREE.MeshBasicMaterial({color:0xffc93c,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(pickBeam);pickRing.visible=pickBeam.visible=false;
- ringBeam=new THREE.Mesh(new THREE.CylinderGeometry(8.6,8.6,26,40,1,true),new THREE.MeshBasicMaterial({color:0x6dff8c,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(ringBeam);
+ pickRing=new THREE.Mesh(new THREE.RingGeometry(8,9.2,48),new THREE.MeshBasicMaterial({color:0xffc93c,transparent:true,opacity:.9,side:THREE.DoubleSide}));pickRing.rotation.x=-Math.PI/2;scene.add(pickRing);pickBeam=isikSutunu(8.6,0xffc93c,.14);scene.add(pickBeam);pickRing.visible=pickBeam.visible=false;
+ ringBeam=isikSutunu(8.6,0x6dff8c,.12);scene.add(ringBeam);
  // yük modelleri
  // Kule segmenti: ~22 m, açık uçlu silindir; iki ucunda cıvata delikli flanş ve koruma örtüsü, sarı beşikler, turuncu spanzetler
  const kule=new THREE.Group();const KL=22,R0=2.08,R1=2.3;const tw=P('#dde0dc',{shininess:55});
@@ -1313,7 +1327,7 @@ function resetGame(m,n){katiSifirla();katiSifirla2();if(trailer){trailer.ext=0;t
  if(t==='kule')CARGO.kule.visible=true;if(t==='kanat')CARGO.kanat.visible=true;if(CARGO[t]&&!['kule','kanat','raf'].includes(t))CARGO[t].visible=true;if(t==='donus'){CARGO.raf.visible=true;start='site'}
  G.target=start==='site'?{x:DEPOT.x,z:DEPOT.z}:{x:SITE.x,z:SITE.z};
  if(start==='site'){const i=NS-14;const a=RS[i+1],b=RS[i];truck.v=newVeh(RS[i].x,RS[i].z,Math.atan2(-(b.x-a.x),-(b.z-a.z)),TRUCKP);const a2=RS[i-3];truck.v.h=Math.atan2(-(a2.x-RS[i].x),-(a2.z-RS[i].z))}else truck.v=newVeh(0,2,0,TRUCKP);
- trailer.th=truck.v.h;fork.v=newVeh(10,22,0,FORKP);fork.car.position.y=.12;
+ trailer.th=truck.v.h;fork.v=newVeh(FPARK.x,FPARK.z,FPARK.h,FORKP);G.fpark=null;fork.car.position.y=.12;
  pickRing.visible=pickBeam.visible=false;const showRing=m==='career';ring.visible=ringBeam.visible=showRing;const ty=getH(G.target.x,G.target.z);ring.position.set(G.target.x,ty+.35,G.target.z);ringBeam.position.set(G.target.x,ty+13,G.target.z);
  if(m==='career'){if(t==='kasa'){phase='fork';setObj(T('o_fork')+' (0/3)')}else{phase='drive';setObj(T('o_prep'))}}else{phase='drive';G.strapped=false;G.fj=0;freeJob()}
  trailer.cargo.position.set(0,0,0);if(PORTOPS.rope)PORTOPS.rope.visible=false;G.thCam=false;portSetup();
@@ -1322,7 +1336,15 @@ function resetGame(m,n){katiSifirla();katiSifirla2();if(trailer){trailer.ext=0;t
  truck.chains.forEach(c=>c.visible=false);camYaw=0;placeVehicles(0);snapCam();state='play';hudLabels();
 }
 function setObj(s){$('obj').innerHTML=s}
-function toast(s,col='#fff',dur=1.6){if(window.MrAnduvFM){MrAnduvFM.kis(true);clearTimeout(toast._d);toast._d=setTimeout(()=>MrAnduvFM.kis(false),dur*1000+300)}const e=$('toast');e.textContent=s;e.style.color=col;e.style.opacity=1;clearTimeout(toast._t);toast._t=setTimeout(()=>e.style.opacity=0,dur*1000)}
+/* Uyarı yeri (Emre, 1.1.8: uyarılar ekranın ortasında yolu kapatıyordu): görev çubuğunun altında; mini harita ile hız panelinin arasında yer
+   varsa (yan ekran) oraya, yoksa (dik ekran) iki panelin altına. Yazı en çok iki satır: sığmazsa yazı boyu 20 px'ten 14 px'e kadar küçülür. */
+function toastYer(e){e=e||$('toast');const vw=innerWidth,R=(id)=>{const x=$(id);if(!x)return null;const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(x).display!=='none'&&getComputedStyle(x).visibility!=='hidden'?r:null};
+ const ob=R('obj'),mi=R('mini'),sp=R('speedo'),pa=R('hPause');const ust=Math.max(ob?ob.bottom:0,pa?pa.bottom:0,8)+8;const sol=(mi?mi.right:0)+8,sag=(sp?sp.left:vw)-8;let top,left,w;
+ if(sag-sol>=300){top=ust;left=sol;w=sag-sol}else{top=Math.max(ust,mi?mi.bottom+6:0,sp?sp.bottom+6:0);left=8;w=vw-16}
+ /* rehber kartı aynı yere düşerse uyarı süresince kartı bekletir (üst üste binmez; uyarı geçince kart geri gelir) */{const c=$('coach');if(c){c.style.visibility='';const co=R('coach');if(co&&co.left<left+w&&co.right>left&&co.bottom>top&&co.top<top+50)c.style.visibility='hidden'}}
+ /* kart: yazıyı sarar, bölgenin ortasında; üst kenar uyarının renginde */e.style.top=top+'px';e.style.left=(left+w/2)+'px';e.style.width='max-content';e.style.maxWidth=w+'px';let f=20;e.style.fontSize=f+'px';while(f>14&&e.scrollHeight>f*1.12*2+15){f--;e.style.fontSize=f+'px'}}
+window.toastYer=toastYer;addEventListener('resize',()=>{const e=$('toast');if(e&&+e.style.opacity>0)toastYer(e)});
+function toast(s,col='#fff',dur=1.6){if(window.MrAnduvFM){MrAnduvFM.kis(true);clearTimeout(toast._d);toast._d=setTimeout(()=>MrAnduvFM.kis(false),dur*1000+300)}const e=$('toast');e.textContent=s;e.style.color=col;toastYer(e);e.style.opacity=1;clearTimeout(toast._t);toast._t=setTimeout(()=>{e.style.opacity=0;const c=$('coach');if(c)c.style.visibility=''},dur*1000)}
 
 // ---- fizik
 function vehStep(v,dt,inp,load){const p=v.p;let acc=0;const af=load||1;
@@ -1521,14 +1543,46 @@ function forkLogic(){const tip=forkTip();const sp=Math.abs(fork.v.speed);
  else if(G.carry>=0){const si=G.loaded;const sw=slotWorld(si);arrow.position.set(sw.x,sw.y+3.6+Math.sin(G.t*4)*.25,sw.z);arrow.visible=true;
   const d=Math.hypot(sw.x-tip.x,sw.z-tip.z);if(d<2.0&&sp<1.2&&fork.car.position.y>1.8){setAct(T('drop'),()=>{const c=crates[G.carry];trailer.g.add(c);c.position.copy(trailer.slots[si]);c.rotation.set(0,0,0);G.carry=-1;G.loaded++;G.lift=.12;toast(T('t_drop'),'#8ff0a4');setObj(T('o_fork')+` (${G.loaded}/3)`);setAct(null);blip(520,780,.12);if(G.loaded===3){setObj(T('o_strap'));arrow.visible=false}})}else setAct(null)}
  else if(!G.strapped){arrow.visible=false;coach('strap');setAct(T('strap'),doStrap)}
- else{setAct(T('board'),()=>{phase='drive';G.t0=G.t;setObj(T('o_drive'));setAct(null);arrow.visible=false;fork.v.speed=0;snapCam()})}
+ else{setAct(T('board'),()=>{phase='drive';G.t0=G.t;setObj(T('o_drive'));setAct(null);arrow.visible=false;fork.v.speed=0;forkParkBasla();snapCam()})}
  if(G.lift!=null)fork.car.position.y=lerp(fork.car.position.y,G.lift,.08)}
+/* FORKLİFT PARK YERİ (Emre, 1.1.8 Karadeniz: yükleme bitince forklift tırın yanında kaldı, tır limandan çıkamadı). Genel kural: işi biten forklift
+   kendiliğinden kendi park yerine (forklift sahasındaki sarı çizgili cep; yolun ve tırın sürüş zarfının dışında) çekilir. Yol tırın etrafından dolaşır
+   (tırın 1,9 m yakınına girmez); tır kıpırdayıp yolu kesecek gibi olursa bekler. Çok uzaktaysa (60 m) park yerinde belirir. Denetim: kazanım K10. */
+const FPARK={x:12.5,z:21,h:0};
+function forkParkBasla(){if(!fork||!fork.g||!fork.g.visible)return;const f=fork.v;f.speed=0;f.steer=0;if(G.carry>=0)return;G.lift=.12;
+ if(Math.hypot(f.x-FPARK.x,f.z-FPARK.z)>60){f.x=FPARK.x;f.z=FPARK.z;f.h=FPARK.h;G.fpark=null;return}
+ truck.g.updateMatrixWorld(true);trailer.g.updateMatrixWorld(true);/* görünen gövde kutuları (görünmeyen yük modelleri sayılmaz) */const B=yerelKutu(truck.g).clone().applyMatrix4(truck.g.matrixWorld).union(yerelKutu(trailer.g).clone().applyMatrix4(trailer.g.matrixWorld));const m=3.2,x0=B.min.x-m,x1=B.max.x+m,z0=B.min.z-m,z1=B.max.z+m,orta=(B.min.x+B.max.x)/2;
+ const W=[];let x=f.x,z=f.z,tut=false;
+ /* tırın önündeki yol zarfındaysa önce yana, zarfın dışına çıkar (tır bu sırada bekler) */{const zi=forkZarfta(x,z);if(zi){/* tırın bulunduğu yanın tersine değil, forkliftin tıra göre durduğu yana çıkar (tırın içinden geçmez) */const to=laneOf(zi.i,truck.v.x,truck.v.z);const q=sideAt(zi.i,(zi.o>=to?1:-1)*7);x=q.x;z=q.z;W.push([x,z]);tut=true}}const zg=FPARK.z+3.5;/* park yerine arkadan (z+) girer, burnu sandık sahasına bakar */
+ /* önce tırdan uzaklaşır (tırın yanındaysa yana, gerekirse geri geri); bu sırada tır kalkmaz (bir an bekler) */
+ if(x>=orta){if(x<x1&&z>z0&&z<z1){x=x1;W.push([x,z]);tut=true}else if(x<x1){x=x1;W.push([x,z])}}
+ else{if(x>x0&&z>z0&&z<z1){x=x0;W.push([x,z]);tut=true}else if(x>x0&&z<=z0){x=x0;W.push([x,z])}const zb=Math.max(z1+.6,zg);W.push([x,zb]);W.push([FPARK.x,zb])}
+ W.push([FPARK.x,zg]);W.push([FPARK.x,FPARK.z]);G.fpark={W,k:0,bek:0,tut}}
+function forkParkAdim(dt){const P=G&&G.fpark;if(!P||!fork||!fork.g.visible)return;const f=fork.v;
+ if(P.tut&&(P.k>0||forkTiraYakin(f.x,f.z)>=1)&&!forkZarfta(f.x,f.z))P.tut=false;if(P.tut)truck.v.speed=Math.min(truck.v.speed,0);
+ if(P.k>=P.W.length){const d=angDiff(FPARK.h,f.h);f.h+=clamp(d,-2.4*dt,2.4*dt);f.speed=0;if(Math.abs(d)<.02){f.h=FPARK.h;G.fpark=null}return}
+ const [tx,tz]=P.W[P.k];const dx=tx-f.x,dz=tz-f.z,L=Math.hypot(dx,dz);if(L<.15){P.k++;return}
+ /* forklift geri geri de gider: hedef arkadaysa dönmeden geri vites (çatallar tıra doğru savrulmaz) */let hh=Math.atan2(-dx,-dz),yon=1;if(Math.abs(angDiff(hh,f.h))>Math.PI/2){hh+=Math.PI;yon=-1}
+ const d=angDiff(hh,f.h);if(Math.abs(d)>.35){if(P.k===0&&P.W.length>2&&forkTiraYakin(f.x,f.z)<1){}else{f.h+=clamp(d,-2.4*dt,2.4*dt);f.speed=0;return}}f.h+=clamp(d,-2.4*dt,2.4*dt);
+ const st=Math.min(L,4.5*dt),nx=f.x+dx/L*st,nz=f.z+dz/L*st;
+ /* tır yaklaşıyorsa bekler: yeni yer tırın/dorsenin gövdesine 1,2 m'den yakın olamaz */{const yn=forkTiraYakin(nx,nz);if(yn<1.2&&yn<forkTiraYakin(f.x,f.z)-1e-3){f.speed=0;P.bek+=dt;return}}
+ f.x=nx;f.z=nz;f.speed=yon*st/dt;}
+/* forklift tırın önündeki sürüş zarfında mı: yol ekseninden ±5 m (+ forklift yarı genişliği), tırın 2 m gerisinden 40 m önüne, liman çıkış kapısının ötesine kadar */
+function forkZarfta(x,z){const ri=roadIdx(truck.v),ds=ROADLEN/(NS-1);let bi=-1,bd=1e18;for(let i=Math.max(0,ri-2);i<=Math.min(NS-1,ri+Math.ceil(40/ds));i++){const d=(RS[i].x-x)**2+(RS[i].z-z)**2;if(d<bd){bd=d;bi=i}}if(bi<0||bi>PORTOPS.gi+14)return null;const o=laneOf(bi,x,z);return Math.abs(o)<5.7&&bd<64?{i:bi,o}:null}
+/* forklift gövdesinin (çatallar dahil yarıçap ≈2 m) tırın ve dorsenin gövde kutusuna uzaklığı (yerel kutular, gerçek yönle) */
+const _fpV=new THREE.Vector3(),_fpI=new THREE.Matrix4();
+function forkTiraYakin(x,z){let en=1e9;for(const g of[truck.g,trailer.g]){g.updateMatrixWorld(true);const b=yerelKutu(g);_fpV.set(x,g.position.y+1,z).applyMatrix4(_fpI.copy(g.matrixWorld).invert());const ddx=Math.max(b.min.x-_fpV.x,0,_fpV.x-b.max.x),ddz=Math.max(b.min.z-_fpV.z,0,_fpV.z-b.max.z);en=Math.min(en,Math.hypot(ddx,ddz)-2)}return en}
+window.FORK_PARK=()=>({x:fork.v.x,z:fork.v.z,h:fork.v.h,park:!G.fpark&&Math.hypot(fork.v.x-FPARK.x,fork.v.z-FPARK.z)<.3,P:FPARK});
 const STRAP_SC={kule:[1.8,3.15],kanat:[1,1.75],donus:[1,1.65],nasel:[1.62,3.05],hub:[1.72,2.75],aktarma:[1.45,2.25],ankraj:[1.78,2.4],konteyner:[1,1.9]};
 function doStrap(){const t=G.job.type;const sc=STRAP_SC[t]||[1,1];world.straps.forEach(s=>s.scale.set(sc[0],sc[1],1));ownStraps(t);if(t==='kasa'||t==='yedek')world.straps.forEach((s,i)=>s.visible=(t==='kasa'||i===1));else{world.straps[0].visible=world.straps[2].visible=true;if(t!=='kanat'&&t!=='donus')world.straps[1].visible=true}if(CARGO[t]&&CARGO[t].straps)world.straps.forEach(s=>s.visible=false);
  G.strapped=true;toast(T('t_strap'),'#8ff0a4');blip(400,700,.2);setAct(null);if(phase==='drive'){G.t0=G.t;setObj(G.job.type==='donus'?T('o_back'):T('o_drive'))}else setObj(T('o_board'))}
 function rescue(){const v=truck.v;let bi=0,bd=1e9;for(let i=0;i<NS;i++){const d=Math.hypot(RS[i].x-v.x,RS[i].z-v.z);if(d<bd){bd=d;bi=i}}
  const back=mode==='career'&&G.job.type==='donus';const i=clamp(bi,2,NS-3),j=back?i-1:i+1;const rp=sideAt(i,(back?-1:1)*LANE);v.x=rp.x;v.z=rp.z;v.h=Math.atan2(-(RS[j].x-RS[i].x),-(RS[j].z-RS[i].z));v.speed=0;v.steer=0;trailer.th=v.h;G.stuckT=0;setAct(null);snapCam();toast(T('t_rescued'),'#8ff0a4')}
 const FPTS={port:{x:-18,z:-12},site:null};
+/* Hedef ışık sütunu (teslim, yükleme, zincir halkası): yalnız yer gösteren ışıktır, yapı değildir. Sise karışmaz (sisli havada sis rengini alıp
+   uzaktan açık renkli dev bir silindir gibi görünüyordu, Emre 1.1.8 Karadeniz), tabanda parlak, yukarı doğru silinir; saydamlığı uzaklıkla azalır (js/kati.js sutunSondur). */
+let _sutunAlfa=null;function isikSutunu(r,col,op){if(!_sutunAlfa){const c=document.createElement('canvas');c.width=4;c.height=128;const q=c.getContext('2d');const g=q.createLinearGradient(0,0,0,128);g.addColorStop(0,'#000');g.addColorStop(.55,'#555');g.addColorStop(1,'#fff');q.fillStyle=g;q.fillRect(0,0,4,128);_sutunAlfa=new THREE.CanvasTexture(c)}
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,26,40,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,alphaMap:_sutunAlfa,fog:false,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));m.userData.isik=op;m.userData.nab=1;return m}
 function placeRing(r,b,p){const y=getH(p.x,p.z);r.position.set(p.x,y+.35,p.z);b.position.set(p.x,y+13,p.z);r.visible=b.visible=true}
 function freeJob(){FPTS.site={x:SITE.x,z:SITE.z};if(G.fj%2===0){G.oem=OEMS[Math.floor(hash2(G.fj+7,REG.length)*OEMS.length)];drawOem(G.oem);drawSiteSign(G.inv||INV[REG][0],G.oem)}const back=G.fj%2===1;const types=back?['raf']:['kule','kanat','nasel','kasa','hub','aktarma','ankraj','konteyner'];const cg=types[G.fj%2===1?0:(Math.floor(G.fj/2)+((REG==='ege'||REG==='trakya')?1:0))%types.length];
  G.fr={from:back?'site':'port',to:back?'port':'site',cargo:cg,loaded:false};for(const k in CARGO)CARGO[k].visible=false;crates.forEach(c=>{if(c.parent===trailer.g){scene.add(c)}c.visible=false});world.straps.forEach(s=>s.visible=false);
@@ -1571,7 +1625,7 @@ function bladeLogic(dt){chainLogic(dt);if(aktarmaLogic(dt))return;if(!bladeOn())
  if(VZ){const i=roadIdx(v);
   if(G.blT<.5&&(G.lifter||!needLift())&&i>VZ.v0-60&&i<VZ.v0+2&&G.warnT<=0){toast(T('t_village'),'#ffe08a',2.4);G.warnT=3;coach('lifter')}
   if(G.blT>.5&&i>VZ.v1&&i<VZ.wi-2&&G.warnT<=0){toast(T('t_wire'),'#ffe08a',2.4);G.warnT=3}}}
-function driveLogic(dt){const v=truck.v;const sp=Math.abs(v.speed);G.dist+=sp*dt;if(window.OTOYOL&&OTOYOL.adim(dt))return;bladeLogic(dt);trafficRules(dt);
+function driveLogic(dt){const v=truck.v;forkParkAdim(dt);const sp=Math.abs(v.speed);G.dist+=sp*dt;if(window.OTOYOL&&OTOYOL.adim(dt))return;bladeLogic(dt);trafficRules(dt);
  if(G.bhitT>0||(v.ice&&!G.chain)||G.chT>0){if(G.bhitT>0)G.bhitT-=dt;G.stuckT=0;if(actFn===rescue&&v.ice)setAct(null)}else if((mode==='free'||G.strapped)&&(input.gas||input.brake)&&sp<.3)G.stuckT=(G.stuckT||0)+dt;else if(sp>1)G.stuckT=0;if(G.stuckT===0&&actFn===rescue)setAct(null);
  if(G.stuckT>2.5&&(!actFn||actFn.blade&&!actFn.dozer&&!actFn.chain&&!actFn.man)){setAct(T('rescue'),rescue);return}/* dozer, zincir ve manevra düğmesinin üstüne kurtarma yazılmaz: o yerin kendi çözümü öndedir */
  if(mode==='free'){portLogic(dt);if(yakitLogic(dt))return;G.score=Math.floor(G.dist/100)+(G.bonus||0);freeLogic();return}
@@ -1701,8 +1755,8 @@ const APPSTORE_ID='6837800818';
 const STORE_URL=()=>window.KY_MAGAZA?'https://emreanduv.github.io/kervan-yolu/':PLAT()==='android'?'https://play.google.com/store/apps/details?id=com.anduv.kervanyolu':(APPSTORE_ID?'https://apps.apple.com/app/id'+APPSTORE_ID:'https://emreanduv.github.io/');
 let coachCur=null,coachT=0;
 const COACH={tako:['c_takoT','c_tako'],gas:['c_gasT','c_gas'],fork:['c_forkT','c_fork'],strap:['c_strapT','c_strap'],drone:['c_droneT','c_drone'],cam:['c_camT','c_cam'],off:['c_offT','c_off'],kanat:['c_kanatT','c_kanat'],night:['c_nightT','c_night'],hard:['c_hardT','c_hard'],lifter:['c_liftT','c_lift'],chain:['c_chainT','c_chain'],wind:['c_windT','c_wind']};
-function coach(k){if(!G||SAVE.tips[k]||coachCur===k)return;if(coachCur&&coachCur!=='gas')return;const m=COACH[k];if(!m)return;coachCur=k;coachT=k==='gas'?999:5;const e=$('coach');e.innerHTML='<b>'+T(m[0])+'</b>'+T(m[1]);e.style.display='block';if(k!=='gas'){SAVE.tips[k]=1;save()}}
-function coachHide(){coachCur=null;$('coach').style.display='none'}
+function coach(k){if(!G||SAVE.tips[k]||coachCur===k)return;if(coachCur&&coachCur!=='gas')return;const m=COACH[k];if(!m)return;coachCur=k;coachT=k==='gas'?999:5;const e=$('coach');e.innerHTML='<b>'+T(m[0])+'</b>'+T(m[1]);e.style.display='block';e.style.visibility='';{const t=$('toast');if(t&&+t.style.opacity>0)toastYer(t)}if(k!=='gas'){SAVE.tips[k]=1;save()}}
+function coachHide(){coachCur=null;$('coach').style.display='none';{const t=$('toast');if(t&&+t.style.opacity>0)toastYer(t)}}
 function coachTick(dt){if(!G||state!=='play')return;
  if(phase==='fork')coach('fork');
  if(phase==='drive'&&(mode==='free'||G.strapped)&&!SAVE.tips.gas&&!coachCur&&G.t>.6)coach('gas');
@@ -1779,9 +1833,9 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  if(G&&(run||phase==='drone')&&phase!=='tahliye')placeVehicles(run?dt:0);else if(G&&phase==='tahliye')placeVehicles(0);
  for(const r of world.rotors)r.r.rotation.z+=dt*r.s;
  const blink=Math.sin(now*.004)>.6;for(const l of world.lights)l.visible=blink;
- if(pickRing&&pickRing.visible){const s2=1+Math.sin(now*.005)*.05;pickRing.scale.set(s2,s2,1);pickBeam.material.opacity=.11+Math.sin(now*.004)*.05}
- if(ring&&ring.visible){const s=1+Math.sin(now*.004)*.04;ring.scale.set(s,s,1);ringBeam.material.opacity=.09+Math.sin(now*.003)*.04}
- if(world.flag)world.flag.rotation.y=Math.sin(now*.003)*.25;if(CZ&&CZ.ring&&CZ.ring.visible){const s3=1+Math.sin(now*.005)*.05;CZ.ring.scale.set(s3,s3,1);CZ.beam.material.opacity=.1+Math.sin(now*.004)*.05}
+ if(pickRing&&pickRing.visible){const s2=1+Math.sin(now*.005)*.05;pickRing.scale.set(s2,s2,1);pickBeam.userData.nab=1+Math.sin(now*.004)*.35}
+ if(ring&&ring.visible){const s=1+Math.sin(now*.004)*.04;ring.scale.set(s,s,1);ringBeam.userData.nab=1+Math.sin(now*.003)*.35}
+ if(world.flag)world.flag.rotation.y=Math.sin(now*.003)*.25;if(CZ&&CZ.ring&&CZ.ring.visible){const s3=1+Math.sin(now*.005)*.05;CZ.ring.scale.set(s3,s3,1);CZ.beam.userData.nab=1+Math.sin(now*.004)*.35}
  for(const m of world.markers)if(!m.userData.scanned){const s=(G&&G.job.type==='kanat'?1.8:.95)*(.88+Math.sin(now*.008)*.12);m.scale.set(s,s,1)}
  updBoards(now/1000);sinyalStep(dt,now);if(window.EXT)EXT.step(dt,run);if(run){telsizLogic(dt);bultenLogic(dt)}
  if(G){updCamera(dt);const tg=phase==='fork'?fork.g.position:truck.g.position;sun.position.copy(tg).addScaledVector(SUN,220);sun.target.position.copy(tg);world.sky.position.copy(camera.position);if(TILED){dunyaAdim(tg.x,tg.z);parcaAdim(G.ri||0)}}
