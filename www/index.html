@@ -930,7 +930,7 @@ function buildSnowStuff(){const sl=RG().snowLine;let ci=NS-1;for(let i=40;i<NS;i
  const dm=P('#ff6a1a',{shininess:30}),dw=P('#ffffff');for(let i=CZ.ci-14;i<=CZ.ci+14;i+=4)for(const sd of[-5.6,12.2]){const q=sideAt(i,sd);const y=getH(q.x,q.z);const c=new THREE.Group();c.position.set(q.x,y,q.z);scene.add(c);addCyl(.06,.28,.75,8,dm,0,.38,0,c);addCyl(.12,.19,.14,8,dw,0,.45,0,c)}
  // mavi halka: tır burada durur
  const rc=sideAt(CZ.ci,8.4);const ry=getH(rc.x,rc.z);const cr=new THREE.Mesh(new THREE.RingGeometry(5.4,6.4,48),new THREE.MeshBasicMaterial({color:0x4fb8ff,transparent:true,opacity:.9,side:THREE.DoubleSide}));cr.rotation.x=-Math.PI/2;cr.position.set(rc.x,ry+.4,rc.z);scene.add(cr);
- const cb=new THREE.Mesh(new THREE.CylinderGeometry(5.9,5.9,26,40,1,true),new THREE.MeshBasicMaterial({color:0x4fb8ff,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));cb.position.set(rc.x,ry+13,rc.z);scene.add(cb);CZ.ring=cr;CZ.beam=cb;CZ.x=rc.x;CZ.z=rc.z;
+ const cb=isikSutunu(5.9,0x4fb8ff,.13);cb.position.set(rc.x,ry+13,rc.z);scene.add(cb);CZ.ring=cr;CZ.beam=cb;CZ.x=rc.x;CZ.z=rc.z;
  // ağıl: taş duvar, koyunlar, iki Kangal köpeği (yolun yanında, yolun ortasında)
  /* yer: hiçbir yol kolundan (serpantinde üst/alt kol dahil) 30 m'den yakın olmayan ilk nokta */let ai=Math.min(NS-80,CZ.ci+120),ap=sideAt(ai,34);{const uzak=(x,z)=>{for(let j=0;j<NS;j+=2)if((RS[j].x-x)**2+(RS[j].z-z)**2<900)return false;return true};let ok=false;for(let d=0;d<400&&!ok;d+=8)for(const sd of[34,-34,44,-44]){const i=Math.min(NS-80,CZ.ci+120+d),q=sideAt(i,sd);if(uzak(q.x,q.z)){ai=i;ap=q;ok=true;break}}}const ay=getH(ap.x,ap.z);const ag=new THREE.Group();ag.position.set(ap.x,ay,ap.z);ag.rotation.y=ap.ang;scene.add(ag);obsC(ap.x,ap.z,13);
  const st=new THREE.MeshLambertMaterial({map:TEX.stone});for(const[w,d,x,z]of[[24,.8,0,-9],[24,.8,0,9],[.8,18,-12,0],[.8,18,12,0]])addBox(w,1.2,d,st,x,.6,z,ag);
@@ -1240,8 +1240,8 @@ function setupVehicles(){MAT.blade.map=bladeTex();MAT.blade.needsUpdate=true;set
  arrow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.arrow,transparent:true,depthTest:false,depthWrite:false}));arrow.scale.set(1.6,1.6,1);arrow.renderOrder=10;scene.add(arrow);
  world.straps=[];for(let i=0;i<3;i++){const s=new THREE.Group();for(const dz of[-.45,.45]){addBox(2.62,.05,.09,MAT.strap,0,1.42,dz,s);for(const x of[-1.31,1.31])addBox(.05,1.42,.09,MAT.strap,x,.71,dz,s)}s.visible=false;trailer.g.add(s);s.position.copy(trailer.slots[i]);world.straps.push(s)}
  ring=new THREE.Mesh(new THREE.RingGeometry(8,9.2,48),new THREE.MeshBasicMaterial({color:0x6dff8c,transparent:true,opacity:.85,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;scene.add(ring);
- pickRing=new THREE.Mesh(new THREE.RingGeometry(8,9.2,48),new THREE.MeshBasicMaterial({color:0xffc93c,transparent:true,opacity:.9,side:THREE.DoubleSide}));pickRing.rotation.x=-Math.PI/2;scene.add(pickRing);pickBeam=new THREE.Mesh(new THREE.CylinderGeometry(8.6,8.6,26,40,1,true),new THREE.MeshBasicMaterial({color:0xffc93c,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(pickBeam);pickRing.visible=pickBeam.visible=false;
- ringBeam=new THREE.Mesh(new THREE.CylinderGeometry(8.6,8.6,26,40,1,true),new THREE.MeshBasicMaterial({color:0x6dff8c,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(ringBeam);
+ pickRing=new THREE.Mesh(new THREE.RingGeometry(8,9.2,48),new THREE.MeshBasicMaterial({color:0xffc93c,transparent:true,opacity:.9,side:THREE.DoubleSide}));pickRing.rotation.x=-Math.PI/2;scene.add(pickRing);pickBeam=isikSutunu(8.6,0xffc93c,.14);scene.add(pickBeam);pickRing.visible=pickBeam.visible=false;
+ ringBeam=isikSutunu(8.6,0x6dff8c,.12);scene.add(ringBeam);
  // yük modelleri
  // Kule segmenti: ~22 m, açık uçlu silindir; iki ucunda cıvata delikli flanş ve koruma örtüsü, sarı beşikler, turuncu spanzetler
  const kule=new THREE.Group();const KL=22,R0=2.08,R1=2.3;const tw=P('#dde0dc',{shininess:55});
@@ -1529,6 +1529,10 @@ function doStrap(){const t=G.job.type;const sc=STRAP_SC[t]||[1,1];world.straps.f
 function rescue(){const v=truck.v;let bi=0,bd=1e9;for(let i=0;i<NS;i++){const d=Math.hypot(RS[i].x-v.x,RS[i].z-v.z);if(d<bd){bd=d;bi=i}}
  const back=mode==='career'&&G.job.type==='donus';const i=clamp(bi,2,NS-3),j=back?i-1:i+1;const rp=sideAt(i,(back?-1:1)*LANE);v.x=rp.x;v.z=rp.z;v.h=Math.atan2(-(RS[j].x-RS[i].x),-(RS[j].z-RS[i].z));v.speed=0;v.steer=0;trailer.th=v.h;G.stuckT=0;setAct(null);snapCam();toast(T('t_rescued'),'#8ff0a4')}
 const FPTS={port:{x:-18,z:-12},site:null};
+/* Hedef ışık sütunu (teslim, yükleme, zincir halkası): yalnız yer gösteren ışıktır, yapı değildir. Sise karışmaz (sisli havada sis rengini alıp
+   uzaktan açık renkli dev bir silindir gibi görünüyordu, Emre 1.1.8 Karadeniz), tabanda parlak, yukarı doğru silinir; saydamlığı uzaklıkla azalır (js/kati.js sutunSondur). */
+let _sutunAlfa=null;function isikSutunu(r,col,op){if(!_sutunAlfa){const c=document.createElement('canvas');c.width=4;c.height=128;const q=c.getContext('2d');const g=q.createLinearGradient(0,0,0,128);g.addColorStop(0,'#000');g.addColorStop(.55,'#555');g.addColorStop(1,'#fff');q.fillStyle=g;q.fillRect(0,0,4,128);_sutunAlfa=new THREE.CanvasTexture(c)}
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,26,40,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,alphaMap:_sutunAlfa,fog:false,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));m.userData.isik=op;m.userData.nab=1;return m}
 function placeRing(r,b,p){const y=getH(p.x,p.z);r.position.set(p.x,y+.35,p.z);b.position.set(p.x,y+13,p.z);r.visible=b.visible=true}
 function freeJob(){FPTS.site={x:SITE.x,z:SITE.z};if(G.fj%2===0){G.oem=OEMS[Math.floor(hash2(G.fj+7,REG.length)*OEMS.length)];drawOem(G.oem);drawSiteSign(G.inv||INV[REG][0],G.oem)}const back=G.fj%2===1;const types=back?['raf']:['kule','kanat','nasel','kasa','hub','aktarma','ankraj','konteyner'];const cg=types[G.fj%2===1?0:(Math.floor(G.fj/2)+((REG==='ege'||REG==='trakya')?1:0))%types.length];
  G.fr={from:back?'site':'port',to:back?'port':'site',cargo:cg,loaded:false};for(const k in CARGO)CARGO[k].visible=false;crates.forEach(c=>{if(c.parent===trailer.g){scene.add(c)}c.visible=false});world.straps.forEach(s=>s.visible=false);
@@ -1779,9 +1783,9 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  if(G&&(run||phase==='drone')&&phase!=='tahliye')placeVehicles(run?dt:0);else if(G&&phase==='tahliye')placeVehicles(0);
  for(const r of world.rotors)r.r.rotation.z+=dt*r.s;
  const blink=Math.sin(now*.004)>.6;for(const l of world.lights)l.visible=blink;
- if(pickRing&&pickRing.visible){const s2=1+Math.sin(now*.005)*.05;pickRing.scale.set(s2,s2,1);pickBeam.material.opacity=.11+Math.sin(now*.004)*.05}
- if(ring&&ring.visible){const s=1+Math.sin(now*.004)*.04;ring.scale.set(s,s,1);ringBeam.material.opacity=.09+Math.sin(now*.003)*.04}
- if(world.flag)world.flag.rotation.y=Math.sin(now*.003)*.25;if(CZ&&CZ.ring&&CZ.ring.visible){const s3=1+Math.sin(now*.005)*.05;CZ.ring.scale.set(s3,s3,1);CZ.beam.material.opacity=.1+Math.sin(now*.004)*.05}
+ if(pickRing&&pickRing.visible){const s2=1+Math.sin(now*.005)*.05;pickRing.scale.set(s2,s2,1);pickBeam.userData.nab=1+Math.sin(now*.004)*.35}
+ if(ring&&ring.visible){const s=1+Math.sin(now*.004)*.04;ring.scale.set(s,s,1);ringBeam.userData.nab=1+Math.sin(now*.003)*.35}
+ if(world.flag)world.flag.rotation.y=Math.sin(now*.003)*.25;if(CZ&&CZ.ring&&CZ.ring.visible){const s3=1+Math.sin(now*.005)*.05;CZ.ring.scale.set(s3,s3,1);CZ.beam.userData.nab=1+Math.sin(now*.004)*.35}
  for(const m of world.markers)if(!m.userData.scanned){const s=(G&&G.job.type==='kanat'?1.8:.95)*(.88+Math.sin(now*.008)*.12);m.scale.set(s,s,1)}
  updBoards(now/1000);sinyalStep(dt,now);if(window.EXT)EXT.step(dt,run);if(run){telsizLogic(dt);bultenLogic(dt)}
  if(G){updCamera(dt);const tg=phase==='fork'?fork.g.position:truck.g.position;sun.position.copy(tg).addScaledVector(SUN,220);sun.target.position.copy(tg);world.sky.position.copy(camera.position);if(TILED){dunyaAdim(tg.x,tg.z);parcaAdim(G.ri||0)}}
