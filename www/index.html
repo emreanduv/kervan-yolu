@@ -997,7 +997,11 @@ function buildTreesEge(){const N=MOBILE?1500:2200;const d=new THREE.Object3D(),c
 
 function addBox(w,h,d,mat,x,y,z,parent=scene,ry=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;parent.add(m);return m}
 function addCyl(rt,rb,h,seg,mat,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
-function buildPort(){
+/* forklift park cebi: sarı çizgili kutu ve yerde FORKLİFT yazısı (yassı, katı değil) */
+function forkParkCiz(){const y=YARD_Y+.03,ym=MAT.yellow;for(const[w,d,x,z]of[[3.4,.12,0,-2.7],[3.4,.12,0,2.7],[.12,5.5,-1.7,0],[.12,5.5,1.7,0]])addBox(w,.04,d,ym,FPARK.x+x,y,FPARK.z+z);
+ const c=document.createElement('canvas');c.width=256;c.height=64;const q=c.getContext('2d');q.fillStyle='#f2c230';q.font='800 50px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(L==='tr'?'FORKLİFT':'FORKLIFT',128,50);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(3,.75),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(FPARK.x,y+.02,FPARK.z+3.3);m.userData.gecirgen=1;scene.add(m)}
+function buildPort(){forkParkCiz();
  addBox(10,22,104,MAT.concrete,-70,YARD_Y-11,5);for(let z=-44;z<=54;z+=6)addCyl(.35,.45,.6,10,MAT.dark2,-66.5,YARD_Y+.3,z);
  const wh=new THREE.Group();wh.position.set(36,YARD_Y,8);scene.add(wh);obsR(21,51,-12,28);obsR(-50.5,-37,-38,-2);
  const wm=new THREE.MeshPhongMaterial({map:TEX.corr,shininess:30});TEX.corr.repeat.set(4,1);
@@ -1313,7 +1317,7 @@ function resetGame(m,n){katiSifirla();katiSifirla2();if(trailer){trailer.ext=0;t
  if(t==='kule')CARGO.kule.visible=true;if(t==='kanat')CARGO.kanat.visible=true;if(CARGO[t]&&!['kule','kanat','raf'].includes(t))CARGO[t].visible=true;if(t==='donus'){CARGO.raf.visible=true;start='site'}
  G.target=start==='site'?{x:DEPOT.x,z:DEPOT.z}:{x:SITE.x,z:SITE.z};
  if(start==='site'){const i=NS-14;const a=RS[i+1],b=RS[i];truck.v=newVeh(RS[i].x,RS[i].z,Math.atan2(-(b.x-a.x),-(b.z-a.z)),TRUCKP);const a2=RS[i-3];truck.v.h=Math.atan2(-(a2.x-RS[i].x),-(a2.z-RS[i].z))}else truck.v=newVeh(0,2,0,TRUCKP);
- trailer.th=truck.v.h;fork.v=newVeh(10,22,0,FORKP);fork.car.position.y=.12;
+ trailer.th=truck.v.h;fork.v=newVeh(FPARK.x,FPARK.z,FPARK.h,FORKP);G.fpark=null;fork.car.position.y=.12;
  pickRing.visible=pickBeam.visible=false;const showRing=m==='career';ring.visible=ringBeam.visible=showRing;const ty=getH(G.target.x,G.target.z);ring.position.set(G.target.x,ty+.35,G.target.z);ringBeam.position.set(G.target.x,ty+13,G.target.z);
  if(m==='career'){if(t==='kasa'){phase='fork';setObj(T('o_fork')+' (0/3)')}else{phase='drive';setObj(T('o_prep'))}}else{phase='drive';G.strapped=false;G.fj=0;freeJob()}
  trailer.cargo.position.set(0,0,0);if(PORTOPS.rope)PORTOPS.rope.visible=false;G.thCam=false;portSetup();
@@ -1529,8 +1533,36 @@ function forkLogic(){const tip=forkTip();const sp=Math.abs(fork.v.speed);
  else if(G.carry>=0){const si=G.loaded;const sw=slotWorld(si);arrow.position.set(sw.x,sw.y+3.6+Math.sin(G.t*4)*.25,sw.z);arrow.visible=true;
   const d=Math.hypot(sw.x-tip.x,sw.z-tip.z);if(d<2.0&&sp<1.2&&fork.car.position.y>1.8){setAct(T('drop'),()=>{const c=crates[G.carry];trailer.g.add(c);c.position.copy(trailer.slots[si]);c.rotation.set(0,0,0);G.carry=-1;G.loaded++;G.lift=.12;toast(T('t_drop'),'#8ff0a4');setObj(T('o_fork')+` (${G.loaded}/3)`);setAct(null);blip(520,780,.12);if(G.loaded===3){setObj(T('o_strap'));arrow.visible=false}})}else setAct(null)}
  else if(!G.strapped){arrow.visible=false;coach('strap');setAct(T('strap'),doStrap)}
- else{setAct(T('board'),()=>{phase='drive';G.t0=G.t;setObj(T('o_drive'));setAct(null);arrow.visible=false;fork.v.speed=0;snapCam()})}
+ else{setAct(T('board'),()=>{phase='drive';G.t0=G.t;setObj(T('o_drive'));setAct(null);arrow.visible=false;fork.v.speed=0;forkParkBasla();snapCam()})}
  if(G.lift!=null)fork.car.position.y=lerp(fork.car.position.y,G.lift,.08)}
+/* FORKLİFT PARK YERİ (Emre, 1.1.8 Karadeniz: yükleme bitince forklift tırın yanında kaldı, tır limandan çıkamadı). Genel kural: işi biten forklift
+   kendiliğinden kendi park yerine (forklift sahasındaki sarı çizgili cep; yolun ve tırın sürüş zarfının dışında) çekilir. Yol tırın etrafından dolaşır
+   (tırın 1,9 m yakınına girmez); tır kıpırdayıp yolu kesecek gibi olursa bekler. Çok uzaktaysa (60 m) park yerinde belirir. Denetim: kazanım K10. */
+const FPARK={x:12.5,z:21,h:0};
+function forkParkBasla(){if(!fork||!fork.g||!fork.g.visible)return;const f=fork.v;f.speed=0;f.steer=0;if(G.carry>=0)return;G.lift=.12;
+ if(Math.hypot(f.x-FPARK.x,f.z-FPARK.z)>60){f.x=FPARK.x;f.z=FPARK.z;f.h=FPARK.h;G.fpark=null;return}
+ truck.g.updateMatrixWorld(true);trailer.g.updateMatrixWorld(true);/* görünen gövde kutuları (görünmeyen yük modelleri sayılmaz) */const B=yerelKutu(truck.g).clone().applyMatrix4(truck.g.matrixWorld).union(yerelKutu(trailer.g).clone().applyMatrix4(trailer.g.matrixWorld));const m=3.2,x0=B.min.x-m,x1=B.max.x+m,z0=B.min.z-m,z1=B.max.z+m,orta=(B.min.x+B.max.x)/2;
+ const W=[];let x=f.x,z=f.z,tut=false;
+ /* tırın önündeki yol zarfındaysa önce yana, zarfın dışına çıkar (tır bu sırada bekler) */{const zi=forkZarfta(x,z);if(zi){/* tırın bulunduğu yanın tersine değil, forkliftin tıra göre durduğu yana çıkar (tırın içinden geçmez) */const to=laneOf(zi.i,truck.v.x,truck.v.z);const q=sideAt(zi.i,(zi.o>=to?1:-1)*7);x=q.x;z=q.z;W.push([x,z]);tut=true}}const zg=FPARK.z+3.5;/* park yerine arkadan (z+) girer, burnu sandık sahasına bakar */
+ /* önce tırdan uzaklaşır (tırın yanındaysa yana, gerekirse geri geri); bu sırada tır kalkmaz (bir an bekler) */
+ if(x>=orta){if(x<x1&&z>z0&&z<z1){x=x1;W.push([x,z]);tut=true}else if(x<x1){x=x1;W.push([x,z])}}
+ else{if(x>x0&&z>z0&&z<z1){x=x0;W.push([x,z]);tut=true}else if(x>x0&&z<=z0){x=x0;W.push([x,z])}const zb=Math.max(z1+.6,zg);W.push([x,zb]);W.push([FPARK.x,zb])}
+ W.push([FPARK.x,zg]);W.push([FPARK.x,FPARK.z]);G.fpark={W,k:0,bek:0,tut}}
+function forkParkAdim(dt){const P=G&&G.fpark;if(!P||!fork||!fork.g.visible)return;const f=fork.v;
+ if(P.tut&&(P.k>0||forkTiraYakin(f.x,f.z)>=1)&&!forkZarfta(f.x,f.z))P.tut=false;if(P.tut)truck.v.speed=Math.min(truck.v.speed,0);
+ if(P.k>=P.W.length){const d=angDiff(FPARK.h,f.h);f.h+=clamp(d,-2.4*dt,2.4*dt);f.speed=0;if(Math.abs(d)<.02){f.h=FPARK.h;G.fpark=null}return}
+ const [tx,tz]=P.W[P.k];const dx=tx-f.x,dz=tz-f.z,L=Math.hypot(dx,dz);if(L<.15){P.k++;return}
+ /* forklift geri geri de gider: hedef arkadaysa dönmeden geri vites (çatallar tıra doğru savrulmaz) */let hh=Math.atan2(-dx,-dz),yon=1;if(Math.abs(angDiff(hh,f.h))>Math.PI/2){hh+=Math.PI;yon=-1}
+ const d=angDiff(hh,f.h);if(Math.abs(d)>.35){if(P.k===0&&P.W.length>2&&forkTiraYakin(f.x,f.z)<1){}else{f.h+=clamp(d,-2.4*dt,2.4*dt);f.speed=0;return}}f.h+=clamp(d,-2.4*dt,2.4*dt);
+ const st=Math.min(L,4.5*dt),nx=f.x+dx/L*st,nz=f.z+dz/L*st;
+ /* tır yaklaşıyorsa bekler: yeni yer tırın/dorsenin gövdesine 1,2 m'den yakın olamaz */{const yn=forkTiraYakin(nx,nz);if(yn<1.2&&yn<forkTiraYakin(f.x,f.z)-1e-3){f.speed=0;P.bek+=dt;return}}
+ f.x=nx;f.z=nz;f.speed=yon*st/dt;}
+/* forklift tırın önündeki sürüş zarfında mı: yol ekseninden ±5 m (+ forklift yarı genişliği), tırın 2 m gerisinden 40 m önüne, liman çıkış kapısının ötesine kadar */
+function forkZarfta(x,z){const ri=roadIdx(truck.v),ds=ROADLEN/(NS-1);let bi=-1,bd=1e18;for(let i=Math.max(0,ri-2);i<=Math.min(NS-1,ri+Math.ceil(40/ds));i++){const d=(RS[i].x-x)**2+(RS[i].z-z)**2;if(d<bd){bd=d;bi=i}}if(bi<0||bi>PORTOPS.gi+14)return null;const o=laneOf(bi,x,z);return Math.abs(o)<5.7&&bd<64?{i:bi,o}:null}
+/* forklift gövdesinin (çatallar dahil yarıçap ≈2 m) tırın ve dorsenin gövde kutusuna uzaklığı (yerel kutular, gerçek yönle) */
+const _fpV=new THREE.Vector3(),_fpI=new THREE.Matrix4();
+function forkTiraYakin(x,z){let en=1e9;for(const g of[truck.g,trailer.g]){g.updateMatrixWorld(true);const b=yerelKutu(g);_fpV.set(x,g.position.y+1,z).applyMatrix4(_fpI.copy(g.matrixWorld).invert());const ddx=Math.max(b.min.x-_fpV.x,0,_fpV.x-b.max.x),ddz=Math.max(b.min.z-_fpV.z,0,_fpV.z-b.max.z);en=Math.min(en,Math.hypot(ddx,ddz)-2)}return en}
+window.FORK_PARK=()=>({x:fork.v.x,z:fork.v.z,h:fork.v.h,park:!G.fpark&&Math.hypot(fork.v.x-FPARK.x,fork.v.z-FPARK.z)<.3,P:FPARK});
 const STRAP_SC={kule:[1.8,3.15],kanat:[1,1.75],donus:[1,1.65],nasel:[1.62,3.05],hub:[1.72,2.75],aktarma:[1.45,2.25],ankraj:[1.78,2.4],konteyner:[1,1.9]};
 function doStrap(){const t=G.job.type;const sc=STRAP_SC[t]||[1,1];world.straps.forEach(s=>s.scale.set(sc[0],sc[1],1));ownStraps(t);if(t==='kasa'||t==='yedek')world.straps.forEach((s,i)=>s.visible=(t==='kasa'||i===1));else{world.straps[0].visible=world.straps[2].visible=true;if(t!=='kanat'&&t!=='donus')world.straps[1].visible=true}if(CARGO[t]&&CARGO[t].straps)world.straps.forEach(s=>s.visible=false);
  G.strapped=true;toast(T('t_strap'),'#8ff0a4');blip(400,700,.2);setAct(null);if(phase==='drive'){G.t0=G.t;setObj(G.job.type==='donus'?T('o_back'):T('o_drive'))}else setObj(T('o_board'))}
@@ -1583,7 +1615,7 @@ function bladeLogic(dt){chainLogic(dt);if(aktarmaLogic(dt))return;if(!bladeOn())
  if(VZ){const i=roadIdx(v);
   if(G.blT<.5&&(G.lifter||!needLift())&&i>VZ.v0-60&&i<VZ.v0+2&&G.warnT<=0){toast(T('t_village'),'#ffe08a',2.4);G.warnT=3;coach('lifter')}
   if(G.blT>.5&&i>VZ.v1&&i<VZ.wi-2&&G.warnT<=0){toast(T('t_wire'),'#ffe08a',2.4);G.warnT=3}}}
-function driveLogic(dt){const v=truck.v;const sp=Math.abs(v.speed);G.dist+=sp*dt;if(window.OTOYOL&&OTOYOL.adim(dt))return;bladeLogic(dt);trafficRules(dt);
+function driveLogic(dt){const v=truck.v;forkParkAdim(dt);const sp=Math.abs(v.speed);G.dist+=sp*dt;if(window.OTOYOL&&OTOYOL.adim(dt))return;bladeLogic(dt);trafficRules(dt);
  if(G.bhitT>0||(v.ice&&!G.chain)||G.chT>0){if(G.bhitT>0)G.bhitT-=dt;G.stuckT=0;if(actFn===rescue&&v.ice)setAct(null)}else if((mode==='free'||G.strapped)&&(input.gas||input.brake)&&sp<.3)G.stuckT=(G.stuckT||0)+dt;else if(sp>1)G.stuckT=0;if(G.stuckT===0&&actFn===rescue)setAct(null);
  if(G.stuckT>2.5&&(!actFn||actFn.blade&&!actFn.dozer&&!actFn.chain&&!actFn.man)){setAct(T('rescue'),rescue);return}/* dozer, zincir ve manevra düğmesinin üstüne kurtarma yazılmaz: o yerin kendi çözümü öndedir */
  if(mode==='free'){portLogic(dt);if(yakitLogic(dt))return;G.score=Math.floor(G.dist/100)+(G.bonus||0);freeLogic();return}
