@@ -18,6 +18,9 @@ const YKS=8;let YK=null;
 function ykKur(){YK=new Map();for(let i=0;i<NS;i++){const k=Math.floor(RS[i].x/YKS)*100003+Math.floor(RS[i].z/YKS);let a=YK.get(k);if(!a)YK.set(k,a=[]);a.push(i)}}
 function yolY(x,z){if(!YK)return null;const cx=Math.floor(x/YKS),cz=Math.floor(z/YKS);let bd=1e18,bk=-1;
  for(let a=cx-1;a<=cx+1;a++)for(let b=cz-1;b<=cz+1;b++){const l=YK.get(a*100003+b);if(!l)continue;for(const i of l){const d=(RS[i].x-x)**2+(RS[i].z-z)**2;if(d<bd){bd=d;bk=i}}}
+ /* 3x3 hücre yalnız 8 m'ye kadar kesin en yakını bulur; çift yolun öteki kolu (eksenden 10-18 m) için bir halka daha bakılır. Yoksa öteki kolda yükseklik
+    yol ile arazi arasında 0,4 m sıçrıyordu (trafik aracı zıplıyordu; kazanım K11) */
+ if(bd>YKS*YKS)for(let a=cx-2;a<=cx+2;a++)for(let b=cz-2;b<=cz+2;b++){if(Math.abs(a-cx)<2&&Math.abs(b-cz)<2)continue;const l=YK.get(a*100003+b);if(!l)continue;for(const i of l){const d=(RS[i].x-x)**2+(RS[i].z-z)**2;if(d<bd){bd=d;bk=i}}}
  if(bk<0)return null;let best=null;for(const a of[bk-1,bk]){if(a<0||a+1>=NS)continue;const p=RS[a],q=RS[a+1],ux=q.x-p.x,uz=q.z-p.z,L2=ux*ux+uz*uz;if(!L2)continue;const t=clamp(((x-p.x)*ux+(z-p.z)*uz)/L2,0,1);const dx=x-p.x-ux*t,dz=z-p.z-uz*t,d=Math.hypot(dx,dz);
   /* çift yolda öteki kol yolun soluna (negatif yan) düşer */const yan=(ux*dz-uz*dx)<0?-1:1;if(!best||d<best.d)best={d,y:RY[a]+(RY[a+1]-RY[a])*t,yan}}
  return best}
