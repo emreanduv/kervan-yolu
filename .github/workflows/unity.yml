@@ -58,6 +58,7 @@ jobs:
           unity-version: '6000.0.85f2'
           build-targets: WebGL
           hub-version: '3.12.1'
+          cache-installation: true
 
       - name: Unity lisansı (Personal)
         uses: RageAgainstThePixel/activate-unity-license@v2

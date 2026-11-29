@@ -33,6 +33,7 @@ namespace KervanYolu
         int ipucuAdim;
         bool mobil;
         Ses ses;
+        RectTransform hizPanel, surePanel, toastRT; bool sonDik;
         const float BaslangicS = 66f;
 
         void Start()
@@ -327,7 +328,20 @@ namespace KervanYolu
             guvenli.anchorMin = new Vector2(sa.xMin / Screen.width, sa.yMin / Screen.height);
             guvenli.anchorMax = new Vector2(sa.xMax / Screen.width, sa.yMax / Screen.height);
             var sc = tuval.GetComponent<CanvasScaler>();
-            sc.matchWidthOrHeight = Screen.width > Screen.height ? 1f : 0f;
+            bool dik = Screen.height > Screen.width;
+            sc.referenceResolution = dik ? new Vector2(720, 1280) : new Vector2(1280, 720);
+            sc.matchWidthOrHeight = dik ? 0f : 1f;
+            if (hizPanel != null && dik != sonDik)
+            {
+                sonDik = dik;
+                // dikey ekranda hız paneli görev çubuğunun altına, uyarı kartı iki panelin altına
+                float y = dik ? -70 : 0;
+                hizPanel.offsetMin = new Vector2(-176, -150 + y); hizPanel.offsetMax = new Vector2(-12, -8 + y);
+                surePanel.offsetMin = new Vector2(-176, -186 + y); surePanel.offsetMax = new Vector2(-12, -154 + y);
+                toastRT.anchorMin = toastRT.anchorMax = new Vector2(0.5f, 1);
+                float ty = dik ? -230 : 0;
+                toastRT.offsetMin = new Vector2(-300, -136 + ty); toastRT.offsetMax = new Vector2(300, -72 + ty);
+            }
         }
 
         // ---------------- arayüz ----------------
@@ -345,6 +359,7 @@ namespace KervanYolu
             tg.AddComponent<GraphicRaycaster>();
             guvenli = UI.Kutu(tg.transform, "güvenli alan", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             DilKur(); MenuKur(); HudKur(); MolaKur(); YardimKur(); TeslimKur();
+            sonDik = false;
             GuvenliAlan();
         }
 
@@ -411,19 +426,19 @@ namespace KervanYolu
             var dl = UI.Kutu(cb, "dolgu", Vector2.zero, new Vector2(0, 1), Vector2.zero, Vector2.zero);
             gorevDolgu = dl.gameObject.AddComponent<Image>(); gorevDolgu.color = UI.Vurgu;
             // uyarı kartı: görev çubuğunun altında, yarı saydam koyu kart, üst kenar uyarının renginde
-            var tk = UI.Kutu(e, "uyarı", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-300, -136), new Vector2(300, -72)); toastKutu = tk.gameObject;
+            var tk = UI.Kutu(e, "uyarı", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-300, -136), new Vector2(300, -72)); toastKutu = tk.gameObject; toastRT = tk;
             var tb = tk.gameObject.AddComponent<Image>(); tb.sprite = UI.Yuvarlak; tb.type = Image.Type.Sliced; tb.color = new Color(0.06f, 0.1f, 0.075f, 0.84f); tb.raycastTarget = false;
             var tke = UI.Kutu(tk, "kenar", new Vector2(0, 1), new Vector2(1, 1), new Vector2(6, -5), new Vector2(-6, 0)); toastKenar = tke.gameObject.AddComponent<Image>(); toastKenar.raycastTarget = false;
             toastT = UI.Metn(tk, "t", "", 28, UI.Metin, TextAnchor.MiddleCenter, true); toastT.rectTransform.offsetMin = new Vector2(12, 4); toastT.rectTransform.offsetMax = new Vector2(-12, -6);
             toastKutu.SetActive(false);
             // hız paneli (sağ üst)
-            var sp = UI.Panel(e, "hız", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-176, -150), new Vector2(-12, -8), new Color(0.06f, 0.1f, 0.075f, 0.82f));
+            var sp = UI.Panel(e, "hız", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-176, -150), new Vector2(-12, -8), new Color(0.06f, 0.1f, 0.075f, 0.82f)); hizPanel = sp.rectTransform;
             var spk = UI.Kutu(sp.transform, "ic", Vector2.zero, Vector2.one, new Vector2(12, 6), new Vector2(-12, -4));
             hizT = UI.Metn(UI.Kutu(spk, "v", new Vector2(0, 0.45f), Vector2.one, Vector2.zero, Vector2.zero), "v", "0", 60, UI.Metin, TextAnchor.UpperRight, true);
             UI.Metn(UI.Kutu(spk, "u", new Vector2(0, 0.38f), new Vector2(1, 0.56f), Vector2.zero, Vector2.zero), "u", Dil.Al("kmsa"), 16, UI.Soluk, TextAnchor.MiddleRight);
             sinirT = UI.Metn(UI.Kutu(spk, "s", new Vector2(0, 0.18f), new Vector2(1, 0.38f), Vector2.zero, Vector2.zero), "s", "", 20, UI.Metin, TextAnchor.MiddleRight, true);
             hedefT = UI.Metn(UI.Kutu(spk, "h", new Vector2(0, 0), new Vector2(1, 0.18f), Vector2.zero, Vector2.zero), "h", "", 20, UI.Metin, TextAnchor.MiddleRight, true);
-            var su = UI.Kutu(e, "süre", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-176, -186), new Vector2(-12, -154));
+            var su = UI.Kutu(e, "süre", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-176, -186), new Vector2(-12, -154)); surePanel = su;
             sureT = UI.Metn(su, "t", "", 24, UI.Vurgu, TextAnchor.MiddleRight, true);
             // mola düğmesi (sol üst)
             UI.Dugme(e, "mola", "II", new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -70), new Vector2(72, -10), () => Goster(Durum.Mola), new Color(0.06f, 0.1f, 0.075f, 0.82f), 30);
