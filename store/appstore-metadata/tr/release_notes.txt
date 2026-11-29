@@ -3,3 +3,4 @@
 - Gerçek arazi yüksekliği, gerçek yerleşim izleri, camiler ve yol boyundaki gerçek rüzgâr türbinleri.
 - Uzak sahalarda iki ayaklı sefer: limandan çıkış ve sahaya tırmanış sürülür, aradaki otoyol aktarma ekranında gerçek km, süre ve motorinle geçilir (Samsun-Sivas, Trabzon-Soğanlı, Mersin-Develi).
 - Gerçek adlı kasaba levhaları; dağ yollarında daha güvenli etüt engelleri ve saha yerleşimi.
+- Yollar gerçek karayolu ölçüsünde: tepe ve çukurlar yumuşak, serpantinler geniş; dorse hiçbir rampada yola gömülmez, en ağır yükle de hiçbir yokuşta kalınmaz.

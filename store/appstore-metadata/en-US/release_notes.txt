@@ -3,3 +3,4 @@
 - Real terrain elevation, real town footprints, mosques and the real wind turbines along the way.
 - Two-leg hauls to far-off sites: you drive out of the port and up to the site, while the motorway in between is a transfer screen with real distance, time and diesel (Samsun-Sivas, Trabzon-Soganli, Mersin-Develi).
 - Town signs with real names; safer route-survey obstacles and site layouts on mountain roads.
+- Roads built to real highway geometry: smooth crests and dips, wider hairpins; the trailer never sinks into the road on any ramp, and even the heaviest load never stalls on any climb.
