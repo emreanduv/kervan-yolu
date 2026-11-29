@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   webgl:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 150
     env:
       PROJE: unity/KervanYolu
@@ -57,6 +57,7 @@ jobs:
           version-file: 'None'
           unity-version: '6000.0'
           build-targets: WebGL
+          hub-version: '3.12.1'
 
       - name: Unity lisansı (Personal)
         uses: RageAgainstThePixel/activate-unity-license@v2
