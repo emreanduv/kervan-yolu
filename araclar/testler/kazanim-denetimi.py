@@ -77,6 +77,9 @@ with sync_playwright() as p:
         kotu+=len(bas)
         for k in range(6):
             i=pg.evaluate(FOT,k);pg.wait_for_timeout(1400);pg.screenshot(path=f'{FOTO}/{r}-{k+1}.png')
+            # K9 kamera hiçbir yüzeyin içinde değil: ekranın üst yarısında 5x4 ışın, görünür ilk yüzey kameraya 1,5 m'den yakın olamaz (gümrük tabelası içi)
+            ic=pg.evaluate("""(()=>{const rc=new THREE.Raycaster();let n=0;for(let a=0;a<5;a++)for(let c=0;c<4;c++){rc.setFromCamera(new THREE.Vector2(-.8+a*.4,.1+c*.25),camera);const h=rc.intersectObjects(scene.children,true).find(x=>{for(let q=x.object;q;q=q.parent)if(!q.visible)return false;return !(x.object.isSprite)});if(h&&h.distance<1.5)n++}return n})()""")
+            if ic:print('  K9 kamera yüzey içinde',r,k+1,ic,flush=True);kotu+=1
         pg.evaluate("toMenu()");pg.wait_for_timeout(400)
     print('sayfa hatası',errs[:3])
 raise SystemExit(1 if kotu or errs else 0)
