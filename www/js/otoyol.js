@@ -68,7 +68,7 @@ function dongu(){requestAnimationFrame(dongu);if(state==='otoyol')animasyon()}re
 function gec(geri,S){const d=document.getElementById('oty');if(d)d.classList.remove('on');
  if(S){if(G.fuel!=null){if(S.alis){G.fuelTL=(G.fuelTL||0)+S.alis*DIZEL_TL;G.fuel+=S.alis}G.fuel=Math.max(5,G.fuel-S.lt)}
   if(mode==='career'){const top=(G.drv||0)+S.dk;G.drv=S.molaN?top-S.molaN*(TAKO_MAX-15):top;if(S.molaN){G.molaOk=true;G.takoW=0}}}
- const i=geri?AKT.a-10:AKT.b+10,j=geri?i-1:i+1;const p=sideAt(i,geri?-LANE:LANE);const h=Math.atan2(-(RS[j].x-RS[i].x),-(RS[j].z-RS[i].z));
+ /* dorse (uzayan kanat dorsesi 73 m) bütünüyle gişenin ötesine konur: arkası gişe direklerine, bağlantı yoluna değmez */const pay=10+Math.ceil(((trailer&&trailer.bog?trailer.bog.position.z:10.5)+22)/(ROADLEN/(NS-1)));const i=clamp(geri?AKT.a-pay:AKT.b+pay,3,NS-4),j=geri?i-1:i+1;const p=sideAt(i,geri?-LANE:LANE);const h=Math.atan2(-(RS[j].x-RS[i].x),-(RS[j].z-RS[i].z));
  truck.v=newVeh(p.x,p.z,h,TRUCKP);truck.v.h=h;truck.v.speed=0;trailer.th=h;trailer.steer=0;G.ri=i;G.otyTaraf=geri?0:1;
  TRAF.forEach(c=>{c.on=false;c.g.visible=false;c.cur=undefined;c.yield=false});G.trT=2;
  placeVehicles(0);snapCam();ACIK.durum=null;state='play';toast(geri?(REGIONS[REG].from[L==='en'?'en':'tr']+' ←'):(REGIONS[REG].to[L==='en'?'en':'tr']+' →'),'#8ff0a4',2.4)}
