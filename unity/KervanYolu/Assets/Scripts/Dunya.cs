@@ -302,8 +302,9 @@ namespace KervanYolu
         }
 
         // ---------------- arazi karoları ----------------
-        public void Adim(Vector3 p, int butce)
+        public void Adim(Vector3 p, int butce, float yaricap = 0)
         {
+            float Yaricap = yaricap > 0 ? yaricap : this.Yaricap;
             int ci = Mathf.FloorToInt(p.x / TS), cj = Mathf.FloorToInt(p.z / TS);
             int n = Mathf.CeilToInt(Yaricap / TS) + 1;
             var aday = new List<(float, int, int)>();

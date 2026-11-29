@@ -35,7 +35,7 @@ namespace KervanYolu
         {
             this.d = d;
             Kur(ust);
-            Yerles(18f, 1);
+            Yerles(66f, 1);
         }
 
         public Vector3 Ileri => new Vector3(Mathf.Sin(Yon), 0, Mathf.Cos(Yon));

@@ -28,6 +28,7 @@ namespace KervanYolu.EditorAraclari
             SahneKur();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+            Debug.Log("[KY] Kurulum bitti");
         }
 
         [MenuItem("Kervan Yolu/WebGL derle")]
@@ -88,7 +89,7 @@ namespace KervanYolu.EditorAraclari
             {
                 var so = new SerializedObject(ps[0]);
                 var p = so.FindProperty("activeInputHandler");
-                if (p != null) { p.intValue = 2; so.ApplyModifiedPropertiesWithoutUndo(); }
+                if (p != null) { Debug.Log("[KY] activeInputHandler " + p.intValue + " -> 2"); p.intValue = 2; so.ApplyModifiedPropertiesWithoutUndo(); }
                 else Debug.LogWarning("[KY] activeInputHandler bulunamadı");
             }
         }

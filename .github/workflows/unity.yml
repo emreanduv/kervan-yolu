@@ -55,7 +55,7 @@ jobs:
         uses: RageAgainstThePixel/unity-setup@v2
         with:
           version-file: 'None'
-          unity-version: '6000.0'
+          unity-version: '6000.0.85f2'
           build-targets: WebGL
           hub-version: '3.12.1'
 
@@ -72,6 +72,11 @@ jobs:
         run: |
           set -o pipefail
           echo "Unity: $UNITY_EDITOR_PATH"
+          # 1. geçiş: ayarlar (Input System + eski girdi, URP, malzemeler, sahne). Girdi ayarı derleme tanımlarını değiştirir;
+          #    oyuncu derlemesi ayrı oturumda yapılmazsa "script class layout is incompatible" hatası verir.
+          "$UNITY_EDITOR_PATH" -batchmode -nographics -quit -projectPath "$PROJE" -buildTarget WebGL \
+            -executeMethod KervanYolu.EditorAraclari.Derle.Kur -logFile - 2>&1 | tee unity-kur.log
+          # 2. geçiş: WebGL
           "$UNITY_EDITOR_PATH" -batchmode -nographics -quit -projectPath "$PROJE" -buildTarget WebGL \
             -executeMethod KervanYolu.EditorAraclari.Derle.WebGL -logFile - 2>&1 | tee unity-derleme.log
           test -f "$KY_CIKTI/index.html"
@@ -81,6 +86,7 @@ jobs:
       - name: Günlük (hata olursa)
         if: always()
         run: |
+          cat unity-kur.log >> unity-derleme.log 2>/dev/null || true
           grep -nE "error CS|Shader error|\[KY\]|Build (succeeded|failed)|Exception|Error building" unity-derleme.log | head -200 || true
 
       - name: Yapıt

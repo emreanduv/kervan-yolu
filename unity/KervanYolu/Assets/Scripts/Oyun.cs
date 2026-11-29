@@ -32,6 +32,7 @@ namespace KervanYolu
         bool varisUyarisi;
         int ipucuAdim;
         bool mobil;
+        const float BaslangicS = 66f;
 
         void Start()
         {
@@ -49,7 +50,7 @@ namespace KervanYolu
             tir = new Tir(dunya, transform);
             trafik = new Trafik(dunya, transform, mobil ? 12 : 18);
             tir.Arabalar = trafik.Araclar;
-            dunya.Adim(tir.Poz, 400);
+            dunya.Adim(tir.Poz, 400, 800f);
             kamYaw = tir.Yon;
             ArayuzKur();
             Goster(Durum.Dil);
@@ -216,7 +217,7 @@ namespace KervanYolu
         void Basla()
         {
             tir.Yuklu = true;
-            tir.Yerles(18f, 1);
+            tir.Yerles(BaslangicS, 1);
             sure = 0; mesafe = 0; cezaHiz = 0; carpma = 0; sonPoz = tir.Poz; varisUyarisi = false; sonSinir = -1;
             kamYaw = tir.Yon; kam.transform.position = tir.Poz - tir.Ileri * 20 + Vector3.up * 10;
             ipucuAdim = PlayerPrefs.GetInt("ky_ipucu", 0);
@@ -227,7 +228,7 @@ namespace KervanYolu
         {
             var yk = dunya.Yol.EnYakin(tir.Poz.x, tir.Poz.z, 400f);
             float s = yk.d < 900 ? yk.s : dunya.Yol.S[tir.YolIpucu];
-            tir.Yerles(Mathf.Clamp(s, 18f, dunya.Yol.L - 40f), 1);
+            tir.Yerles(Mathf.Clamp(s, 60f, dunya.Yol.L - 40f), 1);
             kamYaw = tir.Yon;
             if (durum == Durum.Mola) Goster(Durum.Surus);
         }
@@ -443,7 +444,7 @@ namespace KervanYolu
             var bas = UI.Panel(p.transform, "baslik", new Vector2(0, 1), new Vector2(1, 1), new Vector2(2, -64), new Vector2(-2, -2), UI.Baslik, false);
             UI.Metn(bas.transform, "t", Dil.Al("mola"), 32, UI.Metin, TextAnchor.MiddleCenter, true);
             string[] ad = { "devam", "yola_cikar", "kamera", "nasil", "dil", "ana_menu" };
-            System.Action[] is_ = { () => Goster(Durum.Surus), YolaCikar, () => kameraKip = (kameraKip + 1) % 3, () => Goster(Durum.Yardim), () => { Dil.Sec(!Dil.Tr); ArayuzKur(); Goster(Durum.Mola); }, () => { tir.Yerles(18f, 1); Goster(Durum.Menu); } };
+            System.Action[] is_ = { () => Goster(Durum.Surus), YolaCikar, () => kameraKip = (kameraKip + 1) % 3, () => Goster(Durum.Yardim), () => { Dil.Sec(!Dil.Tr); ArayuzKur(); Goster(Durum.Mola); }, () => { tir.Yerles(BaslangicS, 1); Goster(Durum.Menu); } };
             for (int i = 0; i < ad.Length; i++)
                 UI.Dugme(p.transform, ad[i], Dil.Al(ad[i]), new Vector2(0, 1), new Vector2(1, 1), new Vector2(30, -140 - i * 66), new Vector2(-30, -84 - i * 66), is_[i], i == 0 ? UI.Vurgu * 0.85f : (Color?)null, 28);
             ekranMola.SetActive(false);
@@ -475,7 +476,7 @@ namespace KervanYolu
             var m = UI.Kutu(p.transform, "istatistik", new Vector2(0, 0), new Vector2(1, 1), new Vector2(30, 110), new Vector2(-30, -170));
             teslimT = UI.Metn(m, "t", "", 28, UI.Metin, TextAnchor.MiddleCenter, true);
             UI.Dugme(p.transform, "yeniden", Dil.Al("yeniden"), new Vector2(0, 0), new Vector2(0.5f, 0), new Vector2(30, 28), new Vector2(-8, 92), Basla, UI.Vurgu * 0.85f, 28);
-            UI.Dugme(p.transform, "menü", Dil.Al("ana_menu"), new Vector2(0.5f, 0), new Vector2(1, 0), new Vector2(8, 28), new Vector2(-30, 92), () => { tir.Yerles(18f, 1); Goster(Durum.Menu); }, null, 28);
+            UI.Dugme(p.transform, "menü", Dil.Al("ana_menu"), new Vector2(0.5f, 0), new Vector2(1, 0), new Vector2(8, 28), new Vector2(-30, 92), () => { tir.Yerles(BaslangicS, 1); Goster(Durum.Menu); }, null, 28);
             Imza(e, 18);
             ekranTeslim.SetActive(false);
         }
