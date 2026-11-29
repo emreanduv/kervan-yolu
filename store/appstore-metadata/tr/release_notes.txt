@@ -4,3 +4,4 @@
 - Uzak sahalarda iki ayaklı sefer: limandan çıkış ve sahaya tırmanış sürülür, aradaki otoyol aktarma ekranında gerçek km, süre ve motorinle geçilir (Samsun-Sivas, Trabzon-Soğanlı, Mersin-Develi).
 - Gerçek adlı kasaba levhaları; dağ yollarında daha güvenli etüt engelleri ve saha yerleşimi.
 - Yollar gerçek karayolu ölçüsünde: tepe ve çukurlar yumuşak, serpantinler geniş; dorse hiçbir rampada yola gömülmez, en ağır yükle de hiçbir yokuşta kalınmaz.
+- Liman ve trafik: forklift işi bitince kendi park yerine çekilir, gümrük bariyeri şeridi tam kapatır, karşıdan ve önden gelen araçlar akıcı gider ve birbirine girmez; binalar eğimli araziye taş kaideyle oturur; uyarılar ekranın üstünde, yolu kapatmayan renkli kartlarda.

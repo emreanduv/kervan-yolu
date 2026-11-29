@@ -4,3 +4,4 @@
 - Two-leg hauls to far-off sites: you drive out of the port and up to the site, while the motorway in between is a transfer screen with real distance, time and diesel (Samsun-Sivas, Trabzon-Soganli, Mersin-Develi).
 - Town signs with real names; safer route-survey obstacles and site layouts on mountain roads.
 - Roads built to real highway geometry: smooth crests and dips, wider hairpins; the trailer never sinks into the road on any ramp, and even the heaviest load never stalls on any climb.
+- Port and traffic: the forklift parks itself once loading is done, the customs barrier fully closes the lane, oncoming and leading traffic moves smoothly and never overlaps; buildings sit on sloping ground with stone footings; warnings appear at the top of the screen in colour-coded cards that keep the road clear.
