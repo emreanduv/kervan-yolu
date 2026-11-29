@@ -69,7 +69,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1410;font-family:Ru
 #speedo .u{font-size:12px;color:var(--mut);letter-spacing:.15em}
 #speedo .row{font-size:14px;margin-top:4px;display:flex;justify-content:space-between;gap:10px}
 #mini{left:calc(env(safe-area-inset-left) + 10px);top:calc(var(--sat,env(safe-area-inset-top)) + 58px);width:112px;height:112px;border-radius:50%;border:2px solid #3c5c45;background:rgba(15,26,19,.82);overflow:hidden}
-#toast{position:fixed;z-index:25;top:38%;left:50%;transform:translate(-50%,-50%);font-family:'Barlow Condensed';font-size:25px;font-weight:800;letter-spacing:.04em;text-shadow:0 3px 14px rgba(0,0,0,.8);opacity:0;transition:opacity .3s;text-align:center;pointer-events:none;max-width:92vw}
+/* Geçici uyarılar tek yerden (toast): ekranın üst bölümünde, görev çubuğunun altında; yeri JS ile piksel olarak (toastYer) */#toast{position:fixed;z-index:25;top:calc(var(--sat,env(safe-area-inset-top)) + 60px);left:8px;width:calc(100vw - 16px);box-sizing:border-box;font-family:'Barlow Condensed';font-size:20px;line-height:1.12;font-weight:800;letter-spacing:.03em;text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.7);opacity:0;transition:opacity .3s;text-align:center;pointer-events:none;padding:2px 6px}
 #coach{position:fixed;z-index:14;left:50%;transform:translateX(-50%);top:calc(var(--sat,env(safe-area-inset-top)) + 56px);width:min(380px,74vw);background:rgba(20,34,25,.94);border:1px solid #6b9a73;border-left:4px solid var(--acc);border-radius:6px;padding:9px 12px;font-size:13.5px;line-height:1.4;display:none;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #coach b{display:block;font-family:'Barlow Condensed';font-size:17px;letter-spacing:.04em;color:#ffe29a;margin-bottom:2px}
 .ctl{position:fixed;z-index:12;display:none;bottom:calc(env(safe-area-inset-bottom) + 14px)}
@@ -1322,7 +1322,15 @@ function resetGame(m,n){katiSifirla();katiSifirla2();if(trailer){trailer.ext=0;t
  truck.chains.forEach(c=>c.visible=false);camYaw=0;placeVehicles(0);snapCam();state='play';hudLabels();
 }
 function setObj(s){$('obj').innerHTML=s}
-function toast(s,col='#fff',dur=1.6){if(window.MrAnduvFM){MrAnduvFM.kis(true);clearTimeout(toast._d);toast._d=setTimeout(()=>MrAnduvFM.kis(false),dur*1000+300)}const e=$('toast');e.textContent=s;e.style.color=col;e.style.opacity=1;clearTimeout(toast._t);toast._t=setTimeout(()=>e.style.opacity=0,dur*1000)}
+/* Uyarı yeri (Emre, 1.1.8: uyarılar ekranın ortasında yolu kapatıyordu): görev çubuğunun altında; mini harita ile hız panelinin arasında yer
+   varsa (yan ekran) oraya, yoksa (dik ekran) iki panelin altına. Yazı en çok iki satır: sığmazsa yazı boyu 20 px'ten 14 px'e kadar küçülür. */
+function toastYer(e){e=e||$('toast');const vw=innerWidth,R=(id)=>{const x=$(id);if(!x)return null;const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(x).display!=='none'&&getComputedStyle(x).visibility!=='hidden'?r:null};
+ const ob=R('obj'),mi=R('mini'),sp=R('speedo'),pa=R('hPause');const ust=Math.max(ob?ob.bottom:0,pa?pa.bottom:0,8)+8;const sol=(mi?mi.right:0)+8,sag=(sp?sp.left:vw)-8;let top,left,w;
+ if(sag-sol>=300){top=ust;left=sol;w=sag-sol}else{top=Math.max(ust,mi?mi.bottom+6:0,sp?sp.bottom+6:0);left=8;w=vw-16}
+ /* rehber kartı aynı yere düşerse uyarı süresince kartı bekletir (üst üste binmez; uyarı geçince kart geri gelir) */{const c=$('coach');if(c){c.style.visibility='';const co=R('coach');if(co&&co.left<left+w&&co.right>left&&co.bottom>top&&co.top<top+50)c.style.visibility='hidden'}}
+ e.style.top=top+'px';e.style.left=left+'px';e.style.width=w+'px';let f=20;e.style.fontSize=f+'px';while(f>14&&e.scrollHeight>f*1.12*2+6){f--;e.style.fontSize=f+'px'}}
+window.toastYer=toastYer;addEventListener('resize',()=>{const e=$('toast');if(e&&+e.style.opacity>0)toastYer(e)});
+function toast(s,col='#fff',dur=1.6){if(window.MrAnduvFM){MrAnduvFM.kis(true);clearTimeout(toast._d);toast._d=setTimeout(()=>MrAnduvFM.kis(false),dur*1000+300)}const e=$('toast');e.textContent=s;e.style.color=col;toastYer(e);e.style.opacity=1;clearTimeout(toast._t);toast._t=setTimeout(()=>{e.style.opacity=0;const c=$('coach');if(c)c.style.visibility=''},dur*1000)}
 
 // ---- fizik
 function vehStep(v,dt,inp,load){const p=v.p;let acc=0;const af=load||1;
@@ -1705,8 +1713,8 @@ const APPSTORE_ID='6837800818';
 const STORE_URL=()=>window.KY_MAGAZA?'https://emreanduv.github.io/kervan-yolu/':PLAT()==='android'?'https://play.google.com/store/apps/details?id=com.anduv.kervanyolu':(APPSTORE_ID?'https://apps.apple.com/app/id'+APPSTORE_ID:'https://emreanduv.github.io/');
 let coachCur=null,coachT=0;
 const COACH={tako:['c_takoT','c_tako'],gas:['c_gasT','c_gas'],fork:['c_forkT','c_fork'],strap:['c_strapT','c_strap'],drone:['c_droneT','c_drone'],cam:['c_camT','c_cam'],off:['c_offT','c_off'],kanat:['c_kanatT','c_kanat'],night:['c_nightT','c_night'],hard:['c_hardT','c_hard'],lifter:['c_liftT','c_lift'],chain:['c_chainT','c_chain'],wind:['c_windT','c_wind']};
-function coach(k){if(!G||SAVE.tips[k]||coachCur===k)return;if(coachCur&&coachCur!=='gas')return;const m=COACH[k];if(!m)return;coachCur=k;coachT=k==='gas'?999:5;const e=$('coach');e.innerHTML='<b>'+T(m[0])+'</b>'+T(m[1]);e.style.display='block';if(k!=='gas'){SAVE.tips[k]=1;save()}}
-function coachHide(){coachCur=null;$('coach').style.display='none'}
+function coach(k){if(!G||SAVE.tips[k]||coachCur===k)return;if(coachCur&&coachCur!=='gas')return;const m=COACH[k];if(!m)return;coachCur=k;coachT=k==='gas'?999:5;const e=$('coach');e.innerHTML='<b>'+T(m[0])+'</b>'+T(m[1]);e.style.display='block';e.style.visibility='';{const t=$('toast');if(t&&+t.style.opacity>0)toastYer(t)}if(k!=='gas'){SAVE.tips[k]=1;save()}}
+function coachHide(){coachCur=null;$('coach').style.display='none';{const t=$('toast');if(t&&+t.style.opacity>0)toastYer(t)}}
 function coachTick(dt){if(!G||state!=='play')return;
  if(phase==='fork')coach('fork');
  if(phase==='drive'&&(mode==='free'||G.strapped)&&!SAVE.tips.gas&&!coachCur&&G.t>.6)coach('gas');
