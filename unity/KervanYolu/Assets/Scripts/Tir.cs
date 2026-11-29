@@ -249,40 +249,57 @@ namespace KervanYolu
             s.Kutu(new Vector3(0, 1.2f, SahmerdanZ), new Vector3(1.5f, 0.14f, 1.5f));        // şahmerdan tablası
             s.Kutu(new Vector3(0, 0.75f, 5.55f), new Vector3(2.5f, 0.45f, 0.3f));          // tampon
             s.Nesne("sasi", Govde, koyu);
-            // kabin
+            // kabin: yuvarlatılmış gövde, eğik ön cam, rüzgârlık, güneşlik, yan etekler
             var k = new MeshYapici();
-            k.Kutu(new Vector3(0, 2.45f, 4.35f), new Vector3(2.48f, 2.3f, 2.1f));
-            k.Kutu(new Vector3(0, 3.75f, 4.25f), new Vector3(2.46f, 0.35f, 1.9f));          // tavan
-            k.Kutu(new Vector3(0, 4.15f, 4.05f), new Vector3(2.3f, 0.5f, 1.4f));            // rüzgârlık
-            k.Kutu(new Vector3(1.32f, 1.25f, 1.9f), new Vector3(0.12f, 0.6f, 2.4f));        // yan etekler
-            k.Kutu(new Vector3(-1.32f, 1.25f, 1.9f), new Vector3(0.12f, 0.6f, 2.4f));
-            k.Kutu(new Vector3(1.15f, 1.45f, 3.95f), new Vector3(0.3f, 0.25f, 1.25f));       // çamurluk
-            k.Kutu(new Vector3(-1.15f, 1.45f, 3.95f), new Vector3(0.3f, 0.25f, 1.25f));
+            k.YuvarlakKutu(new Vector3(0, 2.5f, 4.35f), new Vector3(2.5f, 2.45f, 2.15f), 0.22f, 4, 0.28f);
+            k.YuvarlakKutu(new Vector3(0, 4.05f, 4.0f), new Vector3(2.4f, 0.7f, 1.6f), 0.3f, 4, 0.55f);   // tavan rüzgârlığı
+            k.YuvarlakKutu(new Vector3(1.3f, 1.25f, 1.9f), new Vector3(0.14f, 0.62f, 2.4f), 0.06f, 2);    // yan etekler
+            k.YuvarlakKutu(new Vector3(-1.3f, 1.25f, 1.9f), new Vector3(0.14f, 0.62f, 2.4f), 0.06f, 2);
+            k.YuvarlakKutu(new Vector3(1.12f, 1.42f, 3.95f), new Vector3(0.36f, 0.22f, 1.3f), 0.1f, 3);    // çamurluk
+            k.YuvarlakKutu(new Vector3(-1.12f, 1.42f, 3.95f), new Vector3(0.36f, 0.22f, 1.3f), 0.1f, 3);
+            k.Kutu(new Vector3(1.26f, 2.2f, 4.25f), new Vector3(0.02f, 0.02f, 1.7f));                      // kapı çizgisi yeri
             k.Nesne("kabin", Govde, kirmizi);
             var c = new MeshYapici();
-            c.Kutu(new Vector3(0, 2.95f, 5.41f), new Vector3(2.3f, 1.05f, 0.05f));          // ön cam
-            c.Kutu(new Vector3(1.245f, 2.95f, 4.55f), new Vector3(0.03f, 0.85f, 1.2f));     // yan camlar
-            c.Kutu(new Vector3(-1.245f, 2.95f, 4.55f), new Vector3(0.03f, 0.85f, 1.2f));
+            c.M = Matrix4x4.TRS(new Vector3(0, 3.0f, 5.33f), Quaternion.Euler(-9, 0, 0), Vector3.one);
+            c.YuvarlakKutu(Vector3.zero, new Vector3(2.22f, 1.0f, 0.06f), 0.12f, 3);                     // ön cam
+            c.M = Matrix4x4.identity;
+            c.YuvarlakKutu(new Vector3(1.255f, 3.0f, 4.75f), new Vector3(0.03f, 0.85f, 0.9f), 0.1f, 2);  // yan camlar
+            c.YuvarlakKutu(new Vector3(-1.255f, 3.0f, 4.75f), new Vector3(0.03f, 0.85f, 0.9f), 0.1f, 2);
+            c.YuvarlakKutu(new Vector3(1.255f, 2.95f, 3.85f), new Vector3(0.03f, 0.7f, 0.6f), 0.08f, 2);
+            c.YuvarlakKutu(new Vector3(-1.255f, 2.95f, 3.85f), new Vector3(0.03f, 0.7f, 0.6f), 0.08f, 2);
             c.Nesne("cam", Govde, cam);
+            var gl = new MeshYapici();
+            gl.Kutu(new Vector3(0, 3.62f, 5.42f), new Vector3(2.3f, 0.12f, 0.35f));                        // güneşlik
+            gl.YuvarlakKutu(new Vector3(0, 0.78f, 5.52f), new Vector3(2.5f, 0.5f, 0.32f), 0.12f, 3);      // tampon
+            gl.Kutu(new Vector3(0, 1.32f, 5.25f), new Vector3(0.8f, 0.5f, 0.3f));                          // basamak arası
+            gl.Nesne("koyu", Govde, koyu);
             var kr = new MeshYapici();
-            kr.Kutu(new Vector3(0, 1.85f, 5.42f), new Vector3(1.7f, 1.0f, 0.06f));          // ızgara
-            for (int i = 0; i < 6; i++) kr.Kutu(new Vector3(0, 1.45f + i * 0.16f, 5.46f), new Vector3(1.6f, 0.04f, 0.04f));
-            kr.Kutu(new Vector3(1.38f, 2.9f, 5.0f), new Vector3(0.08f, 0.6f, 0.25f));        // aynalar
-            kr.Kutu(new Vector3(-1.38f, 2.9f, 5.0f), new Vector3(0.08f, 0.6f, 0.25f));
-            kr.Silindir(new Vector3(1.1f, 1.0f, 3.0f), 0.08f, 0.08f, 3.6f, 8);             // egzoz
+            kr.YuvarlakKutu(new Vector3(0, 1.9f, 5.43f), new Vector3(1.75f, 1.05f, 0.06f), 0.1f, 2);      // ızgara çerçevesi
+            for (int i = 0; i < 6; i++) kr.Kutu(new Vector3(0, 1.5f + i * 0.16f, 5.47f), new Vector3(1.6f, 0.05f, 0.04f));
+            foreach (float sx in new[] { 1f, -1f })
+            {
+                kr.Kutu(new Vector3(sx * 1.32f, 3.15f, 5.15f), new Vector3(0.5f, 0.05f, 0.05f));            // ayna kolu
+                kr.YuvarlakKutu(new Vector3(sx * 1.55f, 2.85f, 5.12f), new Vector3(0.1f, 0.62f, 0.28f), 0.05f, 2);  // ayna
+                kr.Silindir(new Vector3(sx * 0.95f, 3.7f, 3.15f), 0.09f, 0.09f, 1.2f, 10);                // egzoz/hava borusu
+            }
             kr.Nesne("krom", Govde, krom);
             var tk = new MeshYapici();
             tk.M = Matrix4x4.TRS(new Vector3(0.95f, 0.85f, 2.4f), Quaternion.Euler(90, 0, 0), Vector3.one);
-            tk.Silindir(new Vector3(0, -0.6f, 0), 0.32f, 0.32f, 1.2f, 14);                  // yakıt deposu
+            tk.Silindir(new Vector3(0, -0.6f, 0), 0.32f, 0.32f, 1.2f, 16);                  // yakıt deposu
+            tk.M = Matrix4x4.TRS(new Vector3(-0.95f, 0.85f, 2.4f), Quaternion.Euler(90, 0, 0), Vector3.one);
+            tk.Silindir(new Vector3(0, -0.45f, 0), 0.28f, 0.28f, 0.9f, 16);                 // AdBlue/hava tankı
             tk.M = Matrix4x4.identity;
             tk.Nesne("depo", Govde, krom);
             var f = new MeshYapici();
-            f.Kutu(new Vector3(0.85f, 1.05f, 5.56f), new Vector3(0.45f, 0.2f, 0.04f));
-            f.Kutu(new Vector3(-0.85f, 1.05f, 5.56f), new Vector3(0.45f, 0.2f, 0.04f));
-            f.Kutu(new Vector3(0.6f, 4.0f, 5.06f), new Vector3(0.15f, 0.1f, 0.05f));
-            f.Kutu(new Vector3(-0.6f, 4.0f, 5.06f), new Vector3(0.15f, 0.1f, 0.05f));
+            f.YuvarlakKutu(new Vector3(0.88f, 1.08f, 5.6f), new Vector3(0.48f, 0.2f, 0.04f), 0.06f, 2);
+            f.YuvarlakKutu(new Vector3(-0.88f, 1.08f, 5.6f), new Vector3(0.48f, 0.2f, 0.04f), 0.06f, 2);
+            for (int i = -2; i <= 2; i++) f.Kutu(new Vector3(i * 0.38f, 3.72f, 5.6f), new Vector3(0.2f, 0.1f, 0.05f));  // tavan lambaları
             f.Nesne("farlar", Govde, far);
-            var ik = new MeshYapici(); ik.Kutu(new Vector3(0, 4.45f, 4.1f), new Vector3(1.0f, 0.12f, 0.25f)); ik.Nesne("tepe lambası", Govde, turuncu);
+            var ik = new MeshYapici(); ik.Kutu(new Vector3(0, 4.45f, 4.0f), new Vector3(1.0f, 0.14f, 0.25f));
+            ik.Kutu(new Vector3(1.2f, 1.08f, 5.6f), new Vector3(0.12f, 0.16f, 0.05f)); ik.Kutu(new Vector3(-1.2f, 1.08f, 5.6f), new Vector3(0.12f, 0.16f, 0.05f));
+            ik.Nesne("tepe lambası", Govde, turuncu);
+            // "uzun araç" levhası (gerçek ağır nakliye uyarısı)
+            var lv = new MeshYapici(); lv.Kutu(new Vector3(0, 4.62f, 4.0f), new Vector3(1.5f, 0.32f, 0.05f)); lv.Nesne("uzun araç", Govde, sari);
             Teker(Govde, new Vector3(1.05f, 0.52f, DingilArasi), 0.52f, 0.34f, lastik, jant, onTeker);
             Teker(Govde, new Vector3(-1.05f, 0.52f, DingilArasi), 0.52f, 0.34f, lastik, jant, onTeker);
             foreach (float z in new[] { 0.65f, -0.65f })

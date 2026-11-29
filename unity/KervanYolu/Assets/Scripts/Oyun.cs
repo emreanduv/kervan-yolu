@@ -33,7 +33,7 @@ namespace KervanYolu
         int ipucuAdim;
         bool mobil;
         Ses ses;
-        RectTransform hizPanel, surePanel, toastRT; bool sonDik;
+        RectTransform hizPanel, surePanel, toastRT, gorevRT, menuRT, ipucuRT; bool sonDik;
         const float BaslangicS = 66f;
 
         void Start()
@@ -85,7 +85,7 @@ namespace KervanYolu
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = ufuk;
             RenderSettings.fogStartDistance = 220f;
-            RenderSettings.fogEndDistance = mobil ? 1050f : 1400f;
+            RenderSettings.fogEndDistance = mobil ? 950f : 1300f;
             // ortam: gökten mavi, yerden sıcak yansıma
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.55f, 0.64f, 0.76f);
@@ -369,14 +369,32 @@ namespace KervanYolu
             if (hizPanel != null && dik != sonDik)
             {
                 sonDik = dik;
-                // dikey ekranda hız paneli görev çubuğunun altına, uyarı kartı iki panelin altına
-                float y = dik ? -70 : 0;
-                hizPanel.offsetMin = new Vector2(-176, -150 + y); hizPanel.offsetMax = new Vector2(-12, -8 + y);
-                surePanel.offsetMin = new Vector2(-176, -186 + y); surePanel.offsetMax = new Vector2(-12, -154 + y);
-                toastRT.anchorMin = toastRT.anchorMax = new Vector2(0.5f, 1);
-                float ty = dik ? -230 : 0;
-                toastRT.offsetMin = new Vector2(-300, -136 + ty); toastRT.offsetMax = new Vector2(300, -72 + ty);
+                if (dik)
+                {
+                    // dikey: düğmelerin altında tam genişlik görev çubuğu, onun altında hız paneli, iki panelin altında uyarı kartı
+                    Yer(gorevRT, new Vector2(0, 1), new Vector2(1, 1), new Vector2(12, -132), new Vector2(-12, -78));
+                    Yer(hizPanel, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-176, -284), new Vector2(-12, -142));
+                    Yer(surePanel, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-176, -320), new Vector2(-12, -288));
+                    Yer(toastRT, new Vector2(0, 1), new Vector2(1, 1), new Vector2(12, -394), new Vector2(-12, -328));
+                    Yer(ipucuRT, new Vector2(0, 0), new Vector2(1, 0), new Vector2(16, 210), new Vector2(-16, 290));
+                    Yer(menuRT, new Vector2(0, 0), new Vector2(1, 0), new Vector2(16, 70), new Vector2(-16, 760));
+                }
+                else
+                {
+                    Yer(gorevRT, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-330, -62), new Vector2(330, -8));
+                    Yer(hizPanel, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-176, -150), new Vector2(-12, -8));
+                    Yer(surePanel, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-176, -186), new Vector2(-12, -154));
+                    Yer(toastRT, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-300, -136), new Vector2(300, -72));
+                    Yer(ipucuRT, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-260, 200), new Vector2(260, 272));
+                    Yer(menuRT, new Vector2(0, 0), new Vector2(0, 1), new Vector2(24, 70), new Vector2(560, -24));
+                }
             }
+        }
+
+        static void Yer(RectTransform r, Vector2 a0, Vector2 a1, Vector2 o0, Vector2 o1)
+        {
+            if (r == null) return;
+            r.anchorMin = a0; r.anchorMax = a1; r.offsetMin = o0; r.offsetMax = o1;
         }
 
         // ---------------- arayüz ----------------
@@ -423,7 +441,7 @@ namespace KervanYolu
         void MenuKur()
         {
             var e = UI.Kutu(guvenli, "Menü", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); ekranMenu = e.gameObject;
-            var p = UI.Panel(e, "panel", new Vector2(0, 0), new Vector2(0, 1), new Vector2(24, 70), new Vector2(560, -24), UI.G1);
+            var p = UI.Panel(e, "panel", new Vector2(0, 0), new Vector2(0, 1), new Vector2(24, 70), new Vector2(560, -24), UI.G1); menuRT = p.rectTransform;
             var t = p.transform;
             var b = UI.Kutu(t, "başlık", new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -110), new Vector2(-24, -14));
             UI.Metn(b, "ad", Dil.Al("oyun"), 72, UI.Vurgu, TextAnchor.UpperLeft, true);
@@ -452,7 +470,7 @@ namespace KervanYolu
         {
             var e = UI.Kutu(guvenli, "HUD", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); ekranHud = e.gameObject;
             // görev çubuğu (üstte)
-            var g = UI.Panel(e, "görev", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-330, -62), new Vector2(330, -8), new Color(0.06f, 0.1f, 0.075f, 0.86f));
+            var g = UI.Panel(e, "görev", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-330, -62), new Vector2(330, -8), new Color(0.06f, 0.1f, 0.075f, 0.86f)); gorevRT = g.rectTransform;
             var gk = UI.Kutu(g.transform, "metin", Vector2.zero, Vector2.one, new Vector2(14, 10), new Vector2(-14, -4));
             gorevT = UI.Metn(gk, "t", $"{dunya.V.nereden.Al()} – {dunya.V.nereye.Al()}", 24, UI.Metin, TextAnchor.UpperLeft, true);
             gorevKmT = UI.Metn(gk, "km", "", 24, UI.Vurgu, TextAnchor.UpperRight, true);
@@ -485,7 +503,7 @@ namespace KervanYolu
             bFren = UI.Pedal(e, "fren", Dil.Al("fren"), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-292, 18), new Vector2(-166, 132), new Color(0.55f, 0.14f, 0.11f, 0.85f));
             bGaz = UI.Pedal(e, "gaz", Dil.Al("gaz"), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-154, 18), new Vector2(-18, 182), new Color(0.2f, 0.48f, 0.27f, 0.88f));
             // rehber kartı
-            var ik = UI.Panel(e, "rehber", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-260, 200), new Vector2(260, 272), new Color(0.06f, 0.1f, 0.075f, 0.9f)); ipucuKutu = ik.gameObject;
+            var ik = UI.Panel(e, "rehber", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-260, 200), new Vector2(260, 272), new Color(0.06f, 0.1f, 0.075f, 0.9f)); ipucuKutu = ik.gameObject; ipucuRT = ik.rectTransform;
             ipucuT = UI.Metn(ik.transform, "t", "", 24, UI.Vurgu, TextAnchor.MiddleCenter, true); ipucuT.rectTransform.offsetMin = new Vector2(14, 4); ipucuT.rectTransform.offsetMax = new Vector2(-14, -4);
             ipucuKutu.SetActive(false);
         }

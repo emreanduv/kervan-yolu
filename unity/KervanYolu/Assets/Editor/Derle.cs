@@ -179,7 +179,7 @@ namespace KervanYolu.EditorAraclari
                 m.SetFloat("_SunSizeConvergence", 6f);
                 m.SetFloat("_AtmosphereThickness", 0.85f);
                 m.SetColor("_SkyTint", new Color(0.52f, 0.62f, 0.78f));
-                m.SetColor("_GroundColor", new Color(0.46f, 0.50f, 0.46f));
+                m.SetColor("_GroundColor", new Color(0.66f, 0.73f, 0.80f));
                 m.SetFloat("_Exposure", 1.25f);
             });
             Mat("Isik", "Universal Render Pipeline/Unlit", m => m.SetColor("_BaseColor", new Color(1f, 0.85f, 0.4f)));

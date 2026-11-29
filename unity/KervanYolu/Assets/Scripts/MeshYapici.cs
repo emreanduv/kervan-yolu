@@ -82,6 +82,45 @@ namespace KervanYolu
             }
         }
 
+        /// <summary>kenarları yuvarlatılmış kutu: x-y kesiti yuvarlak köşeli dikdörtgen, z boyunca uzatılır, iki ucu kapalı.
+        /// egim: üst ön kenarın geri çekilmesi (kabin ön camı gibi), metre</summary>
+        public void YuvarlakKutu(Vector3 m, Vector3 b, float r, int seg = 4, float egim = 0f)
+        {
+            r = Mathf.Min(r, Mathf.Min(b.x, b.y) * 0.49f);
+            var kesit = new List<Vector2>(); var nk = new List<Vector2>();
+            float hx = b.x / 2 - r, hy = b.y / 2 - r;
+            Vector2[] mer = { new Vector2(hx, hy), new Vector2(-hx, hy), new Vector2(-hx, -hy), new Vector2(hx, -hy) };
+            for (int c = 0; c < 4; c++)
+                for (int i = 0; i <= seg; i++)
+                {
+                    float a = (c * 90f + i * 90f / seg) * Mathf.Deg2Rad;
+                    var n = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    kesit.Add(mer[c] + n * r); nk.Add(n);
+                }
+            int K = kesit.Count; float z0 = -b.z / 2, z1 = b.z / 2;
+            Vector3 P(Vector2 k, float z) { float zz = z; if (z > 0 && egim != 0) zz -= egim * Mathf.Clamp01((k.y + b.y / 2) / b.y); return m + new Vector3(k.x, k.y, zz); }
+            int ilk = V.Count;
+            for (int i = 0; i < K; i++)
+            {
+                Vector3 n = new Vector3(nk[i].x, nk[i].y, 0);
+                Nokta(P(kesit[i], z0), n, new Vector2(i / (float)K, 0));
+                Nokta(P(kesit[i], z1), n, new Vector2(i / (float)K, 1));
+            }
+            for (int i = 0; i < K; i++)
+            {
+                int a = ilk + i * 2, c = ilk + ((i + 1) % K) * 2;
+                // kesit saat yönünün tersine (a artar) dönüyor: dışarıdan bakınca a(z0), a+1(z1), c+1
+                Ucgen(a, c + 1, a + 1); Ucgen(a, c, c + 1);
+            }
+            Vector3 on = new Vector3(0, egim != 0 ? egim / b.y : 0, 1).normalized;
+            int m1 = Nokta(m + new Vector3(0, 0, z1 - egim * 0.5f), on, new Vector2(.5f, .5f)); int f1 = V.Count;
+            for (int i = 0; i < K; i++) Nokta(P(kesit[i], z1), on, new Vector2(.5f, .5f));
+            for (int i = 0; i < K; i++) Ucgen(m1, f1 + i, f1 + (i + 1) % K);
+            int m0 = Nokta(m + new Vector3(0, 0, z0), Vector3.back, new Vector2(.5f, .5f)); int f0 = V.Count;
+            for (int i = 0; i < K; i++) Nokta(P(kesit[i], z0), Vector3.back, new Vector2(.5f, .5f));
+            for (int i = 0; i < K; i++) Ucgen(m0, f0 + (i + 1) % K, f0 + i);
+        }
+
         /// <summary>x ekseni boyunca yatık silindir (tekerlek)</summary>
         public void Teker(Vector3 m, float r, float gen, int n = 16)
         {
