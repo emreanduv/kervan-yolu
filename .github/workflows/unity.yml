@@ -1,0 +1,112 @@
+# Kervan Yolu — Unity prototipi (WebGL). Yalnız `unity` dalına push ile (ve elle) çalışır; main'in iş akışlarına dokunmaz.
+# Lisans: Unity Personal, kullanıcı adı/şifreyle (sırlar: UNITY_EMAIL, UNITY_PASSWORD). İş sonunda lisans iade edilir.
+# Çıktı: Actions yapıtı "kervan-yolu-unity-webgl"; VITRIN_TOKEN sırrı varsa emreanduv.github.io/kervan-yolu/unity/ önizlemesine konur.
+name: Unity — WebGL prototip
+
+on:
+  push:
+    branches: [unity]
+    paths: ['unity/**', '.github/workflows/unity.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: unity-webgl
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  webgl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      PROJE: unity/KervanYolu
+    steps:
+      - name: Sırlar var mı
+        env:
+          E: ${{ secrets.UNITY_EMAIL }}
+          P: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$E" ] || [ -z "$P" ]; then
+            echo "::error::UNITY_EMAIL/UNITY_PASSWORD sırları eksik. Repo → Settings → Secrets and variables → Actions → New repository secret: UNITY_EMAIL (Unity ID e-postası) ve UNITY_PASSWORD."
+            exit 1
+          fi
+          echo "Sırlar tamam."
+
+      - uses: actions/checkout@v4
+
+      - name: Disk aç
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          df -h /
+
+      - name: Library önbelleği
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PROJE }}/Library
+          key: unity-lib-webgl-${{ hashFiles('unity/KervanYolu/Packages/manifest.json') }}-${{ hashFiles('unity/KervanYolu/Assets/**/*.cs', 'unity/KervanYolu/Assets/**/*.shader') }}
+          restore-keys: |
+            unity-lib-webgl-${{ hashFiles('unity/KervanYolu/Packages/manifest.json') }}-
+            unity-lib-webgl-
+
+      - name: Unity kur (6000.0 LTS + WebGL)
+        id: unity
+        uses: RageAgainstThePixel/unity-setup@v2
+        with:
+          version-file: 'None'
+          unity-version: '6000.0'
+          build-targets: WebGL
+
+      - name: Unity lisansı (Personal)
+        uses: RageAgainstThePixel/activate-unity-license@v2
+        with:
+          license: 'personal'
+          username: ${{ secrets.UNITY_EMAIL }}
+          password: ${{ secrets.UNITY_PASSWORD }}
+
+      - name: WebGL derle
+        env:
+          KY_CIKTI: ${{ github.workspace }}/derleme/webgl
+        run: |
+          set -o pipefail
+          echo "Unity: $UNITY_EDITOR_PATH"
+          "$UNITY_EDITOR_PATH" -batchmode -nographics -quit -projectPath "$PROJE" -buildTarget WebGL \
+            -executeMethod KervanYolu.EditorAraclari.Derle.WebGL -logFile - 2>&1 | tee unity-derleme.log
+          test -f "$KY_CIKTI/index.html"
+          ls -la "$KY_CIKTI" "$KY_CIKTI/Build"
+          du -sh "$KY_CIKTI"
+
+      - name: Günlük (hata olursa)
+        if: always()
+        run: |
+          grep -nE "error CS|Shader error|\[KY\]|Build (succeeded|failed)|Exception|Error building" unity-derleme.log | head -200 || true
+
+      - name: Yapıt
+        uses: actions/upload-artifact@v4
+        with:
+          name: kervan-yolu-unity-webgl
+          path: derleme/webgl
+          retention-days: 14
+
+      - name: Günlük yapıtı
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-derleme-gunlugu
+          path: unity-derleme.log
+          retention-days: 7
+
+      - name: Vitrine önizleme (emreanduv.github.io/kervan-yolu/unity/)
+        env:
+          TOKEN: ${{ secrets.VITRIN_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "::notice::VITRIN_TOKEN yok; önizleme yapıt olarak bırakıldı."; exit 0; fi
+          git clone -q --depth 1 "https://x-access-token:${TOKEN}@github.com/emreanduv/emreanduv.github.io.git" _vitrin
+          rm -rf _vitrin/kervan-yolu/unity && mkdir -p _vitrin/kervan-yolu/unity
+          cp -r derleme/webgl/. _vitrin/kervan-yolu/unity/
+          cd _vitrin
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kervan-yolu/unity
+          git commit -qm "Kervan Yolu Unity prototipi önizlemesi (${GITHUB_SHA::7})" || { echo "değişiklik yok"; exit 0; }
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
