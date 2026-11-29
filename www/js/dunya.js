@@ -8,7 +8,8 @@
    - Ağaç ve süsler ≈1,1 km'lik parçalar hâlinde kurulur, tırdan uzak parçalar gizlenir (telefonda kare hızı). */
 (function(){
 'use strict';
-let kaideGeo=null;const TS=320,SG=10,NQ=TS/SG+1;const DATA=new Map(),MESH=new Map();let grp=null,BK=null;const BKS=50;
+let kaideGeo=null;/* taban: dönük ayak izinin dört köşesi, kenar ortaları ve ortasında en alçak/en yüksek zemin */function taban(b){const c=Math.cos(b[5]),sn=Math.sin(b[5]);let lo=1e9,hi=-1e9;for(const[lx,lz]of[[0,0],[-.5,-.5],[-.5,.5],[.5,-.5],[.5,.5],[0,-.5],[0,.5],[-.5,0],[.5,0]]){const X=lx*b[2],Z=lz*b[3];const h=getH(b[0]+X*c+Z*sn,b[1]-X*sn+Z*c);if(h<lo)lo=h;if(h>hi)hi=h}return[lo,hi]}
+const TS=320,SG=10,NQ=TS/SG+1;const DATA=new Map(),MESH=new Map();let grp=null,BK=null;const BKS=50;
 const PARCA=[];let sonT=0;
 /* Yol üstünde yükseklik yolun kendisidir (Zemin kuralı): 10 m'lik karo ızgarası virajlı rampada, özellikle iç içe kıvrımlarda (öteki kolun yüksekliği
    karışıyordu) tekerleği yol şeridinin 1-2 m altına/üstüne koyuyordu. Şeridin üstünde (yol ekseninden ±6 m, çift yolda ±17,6 m) yükseklik en yakın yol
@@ -106,8 +107,9 @@ window.yapiKur=function(){DOLU.clear();window.KENT=new Uint8Array(NS);const GR=R
    const big=A>800;const asp=1+rh(i+q,j)*.8;const w=Math.min(60,Math.sqrt(A*asp)),d=Math.min(60,A/w);
    const rd=(r0=>r0<40?Math.min(r0,yakin(x,z).rd):r0)(getRD(x,z));if(rd<(RG().cift&&yanOf(x,z)<0?20:12)+Math.hypot(w,d)/2)continue;if(yardMask(x,z)>.01||siteMask(x,z)>.01||onPad(x,z))continue;if(getH(x,z)<1)continue;if(DOLU.has(dk(x,z)))continue;
    const ang=-(ad*Math.PI/180+rot)+(rh(q,i)<.5?0:Math.PI/2);const kat=big?0:Math.round(kat0+rh(q,j)*(kat1-kat0));const h=big?8+rh(i,q)*2:kat*3+.6;
+   /* uçurum kenarı: ayak izinde zemin farkı 6 m'yi geçiyorsa (DEM çözünürlüğünde yamaç) bina konmaz; yoksa 6 m'lik taş kaide dikilirdi */{const tb=taban([x,z,w,d,h,ang]);if(tb[1]-tb[0]>6)continue}
    DOLU.add(dk(x,z));ekle(big?'s':'k'+kat,x,z,w,d,h,ang,big?'#c9ccc8':RENK[Math.floor(rh(i*3,q)*RENK.length)])}}}
- /* taban: dönük ayak izinin dört köşesi ve ortasında en alçak/en yüksek zemin */const taban=b=>{const c=Math.cos(b[5]),sn=Math.sin(b[5]);let lo=1e9,hi=-1e9;for(const[lx,lz]of[[0,0],[-.5,-.5],[-.5,.5],[.5,-.5],[.5,.5],[0,-.5],[0,.5],[-.5,0],[.5,0]]){const X=lx*b[2],Z=lz*b[3];const h=getH(b[0]+X*c+Z*sn,b[1]-X*sn+Z*c);if(h<lo)lo=h;if(h>hi)hi=h}return[lo,hi]}; /* parça: yol örneğine göre 500'lük gruplar */const mat={};const dm=new THREE.Object3D(),col=new THREE.Color();const parc={};
+ /* parça: yol örneğine göre 500'lük gruplar */const mat={};const dm=new THREE.Object3D(),col=new THREE.Color();const parc={};
  for(const key in grup)for(const b of grup[key]){const k=Math.floor(yakinIdx(b[0],b[1])/500);((parc[k]=parc[k]||{})[key]=parc[k][key]||[]).push(b)}
  for(const k in parc){const g=new THREE.Group();for(const key in parc[k]){const L=parc[k][key];const kat=key==='s'?3:+key.slice(1);
    const m=mat[key]||(mat[key]=new THREE.MeshLambertMaterial({map:key==='s'?null:cephe()}));const im=new THREE.InstancedMesh(kutuGeo(Math.max(1,kat),key==='s'?1:3),m,L.length);
