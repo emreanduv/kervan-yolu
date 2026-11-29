@@ -83,7 +83,7 @@ window.OTOYOL={
   else if(G.otyTaraf===1&&i<=AKT.b-6){truck.v.speed=0;ac(true);return true}
   return false},
  /* gişe: yolun iki yanında kulübeler (zarfın dışında), üstte 8,6 m'de kanopi (en yüksek yükün üstünde), yeşil otoyol levhası */
- kur(){if(!AKT)return;const mi=gise();const c=sideAt(mi,0);const y0=RY[mi];const g=new THREE.Group();g.position.set(c.x,y0,c.z);g.rotation.y=c.ang;scene.add(g);
+ kur(){if(!AKT)return;const mi=gise();const c=sideAt(mi,0);const y0=RY[mi];const g=new THREE.Group();g.userData.yolYapisi=1;g.position.set(c.x,y0,c.z);g.rotation.y=c.ang;scene.add(g);
   const m=M(),beyaz=P('#eef0ec',{shininess:30}),yesil=P('#0f6b3a',{shininess:20}),gri=P('#8b9296',{shininess:30}),koyu=P('#2b2e30');
   const kan=new THREE.Group();g.add(kan);addBox(24,.9,16,beyaz,0,9.05,0,kan);addBox(24.4,.35,16.4,yesil,0,9.65,0,kan);
   for(const z of[-8.25,8.25]){const t=new THREE.Mesh(new THREE.PlaneGeometry(14,1.6),new THREE.MeshBasicMaterial({map:ctex(1024,120,(q,w,h)=>{q.fillStyle='#0f6b3a';q.fillRect(0,0,w,h);q.strokeStyle='#fff';q.lineWidth=6;q.strokeRect(6,6,w-12,h-12);q.fillStyle='#fff';q.textAlign='center';q.font='800 76px "Barlow Condensed",sans-serif';q.fillText(m.gise,w/2,86)})}));t.position.set(0,9.1,z);if(z<0)t.rotation.y=Math.PI;kan.add(t)}

@@ -8,6 +8,7 @@
    - Ağaç ve süsler ≈1,1 km'lik parçalar hâlinde kurulur, tırdan uzak parçalar gizlenir (telefonda kare hızı). */
 (function(){
 'use strict';
+let kaideGeo=null;/* taban: dönük ayak izinin dört köşesi, kenar ortaları ve ortasında en alçak/en yüksek zemin */function taban(b){const c=Math.cos(b[5]),sn=Math.sin(b[5]);let lo=1e9,hi=-1e9;for(const[lx,lz]of[[0,0],[-.5,-.5],[-.5,.5],[.5,-.5],[.5,.5],[0,-.5],[0,.5],[-.5,0],[.5,0]]){const X=lx*b[2],Z=lz*b[3];const h=getH(b[0]+X*c+Z*sn,b[1]-X*sn+Z*c);if(h<lo)lo=h;if(h>hi)hi=h}return[lo,hi]}
 const TS=320,SG=10,NQ=TS/SG+1;const DATA=new Map(),MESH=new Map();let grp=null,BK=null;const BKS=50;
 const PARCA=[];let sonT=0;
 /* Yol üstünde yükseklik yolun kendisidir (Zemin kuralı): 10 m'lik karo ızgarası virajlı rampada, özellikle iç içe kıvrımlarda (öteki kolun yüksekliği
@@ -47,7 +48,9 @@ function agKur(ti,tj){const t=veri(ti,tj);const RC=RG().cols;cG1.set(RC.g1);cG2.
   tc.getHSL(hs);tc.setHSL(hs.h,Math.min(1,hs.s*1.22),hs.l);const v=.92+hash2(Math.round(x/SG)*7,Math.round(z/SG)*13)*.16;col[id*3]=tc.r*v;col[id*3+1]=tc.g*v;col[id*3+2]=tc.b*v}
  const idx=[];for(let j=0;j<NQ-1;j++)for(let i=0;i<NQ-1;i++){const a=j*NQ+i,b=a+1,c=a+NQ,d=c+1;idx.push(a,c,b,b,c,d)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(idx);g.computeBoundingSphere();
- const m=new THREE.Mesh(g,agKur.mat);m.receiveShadow=true;m.userData.zemin=1;grp.add(m);MESH.set(ti+','+tj,m)}
+ const m=new THREE.Mesh(g,agKur.mat);m.receiveShadow=true;m.userData.zemin=1;grp.add(m);MESH.set(ti+','+tj,m);
+ /* deniz/göl: su yalnız denize değen karoda (karo kadar); tek parça 40 km'lik düzlem yüklü arazinin ötesinde ufukta "duvar" gibi görünüyordu */
+ {let lo=1e9;for(const h of t.H)if(h<lo)lo=h;if(lo<.6&&world.water){if(!agKur.suG){agKur.suG=new THREE.PlaneGeometry(TS+SG,TS+SG);agKur.suG.rotateX(-Math.PI/2)}const w=new THREE.Mesh(agKur.suG,world.water.material);w.position.set(ti*TS+TS/2,world.water.position.y,tj*TS+TS/2);w.userData.su=1;w.renderOrder=1;m.add(w)}}}
 window.dunyaKur=function(){DATA.clear();MESH.clear();PARCA.length=0;bkKur();grp=new THREE.Group();grp.userData.zemin=1;scene.add(grp);world.terrain=grp;
  agKur.mat=new THREE.MeshLambertMaterial({vertexColors:true,map:TEX.ground});dunyaAdim(RS[0].x,RS[0].z,1e9,1100);try{yapiKur()}catch(e){console.log('yapi',e)}};
 /* tırın çevresindeki karoları kur, uzaktakileri sil */
@@ -68,14 +71,14 @@ function resKur(){const GR=ROTA.yol(RG().rota);const PL=GR&&(GR.parca||(GR.res?[
 window.agacParca=function(){try{resKur()}catch(e){console.log('res',e)}const N0=MOBILE?320:520,AD=500;const d=new THREE.Object3D(),col=new THREE.Color();const pg=pineGeo(),lg=leafGeo(),tg=new THREE.CylinderGeometry(.22,.32,2.4,5);
  const m1=P('#2f5a2c',{shininess:8}),m2=P('#3f6b30',{shininess:8}),m3=P('#5a4128');
  for(let i0=0;i0<NS;i0+=AD){const i1=Math.min(NS,i0+AD);const N=Math.max(60,Math.round(N0*(i1-i0)/AD));
-  const crown=new THREE.InstancedMesh(pg,m1,N),crown2=new THREE.InstancedMesh(lg,m2,N),trunk=new THREE.InstancedMesh(tg,m3,N*2);let c1=0,c2=0,ct=0,tries=0;
+  const crown=new THREE.InstancedMesh(pg,m1,N),crown2=new THREE.InstancedMesh(lg,m2,N),trunk=new THREE.InstancedMesh(tg,m3,N*2);let c1=0,c2=0,ct=0,tries=0;const KOL=[];
   while(c1+c2<N&&tries<N*10){tries++;const i=i0+Math.floor(rnd()*(i1-i0));const off=(rnd()<.5?-1:1)*(12+Math.pow(rnd(),1.6)*380);const p=sideAt(i,off);const x=p.x+(rnd()-.5)*30,z=p.z+(rnd()-.5)*30;
    const h=getH(x,z);if(h<3.5)continue;const rd=(r0=>r0<40?Math.min(r0,yakin(x,z).rd):r0)(getRD(x,z));if(rd<(RG().cift&&off<0?21:12))continue;if(yardMask(x,z)>0.01||siteMask(x,z)>0.01||onPad(x,z))continue;/* sahanın 150 m çevresi vinç ve kanat alanı: ağaç yok */if(Math.hypot(x-SITE.x,z-SITE.z)<150)continue;if(world.turbines.some(q=>Math.hypot(q.x-x,q.z-z)<12))continue;if(DOLU.has(dk(x,z))||(window.KENT&&KENT[i]&&Math.abs(off)<120&&rnd()<.85))continue;
    if(fbm(x*.01+9,z*.01,3)<-.05&&rnd()<.8)continue;const s=.7+rnd()*.7;const pine=h>320?rnd()<.8:rnd()<.35;
-   if(pine&&c1<N){d.position.set(x,h+2.4*s+3.2*s,z);d.scale.set(s,s,s);d.rotation.set(0,rnd()*6,0);d.updateMatrix();crown.setMatrixAt(c1,d.matrix);col.setHSL(.27+rnd()*.06,.45,.22+rnd()*.08);crown.setColorAt(c1,col);c1++}
-   else if(c2<N){d.position.set(x,h+2.4*s+1.8*s,z);d.scale.set(s*.95,s*.85,s*.95);d.rotation.set(0,rnd()*6,0);d.updateMatrix();crown2.setMatrixAt(c2,d.matrix);col.setHSL(.2+rnd()*.08,.5,.24+rnd()*.1);crown2.setColorAt(c2,col);c2++}else continue;
-   d.position.set(x,h+1.2*s,z);d.scale.set(s,s,s);d.rotation.set(0,0,0);d.updateMatrix();trunk.setMatrixAt(ct++,d.matrix)}
-  crown.count=c1;crown2.count=c2;trunk.count=ct;const g=new THREE.Group();for(const m of[crown,crown2,trunk]){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;if(m.instanceColor)m.instanceColor.needsUpdate=true;g.add(m)}
+   let kol;if(pine&&c1<N){d.position.set(x,h+2.4*s+3.2*s,z);d.scale.set(s,s,s);d.rotation.set(0,rnd()*6,0);d.updateMatrix();crown.setMatrixAt(c1,d.matrix);col.setHSL(.27+rnd()*.06,.45,.22+rnd()*.08);crown.setColorAt(c1,col);kol=[0,c1];c1++}
+   else if(c2<N){d.position.set(x,h+2.4*s+1.8*s,z);d.scale.set(s*.95,s*.85,s*.95);d.rotation.set(0,rnd()*6,0);d.updateMatrix();crown2.setMatrixAt(c2,d.matrix);col.setHSL(.2+rnd()*.08,.5,.24+rnd()*.1);crown2.setColorAt(c2,col);kol=[1,c2];c2++}else continue;
+   d.position.set(x,h+1.2*s,z);d.scale.set(s,s,s);d.rotation.set(0,0,0);d.updateMatrix();KOL.push(kol);trunk.setMatrixAt(ct++,d.matrix)}
+  crown.count=c1;crown2.count=c2;trunk.count=ct;trunk.userData.ince=1;/* gövde yeniden oturtulunca tepe de onunla kayar */trunk.userData.kol=KOL.map(k=>[k[0]?crown2:crown,k[1]]);const g=new THREE.Group();for(const m of[crown,crown2,trunk]){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;if(m.instanceColor)m.instanceColor.needsUpdate=true;g.add(m)}
   scene.add(g);PARCA.push({i0,i1,g})}};
 
 /* ---------- Yerleşim (gerçek veri: OSM bina dokusu) ----------
@@ -104,16 +107,22 @@ window.yapiKur=function(){DOLU.clear();window.KENT=new Uint8Array(NS);const GR=R
    const big=A>800;const asp=1+rh(i+q,j)*.8;const w=Math.min(60,Math.sqrt(A*asp)),d=Math.min(60,A/w);
    const rd=(r0=>r0<40?Math.min(r0,yakin(x,z).rd):r0)(getRD(x,z));if(rd<(RG().cift&&yanOf(x,z)<0?20:12)+Math.hypot(w,d)/2)continue;if(yardMask(x,z)>.01||siteMask(x,z)>.01||onPad(x,z))continue;if(getH(x,z)<1)continue;if(DOLU.has(dk(x,z)))continue;
    const ang=-(ad*Math.PI/180+rot)+(rh(q,i)<.5?0:Math.PI/2);const kat=big?0:Math.round(kat0+rh(q,j)*(kat1-kat0));const h=big?8+rh(i,q)*2:kat*3+.6;
+   /* uçurum kenarı: ayak izinde zemin farkı 6 m'yi geçiyorsa (DEM çözünürlüğünde yamaç) bina konmaz; yoksa 6 m'lik taş kaide dikilirdi */{const tb=taban([x,z,w,d,h,ang]);if(tb[1]-tb[0]>6)continue}
    DOLU.add(dk(x,z));ekle(big?'s':'k'+kat,x,z,w,d,h,ang,big?'#c9ccc8':RENK[Math.floor(rh(i*3,q)*RENK.length)])}}}
  /* parça: yol örneğine göre 500'lük gruplar */const mat={};const dm=new THREE.Object3D(),col=new THREE.Color();const parc={};
  for(const key in grup)for(const b of grup[key]){const k=Math.floor(yakinIdx(b[0],b[1])/500);((parc[k]=parc[k]||{})[key]=parc[k][key]||[]).push(b)}
  for(const k in parc){const g=new THREE.Group();for(const key in parc[k]){const L=parc[k][key];const kat=key==='s'?3:+key.slice(1);
    const m=mat[key]||(mat[key]=new THREE.MeshLambertMaterial({map:key==='s'?null:cephe()}));const im=new THREE.InstancedMesh(kutuGeo(Math.max(1,kat),key==='s'?1:3),m,L.length);
-   L.forEach((b,ii)=>{const y=Math.min(getH(b[0]-b[2]/2,b[1]),getH(b[0]+b[2]/2,b[1]),getH(b[0],b[1]-b[3]/2),getH(b[0],b[1]+b[3]/2))-.6;dm.position.set(b[0],y,b[1]);dm.rotation.set(0,b[5],0);dm.scale.set(b[2],b[4]+.6,b[3]);dm.updateMatrix();im.setMatrixAt(ii,dm.matrix);col.set(b[6]);im.setColorAt(ii,col)});
-   im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;if(im.instanceColor)im.instanceColor.needsUpdate=true;g.add(im);
+   /* Kazanımlar korunur: yapı araziye oturur. Duvar en yüksek köşenin zeminine konur (hiçbir köşe toprağa gömülmez); alçak yanda kalan boşluğu
+      taş kaide (temel) en alçak köşenin 0,8 m altına kadar kapatır (eğimli arazide gerçek evler gibi bodrum/temel duvarı). */
+   const kaideG=kaideGeo||(kaideGeo=new THREE.BoxGeometry(1,1,1).translate(0,.5,0));const kim=new THREE.InstancedMesh(kaideG,mat.kaide||(mat.kaide=P('#8d857a',{shininess:6})),L.length);kim.userData.kaide=1;
+   L.forEach((b,ii)=>{const t=taban(b);dm.position.set(b[0],t[1]+.02,b[1]);dm.rotation.set(0,b[5],0);dm.scale.set(b[2],b[4],b[3]);dm.updateMatrix();im.setMatrixAt(ii,dm.matrix);col.set(b[6]);im.setColorAt(ii,col);
+    dm.position.y=t[0]-.8;dm.scale.set(b[2]*1.01,t[1]+.14-(t[0]-.8),b[3]*1.01);dm.updateMatrix();kim.setMatrixAt(ii,dm.matrix)});
+   kim.castShadow=true;kim.receiveShadow=true;kim.frustumCulled=false;g.add(kim);
+   im.userData.bina=1;im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;if(im.instanceColor)im.instanceColor.needsUpdate=true;g.add(im);
    /* 1-2 katlı evlere kiremit kırma çatı (Hatay köy ve kasaba evleri gibi); apartman ve depo düz damlı */
    if(key==='k1'||key==='k2'){const rg=new THREE.ConeGeometry(Math.SQRT1_2,1,4,1);rg.rotateY(Math.PI/4);rg.translate(0,.5,0);const rm=mat.cati||(mat.cati=P('#a4492f',{shininess:14}));const ri=new THREE.InstancedMesh(rg,rm,L.length);
-    L.forEach((b,ii)=>{const y=Math.min(getH(b[0]-b[2]/2,b[1]),getH(b[0]+b[2]/2,b[1]),getH(b[0],b[1]-b[3]/2),getH(b[0],b[1]+b[3]/2))-.6;dm.position.set(b[0],y+b[4]+.6,b[1]);dm.rotation.set(0,b[5],0);dm.scale.set(b[2]*1.08,1.6+Math.min(b[2],b[3])*.12,b[3]*1.08);dm.updateMatrix();ri.setMatrixAt(ii,dm.matrix);col.setHSL(.03+hash2(ii,7)*.03,.55,.36+hash2(ii,3)*.1);ri.setColorAt(ii,col)});
+    L.forEach((b,ii)=>{const t=taban(b);dm.position.set(b[0],t[1]+.02+b[4],b[1]);dm.rotation.set(0,b[5],0);dm.scale.set(b[2]*1.08,1.6+Math.min(b[2],b[3])*.12,b[3]*1.08);dm.updateMatrix();ri.setMatrixAt(ii,dm.matrix);col.setHSL(.03+hash2(ii,7)*.03,.55,.36+hash2(ii,3)*.1);ri.setColorAt(ii,col)});
     ri.castShadow=true;ri.frustumCulled=false;ri.instanceColor.needsUpdate=true;g.add(ri)}}
   scene.add(g);PARCA.push({i0:+k*500,i1:+k*500+500,g})}
  /* camiler: gerçek konum; ışıkla değil yapı olarak (saygı kuralı: yalnız durağan yapı, etkileşim yok) */
