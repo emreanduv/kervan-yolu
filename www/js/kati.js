@@ -1,7 +1,14 @@
 // Katı dünya: bölge (ve bütün modüllerin eklediği nesneler) kurulduktan sonra sahne taranır; her fiziksel nesne katı olur.
 // Bu dosya en son yüklenir ki bütün buildRegion sarmalayıcılarının nesneleri ızgaraya girsin.
 (function(){'use strict';
-const _br=buildRegion;buildRegion=function(r){_br(r);try{window._zarfN=yolZarfiTemizle()}catch(e){console.log('zarf',e)}try{const n=katiDunyaKur();window._katiN=n}catch(e){console.log('kati kur',e)}};
+/* Kazanımlar korunur: ince uzun nesneler (ağaç gövdesi, yol direği, levha direği) zemine oturur. Bölge kurulurken araziyi sonradan değiştiren her şeyden
+   (tesis pedleri, cep düzlükleri, demiryolu seti) sonra hepsinin tabanı o noktanın zeminine yeniden oturtulur; geç kurulan parçalar zaten son zemini okur. */
+const OTURT_DAG={},OTURT_EN={};window.OTURT=()=>[OTURT_DAG,OTURT_EN];function zemineOturt(){const M=new THREE.Matrix4(),v=new THREE.Vector3();let n=0;scene.updateMatrixWorld(true);
+ scene.traverse(o=>{if(!o.isMesh||!o.userData||!o.userData.ince)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;
+  if(o.isInstancedMesh){let deg=false;for(let k=0;k<o.count;k++){o.getMatrixAt(k,M);if(Math.abs(M.determinant())<1e-6)continue;v.set((b.min.x+b.max.x)/2,b.min.y,(b.min.z+b.max.z)/2).applyMatrix4(M).applyMatrix4(o.matrixWorld);const d=getH(v.x,v.z)-v.y;if(Math.abs(d)>.03){M.elements[13]+=d;o.setMatrixAt(k,M);deg=true;n++;const kl=o.userData.kol&&o.userData.kol[k];if(kl){const N2=new THREE.Matrix4();kl[0].getMatrixAt(kl[1],N2);N2.elements[13]+=d;kl[0].setMatrixAt(kl[1],N2);kl[0].instanceMatrix.needsUpdate=true}const t=o.geometry.type;OTURT_DAG[t]=(OTURT_DAG[t]||0)+1;if(Math.abs(d)>(OTURT_EN[t]||0))OTURT_EN[t]=+Math.abs(d).toFixed(2)}}if(deg)o.instanceMatrix.needsUpdate=true}
+  else{v.set((b.min.x+b.max.x)/2,b.min.y,(b.min.z+b.max.z)/2).applyMatrix4(o.matrixWorld);const d=getH(v.x,v.z)-v.y;if(Math.abs(d)>.03){o.position.y+=d;o.updateMatrixWorld(true);n++}}});return n}
+window.zemineOturt=zemineOturt;
+const _br=buildRegion;buildRegion=function(r){_br(r);try{window._oturtN=zemineOturt()}catch(e){console.log('oturt',e)}try{window._zarfN=yolZarfiTemizle()}catch(e){console.log('zarf',e)}try{const n=katiDunyaKur();window._katiN=n}catch(e){console.log('kati kur',e)}};
 // Kamera örtüsü: kamerayla tır arasına giren yapı (kanopi, çatı, tabela, ağaç) yarı saydam olur, tır hiç kaybolmaz.
 // Her bölgede sahneden aday ağlar toplanır (arazi/yol/gök gibi dev ağlar ve araçlar hariç); saniyede ~10 kez ışın atılır.
 const ORTU=[];const _rc=new THREE.Raycaster();const _sol=new Map();let _oT=0;

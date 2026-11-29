@@ -50,11 +50,11 @@ J=r"""(async()=>{const uyu=ms=>new Promise(r=>setTimeout(r,ms));const R={};const
   R.K6={su_yuzeyi:S.filter(s=>s.visible).length,ufuga_tasan:dev,karada_su:kara,ok:dev===0&&kara===0}}
  /* K7 kamera örtüsü */
  {const sav=camera.position.clone();let buyuk=0,olc=[];const v=truck.v;const yer=[PORTOPS.ci,PORTOPS.gi,PLAN.ki,PLAN.ri,Math.round(NS*.5),NS-60].map(i=>clamp(i,4,NS-8));
-  for(const i of yer)for(const back of[-3,-1,0,2]){const p=sideAt(i+back,LANE),q=sideAt(i+back+1,LANE);v.x=p.x;v.z=p.z;v.h=Math.atan2(-(q.x-p.x),-(q.z-p.z));v.speed=0;trailer.th=v.h;placeVehicles(0);snapCam();updCamera(.016);camera.updateMatrixWorld(true);
+  const yaw0=typeof camYaw!=='undefined'?camYaw:0;for(const i of yer)for(const back of[-8,-5,-3,-1,0,2,4])for(const yw of[-.9,-.4,0,.4,.9]){if(typeof camYaw!=='undefined')camYaw=yw;const p=sideAt(i+back,LANE),q=sideAt(i+back+1,LANE);v.x=p.x;v.z=p.z;v.h=Math.atan2(-(q.x-p.x),-(q.z-p.z));v.speed=0;trailer.th=v.h;placeVehicles(0);snapCam();for(let k=0;k<3;k++)updCamera(.05);camera.updateMatrixWorld(true);
    if(window.ORTU_TEST)ORTU_TEST(camera.position.clone());scene.traverse(o=>{if(!o.isMesh||!o.visible||!o.material||!o.material.transparent||!(o.material.opacity<.5))return;if(Math.abs(o.material.opacity-.22)>.001&&!(window.ORTU_SOL&&ORTU_SOL().has(o)))return;
     const B=new THREE.Box3().setFromObject(o);const pts=[];for(const x of[B.min.x,B.max.x])for(const y of[B.min.y,B.max.y])for(const z of[B.min.z,B.max.z])pts.push(new THREE.Vector3(x,y,z).project(camera));
     const on=pts.filter(q=>q.z<1);if(!on.length)return;const xs=on.map(q=>clamp(q.x,-1,1)),ys=on.map(q=>clamp(q.y,-1,1));const kap=(Math.max(...xs)-Math.min(...xs))*(Math.max(...ys)-Math.min(...ys))/4;if(kap>.2){buyuk++;if(olc.length<4)olc.push([i,+kap.toFixed(2),o.geometry.type])}})}
-  R.K7={dev_yari_saydam:buyuk,ornek:olc,ok:buyuk===0}}
+  if(typeof camYaw!=='undefined')camYaw=yaw0;R.K7={dev_yari_saydam:buyuk,ornek:olc,ok:buyuk===0}}
  /* K8 tesisler */
  {const say=(f)=>{let n=0;scene.traverse(o=>{if(f(o))n++});return n};
   R.K8={akaryakit:!!(PORTOPS.mola&&PORTOPS.mola.g),kantar:!!(PORTOPS.kantar&&PORTOPS.kantar.ring),cep:(typeof cepNoktalari==='function'?cepNoktalari().length:0),etut:window.ETUT?ETUT.EN().length:0,eskort:!!(typeof ESC!=='undefined'&&ESC&&typeof POL!=='undefined'&&POL),
