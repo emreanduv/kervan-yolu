@@ -32,6 +32,7 @@ namespace KervanYolu
         bool varisUyarisi;
         int ipucuAdim;
         bool mobil;
+        Ses ses;
         const float BaslangicS = 66f;
 
         void Start()
@@ -52,6 +53,8 @@ namespace KervanYolu
             tir.Arabalar = trafik.Araclar;
             dunya.Adim(tir.Poz, 400, 800f);
             kamYaw = tir.Yon;
+            ses = new Ses(kam.gameObject);
+            kam.gameObject.AddComponent<AudioListener>();
             ArayuzKur();
             Goster(Durum.Dil);
             Debug.Log($"[KY] hazır: yol {dunya.Yol.L / 1000f:0.0} km, karo {dunya.KaroSayisi}, katı cisim {dunya.Engel.Sayi}");
@@ -151,6 +154,7 @@ namespace KervanYolu
                 trafik.Adim(dt, tir, dunya.Yol.S[tir.YolIpucu]);
                 MenuKamera(dt);
             }
+            ses?.Guncelle(tir.Hiz, tir.Vmax, gaz, durum == Durum.Surus);
             if (toastKutu && toastKutu.activeSelf && Time.unscaledTime > toastBitis) toastKutu.SetActive(false);
             if (guvenli) GuvenliAlan();
         }

@@ -298,7 +298,7 @@ namespace KervanYolu
 
         public void Dondur(float dt)
         {
-            for (int i = 0; i < Rotorlar.Count; i++) if (Rotorlar[i]) Rotorlar[i].Rotate(0, 0, -rotorHiz[i] * dt, Space.Self);
+            for (int i = 0; i < Rotorlar.Count; i++) if (Rotorlar[i]) Rotorlar[i].Rotate(0, 0, -(i < rotorHiz.Count ? rotorHiz[i] : 17f) * dt, Space.Self);
         }
 
         // ---------------- arazi karoları ----------------
