@@ -41,6 +41,7 @@ namespace KervanYolu
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
             mobil = Application.isMobilePlatform;
+            Parametreler();
             Malzeme.Hazirla();
             UI.Hazirla();
             Dil.Yukle();
@@ -128,6 +129,36 @@ namespace KervanYolu
             yon = Mathf.Clamp(yon, -1, 1);
         }
 
+        // deneme: adres çubuğunda ?oto=1 (otomatik sürücü) ve &bas=<metre> (başlangıç noktası)
+        bool oto; float basS = -1;
+        void Parametreler()
+        {
+            string u = Application.absoluteURL ?? "";
+            int q = u.IndexOf('?'); if (q < 0) return;
+            foreach (var p in u.Substring(q + 1).Split('&'))
+            {
+                var kv = p.Split('=');
+                if (kv.Length < 2) continue;
+                if (kv[0] == "oto") oto = kv[1] == "1";
+                if (kv[0] == "bas" && float.TryParse(kv[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float b)) basS = b;
+            }
+        }
+        void OtoPilot()
+        {
+            float s = dunya.Yol.S[Mathf.Clamp(tir.YolIpucu, 0, dunya.Yol.N - 1)];
+            float ileri = 14f + Mathf.Abs(tir.Hiz) * 1.2f;
+            Vector3 h = dunya.Yol.SeritNokta(Mathf.Min(dunya.Yol.L, s + ileri), 1);
+            Vector3 d = Yol.Duz(h - tir.Poz);
+            float hedefAci = Mathf.Atan2(d.x, d.z);
+            float fark = Mathf.DeltaAngle(tir.Yon * Mathf.Rad2Deg, hedefAci * Mathf.Rad2Deg) * Mathf.Deg2Rad;
+            yon = Mathf.Clamp(fark * 3.2f, -1, 1);
+            // virajda yavaşla
+            float egri = Vector3.Angle(dunya.Yol.Yon(s), dunya.Yol.Yon(Mathf.Min(dunya.Yol.L, s + 80)));
+            float sinir = Mathf.Min(dunya.HizSiniri(tir.YolIpucu), egri > 40 ? 25 : egri > 20 ? 40 : 90) / 3.6f;
+            gaz = tir.Hiz < sinir - 0.6f ? 1 : 0;
+            fren = tir.Hiz > sinir + 1.2f ? 0.6f : 0;
+        }
+
         bool Basildi(Key k) { var kb = Keyboard.current; return kb != null && kb[k].wasPressedThisFrame; }
 
         // ---------------- döngü ----------------
@@ -135,6 +166,7 @@ namespace KervanYolu
         {
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             Girdi();
+            if (oto && durum == Durum.Surus) OtoPilot();
             dunya.Dondur(dt);
             if (tes.Sutun) tes.Sutun.Rotate(0, 20 * dt, 0);
             // klavye kısayolları
@@ -181,7 +213,8 @@ namespace KervanYolu
 
         void TakipKamera(float dt)
         {
-            float[] uz = { 17f, 34f, 9f }, yk = { 6.8f, 15f, 4.2f };
+            // 0: yüksek takip (kanat görüşü kapatmaz), 1: kanadın ucunun arkasından geniş, 2: alçak yakın
+            float[] uz = { 15f, 82f, 9f }, yk = { 10.5f, 24f, 4.6f };
             Vector3 hedef = tir.Govde.position + Vector3.up * 3.0f;
             float hedefYaw = tir.Yon;
             if (tir.Hiz < -0.5f) hedefYaw = tir.Yon; // geri giderken de arkadan bakar
@@ -191,9 +224,10 @@ namespace KervanYolu
             float zemin = dunya.Arazi.H(istek.x, istek.z) + 1.6f;
             if (istek.y < zemin) istek.y = zemin;
             kam.transform.position = Vector3.SmoothDamp(kam.transform.position, istek, ref kamHiz, 0.12f, 400f, dt);
-            Vector3 bak = hedef + f * 8f;
+            Vector3 bak = hedef + f * (kameraKip == 1 ? -20f : 16f);
             var hedefRot = Quaternion.LookRotation(bak - kam.transform.position);
             kam.transform.rotation = Quaternion.Slerp(kam.transform.rotation, hedefRot, Mathf.Min(1, dt * 10));
+            tes.OrtuGuncelle(kam.transform.position, tir.Govde.position + Vector3.up * 2.5f);
         }
 
         float menuAci;
@@ -222,7 +256,8 @@ namespace KervanYolu
         void Basla()
         {
             tir.Yuklu = true;
-            tir.Yerles(BaslangicS, 1);
+            tir.Yerles(basS > 0 ? Mathf.Clamp(basS, BaslangicS, dunya.Yol.L - 60f) : BaslangicS, 1);
+            if (basS > 0) dunya.Adim(tir.Poz, 400, 700f);
             sure = 0; mesafe = 0; cezaHiz = 0; carpma = 0; sonPoz = tir.Poz; varisUyarisi = false; sonSinir = -1;
             kamYaw = tir.Yon; kam.transform.position = tir.Poz - tir.Ileri * 20 + Vector3.up * 10;
             ipucuAdim = PlayerPrefs.GetInt("ky_ipucu", 0);

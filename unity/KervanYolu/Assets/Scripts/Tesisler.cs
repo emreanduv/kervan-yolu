@@ -11,6 +11,25 @@ namespace KervanYolu
         readonly Transform kok;
         public Vector3 Hedef; public Vector3 HedefYon;
         public Transform Sutun;
+        /// <summary>kamera örtüsü: kamerayla tır arasına giren yapı o an gizlenir (tır hiçbir an görünmez kalmaz)</summary>
+        public readonly System.Collections.Generic.List<GameObject> Ortuler = new System.Collections.Generic.List<GameObject>();
+        void Ortu(GameObject g) { if (g) Ortuler.Add(g); }
+        public void OrtuGuncelle(Vector3 kam, Vector3 hedef)
+        {
+            Vector3 yon = hedef - kam; float L = yon.magnitude; if (L < 0.1f) return;
+            var ray = new Ray(kam, yon / L);
+            foreach (var g in Ortuler)
+            {
+                if (!g) continue;
+                Bounds b = new Bounds(g.transform.position, Vector3.zero); bool ilk = true;
+                foreach (var r in g.GetComponentsInChildren<Renderer>(true)) { if (ilk) { b = r.bounds; ilk = false; } else b.Encapsulate(r.bounds); }
+                var rt = g.GetComponent<RectTransform>();
+                if (ilk && rt != null) { var c = new Vector3[4]; rt.GetWorldCorners(c); b = new Bounds(c[0], Vector3.zero); foreach (var q in c) b.Encapsulate(q); b.Expand(0.5f); }
+                b.Expand(1.0f);
+                bool ort = (b.IntersectRay(ray, out float t) && t < L) || b.Contains(kam);
+                if (g.activeSelf == ort) g.SetActive(!ort);
+            }
+        }
         readonly Material beton, sari, beyaz, koyu, kirmizi, lacivert, gri, turuncu;
 
         public Tesisler(Dunya d, Transform ust)
@@ -131,17 +150,17 @@ namespace KervanYolu
             { vn.Kutu(vp + o * 0.7f + Vector3.up * 1.2f, new Vector3(1.2f, 1.2f, 1.2f)); vn.Kutu(vp + o + Vector3.up * 0.4f, new Vector3(2.6f, 0.8f, 2.6f)); }
             vn.Kutu(vp + new Vector3(0, 9, 0), new Vector3(8, 9, 9));
             vn.Silindir(vp + new Vector3(0, 13.5f, 0), 2.2f, 1.8f, 22, 12);
-            Parca(vn, "liman vinci", sari);
+            Ortu(Parca(vn, "liman vinci", sari));
             var bom = new MeshYapici();
             bom.M = Matrix4x4.TRS(vp + new Vector3(-1.5f, 15, 0), Quaternion.Euler(0, -90, 0) * Quaternion.Euler(-38, 0, 0), Vector3.one);
             bom.Kutu(new Vector3(0, 0, 26), new Vector3(2.2f, 2.6f, 52));
             bom.M = Matrix4x4.identity;
-            Parca(bom, "bom", sari);
+            Ortu(Parca(bom, "bom", sari));
             Vector3 uc = vp + new Vector3(-1.5f, 15, 0) + Quaternion.Euler(0, -90, 0) * (Quaternion.Euler(-38, 0, 0) * new Vector3(0, 0, 52));
             var hal = new MeshYapici(); hal.Kutu(new Vector3(uc.x, (uc.y + Y + 12) / 2, uc.z), new Vector3(0.12f, uc.y - Y - 12, 0.12f));
             hal.Kutu(new Vector3(uc.x, Y + 12, uc.z), new Vector3(1.2f, 1.4f, 1.2f));
             Parca(hal, "halat", koyu);
-            var kab = new MeshYapici(); kab.Kutu(vp + new Vector3(4.2f, 12, 3.5f), new Vector3(2.4f, 2.6f, 2.6f)); Parca(kab, "kabin", beyaz);
+            var kab = new MeshYapici(); kab.Kutu(vp + new Vector3(4.2f, 12, 3.5f), new Vector3(2.4f, 2.6f, 2.6f)); Ortu(Parca(kab, "kabin", beyaz));
             Katı(vp + Vector3.up * 8, new Vector3(16, 16, 16), 0, "liman vinci");
 
             // kanat istifi (avlu, rıhtıma yakın)
@@ -172,7 +191,7 @@ namespace KervanYolu
                         ko.Kutu(new Vector3(24 + sira * 3.1f, Y + 1.3f + q * 2.6f, -48 + k * 6.3f), new Vector3(2.44f, 2.59f, 6.06f), 0.5f);
                     }
                 }
-            ko.Nesne("konteynerler", kok, Malzeme.Zemin(Malzeme.Cephe(), 0.1f));
+            Ortu(ko.Nesne("konteynerler", kok, Malzeme.Zemin(Malzeme.Oluklu(), 0.12f)));
             Katı(new Vector3(27.1f, Y + 4, -32.3f), new Vector3(9, 8, 38), 0, "konteyner");
             var ns = new MeshYapici();
             for (int k = 0; k < 3; k++) { ns.Kutu(new Vector3(42, Y + 2.6f, -40 + k * 14), new Vector3(4.4f, 4.2f, 11)); }
@@ -212,10 +231,10 @@ namespace KervanYolu
             var kp = new MeshYapici();
             foreach (float sx in new[] { -9f, 9f }) { kp.Kutu(new Vector3(yc.x + sx, Y + 4.7f, kz), new Vector3(1.0f, 9.4f, 1.0f)); Katı(new Vector3(yc.x + sx, Y + 4.7f, kz), new Vector3(1.2f, 9.4f, 1.2f), 0, "tesis"); }
             kp.Kutu(new Vector3(yc.x, Y + 9.9f, kz), new Vector3(19, 1.2f, 1.2f));
-            Parca(kp, "kapı", gri);
-            Levha("TEKİRDAĞ LİMANI", new Vector3(yc.x, Y + 11.6f, kz - 0.7f), Quaternion.identity, new Vector2(14, 2.2f), Malzeme.Hex("#1f4e8c"), Color.white, 90);
+            Ortu(Parca(kp, "kapı", gri));
+            Ortu(Levha("TEKİRDAĞ LİMANI", new Vector3(yc.x, Y + 11.6f, kz - 0.7f), Quaternion.identity, new Vector2(14, 2.2f), Malzeme.Hex("#1f4e8c"), Color.white, 90).canvas.gameObject);
             // bekçi kulübesi ve kalkık bariyer kolu (geçirgen)
-            var kl = new MeshYapici(); kl.Kutu(new Vector3(yc.x + 13, Y + 1.5f, kz - 4), new Vector3(3, 3, 4)); Parca(kl, "kulübe", beyaz);
+            var kl = new MeshYapici(); kl.Kutu(new Vector3(yc.x + 13, Y + 1.5f, kz - 4), new Vector3(3, 3, 4)); Ortu(Parca(kl, "kulübe", beyaz));
             Katı(new Vector3(yc.x + 13, Y + 1.5f, kz - 4), new Vector3(3, 3, 4), 0, "tesis");
             var br = new MeshYapici(); br.Kutu(new Vector3(yc.x + 6.2f, Y + 0.6f, kz - 1.5f), new Vector3(0.5f, 1.2f, 0.5f));
             br.Renk = Color.white; br.Kutu(new Vector3(yc.x + 6.2f, Y + 4.5f, kz - 1.5f), new Vector3(0.14f, 7f, 0.14f));
@@ -262,7 +281,7 @@ namespace KervanYolu
                 kf.Kutu(new Vector3(o.x, BL / 2, o.y), new Vector3(0.18f, BL, 0.18f));
             for (float y = 3; y < BL; y += 3) { kf.Kutu(new Vector3(0, y, 0.9f), new Vector3(1.8f, 0.1f, 0.1f)); kf.Kutu(new Vector3(0, y, -0.9f), new Vector3(1.8f, 0.1f, 0.1f)); kf.Kutu(new Vector3(0.9f, y, 0), new Vector3(0.1f, 0.1f, 1.8f)); kf.Kutu(new Vector3(-0.9f, y, 0), new Vector3(0.1f, 0.1f, 1.8f)); }
             kf.M = Matrix4x4.identity;
-            Parca(kf, "kafes bom", turuncu);
+            Ortu(Parca(kf, "kafes bom", turuncu));
             Katı(vp + Vector3.up * 3, new Vector3(9, 6, 12), Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg, "vinç");
             // tamamlanmış komşu türbin (sahanın kendi türbini)
             Vector3 kp2 = P(60, -70);

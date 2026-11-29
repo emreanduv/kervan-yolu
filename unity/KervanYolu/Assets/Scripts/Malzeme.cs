@@ -177,6 +177,22 @@ namespace KervanYolu
             t.SetPixels(px); t.Apply(true); return cephe = t;
         }
 
+        static Texture2D oluklu;
+        /// <summary>oluklu konteyner sacı (u: 0,5 birim/m)</summary>
+        public static Texture2D Oluklu()
+        {
+            if (oluklu) return oluklu;
+            int n = 64; var t = Yeni(n); var px = new Color[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float g = 0.82f + 0.18f * Mathf.Sin(x / (float)n * Mathf.PI * 2 * 8);
+                    if (y < 3 || y > n - 4) g = 0.7f;
+                    px[y * n + x] = new Color(g, g, g);
+                }
+            t.SetPixels(px); t.Apply(true); return oluklu = t;
+        }
+
         public static Texture2D Beton()
         {
             if (beton) return beton;
