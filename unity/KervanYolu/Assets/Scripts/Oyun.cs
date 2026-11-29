@@ -376,7 +376,7 @@ namespace KervanYolu
                     Yer(hizPanel, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-176, -284), new Vector2(-12, -142));
                     Yer(surePanel, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-176, -320), new Vector2(-12, -288));
                     Yer(toastRT, new Vector2(0, 1), new Vector2(1, 1), new Vector2(12, -394), new Vector2(-12, -328));
-                    Yer(ipucuRT, new Vector2(0, 0), new Vector2(1, 0), new Vector2(16, 210), new Vector2(-16, 290));
+                    Yer(ipucuRT, new Vector2(0, 1), new Vector2(1, 1), new Vector2(12, -474), new Vector2(-12, -404));
                     Yer(menuRT, new Vector2(0, 0), new Vector2(1, 0), new Vector2(16, 70), new Vector2(-16, 760));
                 }
                 else
@@ -385,7 +385,7 @@ namespace KervanYolu
                     Yer(hizPanel, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-176, -150), new Vector2(-12, -8));
                     Yer(surePanel, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-176, -186), new Vector2(-12, -154));
                     Yer(toastRT, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-300, -136), new Vector2(300, -72));
-                    Yer(ipucuRT, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-260, 200), new Vector2(260, 272));
+                    Yer(ipucuRT, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-300, -214), new Vector2(300, -144));
                     Yer(menuRT, new Vector2(0, 0), new Vector2(0, 1), new Vector2(24, 70), new Vector2(560, -24));
                 }
             }
@@ -503,7 +503,7 @@ namespace KervanYolu
             bFren = UI.Pedal(e, "fren", Dil.Al("fren"), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-292, 18), new Vector2(-166, 132), new Color(0.55f, 0.14f, 0.11f, 0.85f));
             bGaz = UI.Pedal(e, "gaz", Dil.Al("gaz"), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-154, 18), new Vector2(-18, 182), new Color(0.2f, 0.48f, 0.27f, 0.88f));
             // rehber kartı
-            var ik = UI.Panel(e, "rehber", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-260, 200), new Vector2(260, 272), new Color(0.06f, 0.1f, 0.075f, 0.9f)); ipucuKutu = ik.gameObject; ipucuRT = ik.rectTransform;
+            var ik = UI.Panel(e, "rehber", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-300, -214), new Vector2(300, -144), new Color(0.06f, 0.1f, 0.075f, 0.9f)); ipucuKutu = ik.gameObject; ipucuRT = ik.rectTransform;
             ipucuT = UI.Metn(ik.transform, "t", "", 24, UI.Vurgu, TextAnchor.MiddleCenter, true); ipucuT.rectTransform.offsetMin = new Vector2(14, 4); ipucuT.rectTransform.offsetMax = new Vector2(-14, -4);
             ipucuKutu.SetActive(false);
         }

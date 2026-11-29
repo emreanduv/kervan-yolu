@@ -17,6 +17,7 @@ namespace KervanYolu
         readonly Dictionary<long, GameObject> karolar = new Dictionary<long, GameObject>();
         readonly Dictionary<long, List<int>> karoBina = new Dictionary<long, List<int>>();
         readonly HashSet<long> dolu = new HashSet<long>();
+        readonly List<(GameObject go, Vector3 m)> yolParca = new List<(GameObject, Vector3)>();
         Material zeminMat, bitkiMat, cepheMat, duzMat, suMat, yolMat;
         readonly Color g1, g2, kuru, kaya, kum, toprak, beton, cakil, sualti, yuksek;
         public float Yaricap = 1500f;
@@ -82,30 +83,34 @@ namespace KervanYolu
                 }
                 var go = my.Nesne("yol" + i0, kok, yolMat);
                 go.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            }
-            // yol kenarı: reflektörlü direkler (her 50 m, iki yan) ve kent levhaları
-            var dir = new MeshYapici(2);
-            int kentOnce = V.kent[0];
-            for (float s = 30; s < Yol.L - 60; s += 50f)
-            {
-                int i = Yol.Parca(s, out _);
-                if (Arazi.AvluMaske(Yol.P[i].x, Yol.P[i].z) > 0.01f) continue;
-                Vector3 p = Yol.Nokta(s), f = Yol.Yon(s), r = Yol.Sag(f);
-                foreach (int yan in new[] { -1, 1 })
+                // yol kenarı: reflektörlü direkler (her 50 m, iki yan)
+                var dir = new MeshYapici(2);
+                float sa = Mathf.Ceil(Mathf.Max(30, Yol.S[i0]) / 50f) * 50f;
+                for (float s = sa; s < Yol.S[i1] && s < Yol.L - 60; s += 50f)
                 {
-                    Vector3 q = p + r * yan * (Yol.YolYari + 0.9f);
-                    q.y = Arazi.H(q.x, q.z);
-                    dir.Alt = 0; dir.Renk = Color.white;
-                    dir.M = Matrix4x4.TRS(q, Quaternion.LookRotation(f), Vector3.one);
-                    dir.Kutu(new Vector3(0, 0.55f, 0), new Vector3(0.12f, 1.1f, 0.12f));
-                    dir.Renk = new Color(0.1f, 0.1f, 0.1f);
-                    dir.Kutu(new Vector3(0, 0.9f, 0), new Vector3(0.125f, 0.18f, 0.125f));
-                    dir.Alt = 1; dir.Renk = yan > 0 ? new Color(1f, 0.45f, 0.1f) : Color.white;
-                    dir.Kutu(new Vector3(0, 0.9f, -0.065f), new Vector3(0.06f, 0.1f, 0.01f));
+                    int i = Yol.Parca(s, out _);
+                    if (Arazi.AvluMaske(Yol.P[i].x, Yol.P[i].z) > 0.01f) continue;
+                    Vector3 p = Yol.Nokta(s), f = Yol.Yon(s), r = Yol.Sag(f);
+                    foreach (int yan in new[] { -1, 1 })
+                    {
+                        Vector3 q = p + r * yan * (Yol.YolYari + 0.9f);
+                        q.y = Arazi.H(q.x, q.z);
+                        dir.Alt = 0; dir.Renk = Color.white;
+                        dir.M = Matrix4x4.TRS(q, Quaternion.LookRotation(f), Vector3.one);
+                        dir.Kutu(new Vector3(0, 0.55f, 0), new Vector3(0.12f, 1.1f, 0.12f));
+                        dir.Renk = new Color(0.1f, 0.1f, 0.1f);
+                        dir.Kutu(new Vector3(0, 0.9f, 0), new Vector3(0.125f, 0.18f, 0.125f));
+                        dir.Alt = 1; dir.Renk = yan > 0 ? new Color(1f, 0.45f, 0.1f) : Color.white;
+                        dir.Kutu(new Vector3(0, 0.9f, -0.065f), new Vector3(0.06f, 0.1f, 0.01f));
+                    }
                 }
+                if (dir.Sayi > 0)
+                {
+                    var dg = dir.Nesne("direkler", go.transform, duzMat, Malzeme.Isik(new Color(1f, 0.6f, 0.25f), 1.2f));
+                    dg.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+                yolParca.Add((go, Yol.P[(i0 + i1) / 2]));
             }
-            var dg = dir.Nesne("direkler", kok, duzMat, Malzeme.Isik(new Color(1f, 0.6f, 0.25f), 1.2f));
-            dg.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         public int HizSiniri(int i)
@@ -316,6 +321,12 @@ namespace KervanYolu
                     if (d < Yaricap) aday.Add((d, a, b));
                 }
             aday.Sort((x, y) => x.Item1.CompareTo(y.Item1));
+            // uzak yol parçaları gizlenir (sisin ötesinde gökyüzüne karışan şerit görünmesin)
+            foreach (var yp in yolParca)
+            {
+                bool gor = Vector2.Distance(new Vector2(yp.m.x, yp.m.z), new Vector2(p.x, p.z)) < Yaricap + 200f;
+                if (yp.go.activeSelf != gor) yp.go.SetActive(gor);
+            }
             for (int q = 0; q < aday.Count && q < butce; q++) KaroKur(aday[q].Item2, aday[q].Item3);
             var sil = new List<long>();
             foreach (var kv in karolar)
