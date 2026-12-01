@@ -150,9 +150,14 @@ window.yapiKur=function(){DOLU.clear();window.KENT=new Uint8Array(NS);const GR=R
   const h=new THREE.Mesh(new THREE.TorusGeometry(.32*s,.06*s,6,14,Math.PI*1.35),C.alt);h.position.set(x,y+1.55*s,z);h.rotation.z=-Math.PI*.18-Math.PI/2+Math.PI;g.add(h)};
  for(const [x,z,A,rot,kb,uret] of CAMI){const S=Math.max(10,Math.min(24,Math.sqrt(A)*.9));const r=S*.75;if(getRD(x,z)<12+r*1.5)continue;
   const q=kb||[0,1];const yaw=Math.atan2(q[0],q[1]);const H=S*.5;
-  const y=getH(x,z)-.4;const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=yaw;
-  const kd=new THREE.Mesh(new THREE.BoxGeometry(S+1.2,1.0,S*1.38+1.2),C.tas);kd.position.set(0,.5,-S*.19);g.add(kd);
-  const hr=new THREE.Mesh(new THREE.BoxGeometry(S,H,S),[C.sv,C.sv,C.duz,C.duz,C.sv,C.sv]);hr.position.y=1+H/2;g.add(hr);
+  /* araziye oturuş (Kazanımlar K4): kaidenin ve minare kaidesinin ayak izinde en alçak/en yüksek zemin; harim en yüksek noktanın 0,5 m üstünde,
+     taş kaide en alçak noktanın 0,8 m altına kadar iner. Ne havada kalır ne toprağa gömülür. */
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),zw=(lx,lz)=>getH(x+lx*cy+lz*sy,z-lx*sy+lz*cy);let lo=1e9,hi=-1e9;const W2=(S+1.2)/2,z0=-S*.19,D2=(S*1.38+1.2)/2;
+  for(let a=0;a<=4;a++)for(let c=0;c<=4;c++){const h=zw(-W2+a/4*W2*2,z0-D2+c/4*D2*2);lo=Math.min(lo,h);hi=Math.max(hi,h)}
+  const mxk=S/2+1.6,mzk=-S/2+1.6;for(const sx of[1,-1])for(const[u,v]of[[-1.7,-1.7],[1.7,-1.7],[-1.7,1.7],[1.7,1.7],[0,0]]){const h=zw(sx*mxk+u,mzk+v);lo=Math.min(lo,h);hi=Math.max(hi,h)}
+  const y=hi-.5,kh=1+(y-lo)+.8;const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=yaw;
+  const kd=new THREE.Mesh(new THREE.BoxGeometry(S+1.2,kh,S*1.38+1.2),C.tas);kd.position.set(0,1-kh/2,z0);kd.userData.kaide=1;g.add(kd);
+  const hr=new THREE.Mesh(new THREE.BoxGeometry(S,H,S),[C.sv,C.sv,C.duz,C.duz,C.sv,C.sv]);hr.position.y=1+H/2;hr.userData.bina=1;g.add(hr);
   const R=S*.36;const ks=new THREE.Mesh(new THREE.CylinderGeometry(R*1.04,R*1.08,S*.13,8),C.duz);ks.position.y=1+H+S*.065;ks.rotation.y=Math.PI/8;g.add(ks);
   const kb2=new THREE.Mesh(new THREE.SphereGeometry(R,22,12,0,Math.PI*2,0,Math.PI/2),C.kur);kb2.position.y=1+H+S*.13;kb2.scale.y=1.06;g.add(kb2);alem(g,0,1+H+S*.13+R*1.06,0,Math.max(1,S*.09));
   for(const[sx,sz]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(S*.05,S*.06,S*.1,8),C.duz);t.position.set(sx*S*.42,1+H+S*.05,sz*S*.42);g.add(t);const tc=new THREE.Mesh(new THREE.ConeGeometry(S*.055,S*.08,8),C.kur);tc.position.set(sx*S*.42,1+H+S*.14,sz*S*.42);g.add(tc)}
@@ -161,7 +166,7 @@ window.yapiKur=function(){DOLU.clear();window.KENT=new Uint8Array(NS);const GR=R
   for(let k=0;k<4;k++){const cx=-S/2+.5+k*(S-1)/3;const st=new THREE.Mesh(new THREE.CylinderGeometry(.28,.32,ph,10),C.tas);st.position.set(cx,1+ph/2,-S/2-pd+.45);g.add(st)}
   for(let k=0;k<3;k++){const cx=-S/3+k*S/3;const d=new THREE.Mesh(new THREE.SphereGeometry(pd*.42,14,8,0,Math.PI*2,0,Math.PI/2),C.kur);d.position.set(cx,1+ph+.25,dz0);g.add(d)}
   /* minare: girişin yoldan uzak köşesinde; o köşe bile yoldan 14 m'den yakınsa (dorse süpürmesi) minare konmaz */let mk=null;for(const sx of[1,-1]){const lx=sx*(S/2+1.6),lz=-S/2+1.6;const wx=x+lx*Math.cos(yaw)+lz*Math.sin(yaw),wz=z-lx*Math.sin(yaw)+lz*Math.cos(yaw);const d=getRD(wx,wz);if(!mk||d>mk[2])mk=[lx,lz,d]}
-  if(mk[2]>=14){const mh=Math.max(20,Math.min(42,S*1.75)),mx=mk[0],mz=mk[1];const ku=new THREE.Mesh(new THREE.BoxGeometry(3,H*.9,3),C.tas);ku.position.set(mx,1+H*.45,mz);g.add(ku);
+  if(mk[2]>=14){const mh=Math.max(20,Math.min(42,S*1.75)),mx=mk[0],mz=mk[1];const mk2=new THREE.Mesh(new THREE.BoxGeometry(3.4,kh,3.4),C.tas);mk2.position.set(mx,1-kh/2,mz);mk2.userData.kaide=1;g.add(mk2);const ku=new THREE.Mesh(new THREE.BoxGeometry(3,H*.9,3),C.tas);ku.position.set(mx,1+H*.45,mz);g.add(ku);
    const gv=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.15,mh*.8-H*.9,12),C.duz);gv.position.set(mx,1+H*.9+(mh*.8-H*.9)/2,mz);g.add(gv);
    const sr=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.2,.7,12),C.tas);sr.position.set(mx,1+mh*.8,mz);g.add(sr);const pk=new THREE.Mesh(new THREE.TorusGeometry(1.7,.06,4,16),C.duz);pk.rotation.x=Math.PI/2;pk.position.set(mx,1+mh*.8+.75,mz);g.add(pk);
    const ik=new THREE.Mesh(new THREE.TorusGeometry(1.45,.07,4,16),C.isik);ik.rotation.x=Math.PI/2;ik.position.set(mx,1+mh*.8+.4,mz);g.add(ik);

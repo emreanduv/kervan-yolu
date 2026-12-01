@@ -14,12 +14,13 @@ function doku(){if(DOKU)return DOKU;const G=512,Lb=G*1.5;DOKU=ctex(Lb,G,(q,w,h)=
  DOKU.anisotropy=4;return DOKU}
 const LISTE=[];let KUR=[];
 /* gönder + dalgalanan bayrak; G: bayrağın eni (m), H: gönder boyu (m) */
-function bayrak(x,z,G,H){const g=new THREE.Group();const y=getH(x,z);g.position.set(x,y,z);
- const kg=new THREE.Mesh(new THREE.CylinderGeometry(.6+G*.04,.75+G*.05,.4,10),P('#cfc6b4',{shininess:8}));kg.position.y=.2;g.add(kg);
- const gn=new THREE.Mesh(new THREE.CylinderGeometry(.05+H*.0025,.09+H*.005,H,8),P('#e9ecee',{shininess:80,specular:0x999999}));gn.position.y=H/2;gn.userData.ince=1;g.add(gn);
- const tp=new THREE.Mesh(new THREE.SphereGeometry(.1+H*.004,10,8),P('#d4a82a',{shininess:90}));tp.position.y=H+.05;g.add(tp);
+function bayrak(x,z,G,H){const g=new THREE.Group();const rr=.75+G*.05;let lo=1e9,hi=-1e9;for(let a=0;a<8;a++){const h=getH(x+Math.cos(a*.785)*rr,z+Math.sin(a*.785)*rr);lo=Math.min(lo,h);hi=Math.max(hi,h)}const h0=getH(x,z);lo=Math.min(lo,h0);hi=Math.max(hi,h0);
+ /* kaide: en yüksek zeminin 0,2 m üstünden en alçağın 0,5 m altına (havada kalmaz, gömülmez); gönder kaidenin üstünden çıkar */const y=hi+.2;g.position.set(x,y,z);const kh=.2+(hi-lo)+.5+.2;
+ const kg=new THREE.Mesh(new THREE.CylinderGeometry(.6+G*.04,rr,kh,10),P('#cfc6b4',{shininess:8}));kg.position.y=-kh/2+.2;kg.userData.kaide=1;g.add(kg);
+ const gn=new THREE.Mesh(new THREE.CylinderGeometry(.05+H*.0025,.09+H*.005,H,8),P('#e9ecee',{shininess:80,specular:0x999999}));gn.position.y=.2+H/2;g.add(gn);
+ const tp=new THREE.Mesh(new THREE.SphereGeometry(.1+H*.004,10,8),P('#d4a82a',{shininess:90}));tp.position.y=H+.25;g.add(tp);
  const L=G*1.5,nx=18,ny=8;const geo=new THREE.PlaneGeometry(L,G,nx,ny);geo.translate(L/2,0,0);const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:doku(),side:THREE.DoubleSide}));
- m.position.set(0,H-G/2-.15,0);m.userData.gecirgen=1;g.add(m);const p0=Float32Array.from(geo.attributes.position.array);
+ m.position.set(0,H+.05-G/2,0);m.userData.gecirgen=1;g.add(m);const p0=Float32Array.from(geo.attributes.position.array);
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.userData.bayrak=1;scene.add(g);const B={g,m,geo,p0,L,G,ph:Math.random()*6.28,t:0};LISTE.push(B);KUR.push(g);return B}
 
 /* yer seçimi: yoldan uzak, suda değil, eğim makul, katı bir şeye değmiyor */
