@@ -1,0 +1,364 @@
+[
+{
+"reg": "kapadokya",
+"tod": "aksam",
+"tip": "kanat",
+"cam": {
+"D": 120,
+"R": 60,
+"H": 70,
+"LK": [
+60,
+0
+],
+"dD": -6
+},
+"bars": 1,
+"s0f": 0.55,
+"ad": "kanca",
+"nk": 72
+},
+{
+"reg": "marmara",
+"tod": "aksam",
+"tip": "kanat",
+"cam": {
+"D": 30,
+"R": 10,
+"H": 12,
+"LK": [
+14,
+2
+]
+},
+"bars": 1,
+"s0f": 0.35,
+"ad": "marmara-1",
+"nk": 72
+},
+{
+"reg": "marmara",
+"tod": "aksam",
+"tip": "kanat",
+"cam": {
+"D": -6,
+"R": 32,
+"H": 10,
+"LK": [
+2,
+2.5
+],
+"dD": 5
+},
+"bars": 1,
+"s0f": 0.5,
+"ad": "marmara-2",
+"nk": 72
+},
+{
+"reg": "ege",
+"tod": "ogle",
+"tip": "kule",
+"cam": {
+"D": 70,
+"R": -35,
+"H": 40,
+"LK": [
+30,
+0
+],
+"dH": 5,
+"dD": -3
+},
+"bars": 1,
+"s0f": 0.35,
+"ad": "ege-1",
+"nk": 72
+},
+{
+"reg": "ege",
+"tod": "ogle",
+"tip": "kule",
+"cam": {
+"D": -45,
+"R": 9,
+"H": 7,
+"LK": [
+0,
+3
+],
+"dD": 4
+},
+"bars": 1,
+"s0f": 0.5,
+"ad": "ege-2",
+"nk": 72
+},
+{
+"reg": "sivas",
+"tod": "sabah",
+"tip": "nasel",
+"cam": {
+"D": 4,
+"R": 0,
+"H": 85,
+"LK": [
+28,
+0
+],
+"dH": -6
+},
+"bars": 1,
+"s0f": 0.35,
+"ad": "sivas-1",
+"nk": 72
+},
+{
+"reg": "sivas",
+"tod": "sabah",
+"tip": "nasel",
+"cam": {
+"D": 30,
+"R": 10,
+"H": 12,
+"LK": [
+14,
+2
+]
+},
+"bars": 1,
+"s0f": 0.6,
+"ad": "sivas-2",
+"nk": 72
+},
+{
+"reg": "trakya",
+"tod": "aksam",
+"tip": "kanat",
+"cam": {
+"D": -6,
+"R": 32,
+"H": 10,
+"LK": [
+2,
+2.5
+],
+"dD": 5
+},
+"bars": 1,
+"s0f": 0.35,
+"ad": "trakya-1",
+"nk": 72
+},
+{
+"reg": "trakya",
+"tod": "aksam",
+"tip": "kanat",
+"cam": {
+"D": 22,
+"R": -20,
+"H": 8,
+"LK": [
+10,
+2
+],
+"dR": 8
+},
+"bars": 1,
+"s0f": 0.5,
+"ad": "trakya-2",
+"nk": 72
+},
+{
+"reg": "canakkale",
+"tod": "ogle",
+"tip": "kule",
+"cam": {
+"D": -45,
+"R": 9,
+"H": 7,
+"LK": [
+0,
+3
+],
+"dD": 4
+},
+"bars": 1,
+"s0f": 0.35,
+"ad": "canakkale-1",
+"nk": 72
+},
+{
+"reg": "canakkale",
+"tod": "ogle",
+"tip": "kule",
+"cam": {
+"D": 70,
+"R": -35,
+"H": 40,
+"LK": [
+30,
+0
+],
+"dH": 5,
+"dD": -3
+},
+"bars": 1,
+"s0f": 0.5,
+"ad": "canakkale-2",
+"nk": 72
+},
+{
+"reg": "hatay",
+"tod": "sabah",
+"tip": "kanat",
+"cam": {
+"D": 30,
+"R": 10,
+"H": 12,
+"LK": [
+14,
+2
+]
+},
+"bars": 1,
+"s0f": 0.35,
+"ad": "hatay-1",
+"nk": 72
+},
+{
+"reg": "hatay",
+"tod": "sabah",
+"tip": "kanat",
+"cam": {
+"D": 4,
+"R": 0,
+"H": 85,
+"LK": [
+28,
+0
+],
+"dH": -6
+},
+"bars": 1,
+"s0f": 0.5,
+"ad": "hatay-2",
+"nk": 72
+},
+{
+"reg": "karadeniz",
+"tod": "ogle",
+"tip": "nasel",
+"cam": {
+"D": 70,
+"R": -35,
+"H": 40,
+"LK": [
+30,
+0
+],
+"dH": 5,
+"dD": -3
+},
+"bars": 1,
+"s0f": 0.35,
+"ad": "karadeniz-1",
+"nk": 71
+},
+{
+"reg": "karadeniz",
+"tod": "ogle",
+"tip": "nasel",
+"cam": {
+"D": -6,
+"R": 32,
+"H": 10,
+"LK": [
+2,
+2.5
+],
+"dD": 5
+},
+"bars": 1,
+"s0f": 0.5,
+"ad": "karadeniz-2",
+"nk": 72
+},
+{
+"reg": "kapadokya",
+"tod": "aksam",
+"tip": "kanat",
+"cam": {
+"D": 22,
+"R": -20,
+"H": 8,
+"LK": [
+10,
+2
+],
+"dR": 8
+},
+"bars": 1,
+"s0f": 0.12,
+"ad": "kapadokya-1",
+"nk": 72
+},
+{
+"reg": "kapadokya",
+"tod": "aksam",
+"tip": "kanat",
+"cam": {
+"D": -45,
+"R": 9,
+"H": 7,
+"LK": [
+0,
+3
+],
+"dD": 4
+},
+"bars": 1,
+"s0f": 0.5,
+"ad": "kapadokya-2",
+"nk": 72
+},
+{
+"reg": "sivas",
+"tod": "aksam",
+"tip": "kanat",
+"cam": {
+"D": 70,
+"R": -35,
+"H": 40,
+"LK": [
+30,
+0
+],
+"dH": 5,
+"dD": -3
+},
+"bars": 1,
+"s0f": 0.7,
+"ad": "final",
+"nk": 72
+},
+{
+"reg": "marmara",
+"tod": "aksam",
+"tip": "kanat",
+"cam": {
+"D": 120,
+"R": 60,
+"H": 70,
+"LK": [
+60,
+0
+],
+"dD": -6
+},
+"bars": 2,
+"s0f": 0.6,
+"ad": "son",
+"nk": 144
+}
+]
