@@ -5,8 +5,10 @@
 import asyncio, os
 from playwright.async_api import async_playwright
 KOK=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SIZES0={'iphone69':(956,440,3),'ipad13':(1376,1032,2),'play':(960,540,2)}
-SIZES={k:v for k,v in SIZES0.items() if not os.environ.get('SZ') or k==os.environ['SZ']}
+SIZES0={'iphone69':(956,440,3),'ipad13':(1376,1032,2),'play':(960,540,2),'meta':(1280,720,2)}
+# Meta Horizon (VRC.Quest.Asset.5): ekran görüntülerinde oyunda olmayan yazı/logo olmaz -> SZ=meta, başlık konmaz, store/meta/ekran-N.png
+META=os.environ.get('SZ')=='meta'
+SIZES={k:v for k,v in SIZES0.items() if (k!='meta' and not os.environ.get('SZ')) or k==os.environ.get('SZ')}
 CAP={'tr':['Kanat kaldırıcıyla dar köy sokağından geç','Ege: zeytinlikler arasından rüzgâr sahasına','Sivas yolunda kar zinciriyle tırman','Trakya: ayçiçekleri ve yan rüzgâr','90 tonluk naseli rüzgâr sahasına taşı','Drone ile hasar tespiti','Depoda forkliftle yükle','Kabin içi: göstergeler, tesbih ve çay','Gece seferi: farlarla yolda','1923 sefer: navlun, sigorta, prim'],
      'en':['Blade lifter: clear the narrow village street','Aegean: through the olive groves to the wind farm','Fit snow chains on the road to Sivas','Thrace: sunflowers and crosswinds','Haul a 90 ton nacelle to the wind farm','Drone damage inspection','Load crates with the forklift','Cab view: gauges, prayer beads and tea','Night job: drive by your headlights','1923 jobs: freight, insurance, bonus']}
 PLACE=r'''([job,frac,back,cam])=>{SAVE.tips={gas:1,fork:1,strap:1,drone:1,cam:1,off:1,kanat:1,night:1};SAVE.muted=true;resetGame('career',job);if(G.job.type!=='kasa')doStrap();G.pst='yolda';G.docs=true;G.gateOk=true;G.gumruk=true;if(phase==='tahliye'){phase='drive';G.thCam=false;trailer.cargo.position.set(0,0,0)}const dd=document.getElementById('docs');if(dd)dd.classList.remove('on');
@@ -18,7 +20,7 @@ async def main():
         b=await p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist'])
         for lang in os.environ.get('LANGS','tr,en').split(','):
             for k,(w,h,d) in SIZES.items():
-                out=os.path.join(KOK,'store','screenshots',lang,k);os.makedirs(out,exist_ok=True)
+                out=os.path.join(KOK,'store','meta') if k=='meta' else os.path.join(KOK,'store','screenshots',lang,k);os.makedirs(out,exist_ok=True)
                 pg=await b.new_page(viewport={'width':w,'height':h},device_scale_factor=d)
                 await pg.goto('file://'+KOK+'/www/index.html');await pg.wait_for_timeout(600)
                 await pg.click(f'#lang .btn[data-lang={lang}]');await pg.wait_for_timeout(200)
@@ -56,12 +58,12 @@ async def main():
                     await frames(pg,45 if i!=1 else 25)
                     if i==3: await pg.evaluate("()=>{input.gas=0}")
                     await pg.evaluate("()=>{$('coach').style.display='none';$('toast').style.opacity=0;$('act').style.display='none'}")
-                    await pg.evaluate("""(t)=>{let e=document.getElementById('shotcap');if(!e){e=document.createElement('div');e.id='shotcap';document.body.appendChild(e);}
+                    if not META: await pg.evaluate("""(t)=>{let e=document.getElementById('shotcap');if(!e){e=document.createElement('div');e.id='shotcap';document.body.appendChild(e);}
                       const rep=document.getElementById('over').classList.contains('on');e.style.cssText='position:fixed;left:'+(rep?'77%':'50%')+';transform:translateX(-50%);bottom:'+(rep?innerHeight*.12:innerHeight*.30)+'px;z-index:40;padding:8px 22px;border-radius:6px;background:linear-gradient(180deg,rgba(45,74,54,.95),rgba(15,26,19,.95));border:2px solid #f2b632;color:#fff;font:800 '+Math.round(Math.min(innerWidth,innerHeight)*(rep?.04:.068))+'px \"Barlow Condensed\";letter-spacing:.02em;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5)';e.textContent=t;}""",CAP[lang][si])
                     await pg.wait_for_timeout(150)
-                    await pg.screenshot(path=os.path.join(out,f'{si+1:02d}.png'))
+                    await pg.screenshot(path=os.path.join(out,f'ekran-{si+1}.png' if META else f'{si+1:02d}.png'))
                     await pg.evaluate("()=>{const e=document.getElementById('shotcap');if(e)e.remove();show(null);showHud(true);$('act').style.display=''}")
-                if k=='iphone69' and lang=='tr':
+                if k=='iphone69' and lang=='tr' and not META:
                     await pg.evaluate("()=>{openFull(4)}");await pg.wait_for_timeout(400)
                     await pg.screenshot(path=os.path.join(KOK,'store','iap-inceleme.png'))
                 await pg.close()
