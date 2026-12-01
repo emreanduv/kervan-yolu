@@ -1633,7 +1633,7 @@ function driveLogic(dt){const v=truck.v;forkParkAdim(dt);const sp=Math.abs(v.spe
  if(portLogic(dt))return;if(yakitLogic(dt))return;if(takoLogic(dt))return;
  let add=0;if(v.off&&sp>2){add+=sp*.045*dt;coach('off');if(G.warnT<=0){toast(T('t_off'),'#ffb36b');G.warnT=2.5;titre(1)}}
  // Yanal ivme: kısa direksiyon dokunuşları sayılmaz (süzülmüş değer); sınır gerçek tır yükü için ~3.2-3.6 m/s²
- const wl=windLat(sp),lat=Math.abs(v.lat)+wl;G.latS=(G.latS||0)+(lat-(G.latS||0))*Math.min(1,dt*2.2);const lim={kule:3.0,kanat:3.2,nasel:2.8,aktarma:3.0,hub:3.2}[G.job.type]||3.6;
+ const wl=windLat(sp),lat=Math.abs(v.lat)+wl;G.latS=(G.latS||0)+(lat-(G.latS||0))*Math.min(1,dt*2.2);const lim={kule:3.0,kanat:3.2,nasel:2.8,aktarma:3.0,hub:3.2,acil:6.0}[G.job.type]||3.6;/* servis aracı: kasada sabitlenmiş küçük parça, binek araç yol tutuşu */
  G.lean=G.latS/lim; // 0..1+: hız göstergesinde uyarı rengi
  if(G.latS>lim){add+=(G.latS-lim)*1.8*dt;coach('hard');
   if(G.warnT<=0){const isW=wl>Math.abs(v.lat);const safe=Math.max(15,Math.floor(sp*(isW?lim/G.latS:Math.sqrt(lim/G.latS))*.9*3.6/5)*5);const u=L==='tr'?safe+' km/sa':safe+' km/h';toast(isW?T('t_wind').replace('{w}',Math.round(G.wind)).replace('{v}',u):T('t_hard').replace('{v}',u),'#ffb36b',2.4);G.warnT=2.5;if(isW)coach('wind')}}
@@ -1830,7 +1830,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   else if(phase==='tahliye'){tahliyeStep(dt);if(PORTOPS.arm)PORTOPS.arm.rotation.z=0}
   else if(phase==='drive'){windStep(dt);trafficStep(dt);const lockGas=mode==='career'&&!G.strapped;const inp=lockGas?{left:input.left,right:input.right,gas:0,brake:input.brake}:input;vehStep(truck.v,dt,inp,mode==='career'?JT[G.job.type].acc:1);driveLogic(dt)}
   if(phase==='drive'&&input.gas&&!(window.ACIL&&ACIL.aktif())&&Math.random()<.5){truck.g.updateMatrixWorld();for(const s of[1,-1]){_v.set(s*1.12,4.65,-2.86).applyMatrix4(truck.g.matrixWorld);emit(_v.x,_v.y,_v.z,(Math.random()-.5)*.6,2.2,(Math.random()-.5)*.6,.5,1.4,CUR_TOD==='gece'?'#2a2c30':'#55524e',.35)}}
-  if(phase==='drive'&&truck.v.off&&Math.abs(truck.v.speed)>3&&Math.random()<.7){_v.set(0,.6,13).applyMatrix4(trailer.g.matrixWorld);emit(_v.x+(Math.random()-.5)*2,_v.y,_v.z,(Math.random()-.5),1,(Math.random()-.5),1.6,1.6,'#b99b72',.45)}
+  if(phase==='drive'&&truck.v.off&&Math.abs(truck.v.speed)>3&&Math.random()<.7){if(trailer.g.visible)_v.set(0,.6,13).applyMatrix4(trailer.g.matrixWorld);else{truck.g.updateMatrixWorld();_v.set(0,.4,1.2).applyMatrix4(truck.g.matrixWorld)}emit(_v.x+(Math.random()-.5)*2,_v.y,_v.z,(Math.random()-.5),1,(Math.random()-.5),1.6,1.6,'#b99b72',.45)}
   coachTick(dt)}
  if(G&&(run||phase==='drone')&&phase!=='tahliye')placeVehicles(run?dt:0);else if(G&&phase==='tahliye')placeVehicles(0);
  for(const r of world.rotors)r.r.rotation.z+=dt*r.s;
@@ -1874,7 +1874,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/cep.js"></script>
 <script src="js/dunya.js"></script>
 <script src="js/otoyol.js"></script>
-<script src="js/acil.js"></script>
+<script src="js/acil.js?v=3"></script>
 <script src="js/kati.js"></script>
 <script src="js/bildirim.js"></script>
 </body>
