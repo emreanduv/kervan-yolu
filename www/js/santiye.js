@@ -67,7 +67,7 @@ addEventListener('load',()=>{
  // ---------- rapor: deneme sürüşü primi ve başlık; montaj ----------
  const _sr=showReport;showReport=function(){const j=G&&G.job;
   if(j&&j.dummy){const n=G.dsIs.size;if(n)G.ext.push(['k_dsPrim',n*1500]);SAVE.ds=SAVE.ds||{};SAVE.ds[j.reg]=true}
-  if(j&&!j.dummy&&j.type&&j.type!=='donus'&&!G.mont&&KULE){const ind=mode!=='career'||!montajUygun(j.type);montajBasla(j.type,()=>{_sr();sonRapor(j)},ind);return}
+  if(j&&!j.dummy&&j.type&&j.type!=='donus'&&j.type!=='acil'&&!G.mont&&KULE){const ind=mode!=='career'||!montajUygun(j.type);montajBasla(j.type,()=>{_sr();sonRapor(j)},ind);return}
   _sr();sonRapor(j)};
  function sonRapor(j){try{if(j&&j.dummy){delete SAVE.done[j.n];save();const ad=REGIONS[j.reg].name[L]||REGIONS[j.reg].name.tr;$('rSefer').textContent=T('dsBaslik')+' · '+ad}}catch(e){}}
 });

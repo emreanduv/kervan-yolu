@@ -58,7 +58,7 @@ DIK="""(async(tipler)=>{const uyu=ms=>new Promise(r=>setTimeout(r,ms));clearInte
     vehStep(v,1/20,inp,JT[tip].acc);try{driveLogic(1/20)}catch(er){}placeVehicles(1/20);if(v.speed<-.05)geri++;if(t>8)mn=Math.min(mn,v.speed)}
    Object.assign(input,{gas:0,brake:0,left:0,right:0});out.push([yon,i,+(s*100).toFixed(1),tip,+(mn*3.6).toFixed(1),geri,Math.round(Math.hypot(v.x-x0,v.z-z0))]);await uyu(0)}}
  TRAF.push(...TB);for(const c of TB)if(c.g){c.g.visible=true;c.g.position.x=c.g.userData.__x}for(const e of EG)e.g.visible=true;window.__oto=setInterval(()=>window.__adim(1),40);return out})"""
-TIPLER=['nasel','aktarma','kule','hub','ankraj','kanat','konteyner','kasa','yedek','donus']
+TIPLER=['nasel','aktarma','kule','hub','ankraj','kanat','konteyner','kasa','yedek','donus','acil']
 kotu=[]
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader']);pg=b.new_page(viewport={'width':500,'height':500});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))

@@ -50,6 +50,20 @@ function makeVeh2(type){const g=new THREE.Group();g.rotation.order='YXZ';const W
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.3),new THREE.MeshBasicMaterial({map:ctex(256,64,(q,ww,h)=>{q.fillStyle='#f2c230';q.fillRect(0,0,ww,h);q.fillStyle='#111';q.font='800 40px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(L==='tr'?'DOLMUŞ':'MINIBUS',ww/2,48)})}));sg.position.set(0,2.72,-1.6);sg.rotation.y=Math.PI;g.add(sg);addBox(1.24,.34,.08,MAT.dark,0,2.72,-1.55,g);
   for(const z of[-1.95,2.0])for(const x of[-.92,.92]){wheel(.37,.24,x,.37,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
   isiklar(V,g,-3.01,3.0,.72,.95,1.0);plakaTak(g,-3.05,3.04,.5,.55);aynalar(g,1.02,1.75,-2.1,cm);V.len=6;V.wid=2;V.spd0=V.spd=17}
+ else if(type==='doblo'){/* hafif ticari servis aracı (Doblo/Caddy sınıfı, 4,4 m, dingil arası 2,75 m): saha servis ekibinin yedek parça aracı */const w=1.83,bm=P('#f6f7f5',{shininess:90,specular:0x777777});
+  paint(prof([[-2.2,.36],[-2.25,.7],[-2.12,.86],[-1.78,.97],[-1.24,1.1],[-.68,1.86],[2.12,1.9],[2.22,1.82],[2.22,.36]],w,bm,g));
+  prof([[-1.19,1.13],[-.7,1.81],[.02,1.81],[.02,1.13]],w+.02,glass,g,.02);camP(g,[-1.24,1.1],[-.68,1.86],w*.9,glass);
+  addBox(.05,.68,.06,MAT.dark,w/2+.005,1.47,.02,g);addBox(.05,.68,.06,MAT.dark,-w/2-.005,1.47,.02,g);
+  for(const s of[1,-1]){addBox(.02,1.2,.03,MAT.dark,s*(w/2+.008),1.12,.85,g);addBox(.02,.03,1.6,MAT.dark,s*(w/2+.008),1.62,.85,g);addBox(.03,.05,.22,MAT.dark2,s*(w/2+.02),1.08,.05,g)}
+  addBox(.66,.5,.03,glass,.36,1.42,2.235,g);addBox(.66,.5,.03,glass,-.36,1.42,2.235,g);addBox(.03,1.4,.04,MAT.dark,0,1.08,2.24,g);
+  addBox(w+.04,.3,.12,MAT.dark2,0,.5,-2.26,g);addBox(w+.04,.3,.12,MAT.dark2,0,.5,2.24,g);addBox(1.1,.2,.05,MAT.dark,0,.78,-2.27,g);
+  for(const s of[1,-1])addBox(.05,.06,3.0,MAT.chrome,s*.62,1.97,.65,g);for(const z of[-.55,.45,1.45])addBox(1.3,.04,.05,MAT.chrome,0,2.0,z,g);
+  for(const s of[1,-1])addBox(.06,.05,2.6,P('#c9ccd0'),s*.22,2.06,.75,g);for(let k=0;k<9;k++)addBox(.46,.04,.04,P('#c9ccd0'),0,2.06,-.5+k*.31,g);
+  const st=ctex(512,64,(q,ww,h)=>{q.fillStyle='#f6f7f5';q.fillRect(0,0,ww,h);q.fillStyle='#e8701a';q.fillRect(0,40,ww,16);q.fillStyle='#22313f';q.font='800 34px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(L==='tr'?'RÜZGÂR SAHA SERVİS · 7/24':'WIND FARM FIELD SERVICE · 24/7',ww/2,32)});
+  for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.7,.34),new THREE.MeshBasicMaterial({map:st,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(s*(w/2+.012),1.0,.75);m.rotation.y=s*Math.PI/2;g.add(m)}
+  V.beac=ledBar(g,2.15,-.62,.9,[0xff9a1a,0xff9a1a,0xff9a1a]);
+  for(const z of[-1.375,1.375])for(const x of[-.79,.79]){wheel(.31,.21,x,.31,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
+  isiklar(V,g,-2.27,2.25,.68,.82,1.05);plakaTak(g,-2.3,2.29,.5,.5);aynalar(g,.92,1.22,-1.12,bm);V.len=4.45;V.wid=1.85;V.spd0=V.spd=20}
  else if(type==='otobus'){const w=2.52,bm=P('#f4f5f3',{shininess:85});
   paint(prof([[-6.0,.55],[-6.05,2.2],[-5.85,3.25],[-5.4,3.55],[5.8,3.55],[6.05,3.3],[6.05,.55]],w,bm,g,.1));
   prof([[-6.02,1.55],[-5.88,3.15],[-5.5,3.4],[-5.3,1.55]],w+.02,glass,g,.03);addBox(w+.03,1.05,10.4,glass,0,2.55,.55,g);for(let k=0;k<7;k++)addBox(w+.04,1.06,.08,MAT.dark,0,2.55,-4.2+k*1.6,g);
