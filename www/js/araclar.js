@@ -64,6 +64,7 @@ function makeVeh2(type){const g=new THREE.Group();g.rotation.order='YXZ';const W
   V.beac=ledBar(g,2.15,-.62,.9,[0xff9a1a,0xff9a1a,0xff9a1a]);
   for(const z of[-1.375,1.375])for(const x of[-.79,.79]){wheel(.31,.21,x,.31,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
   isiklar(V,g,-2.27,2.25,.68,.82,1.05);plakaTak(g,-2.3,2.29,.5,.5);aynalar(g,.92,1.22,-1.12,bm);V.len=4.45;V.wid=1.85;V.spd0=V.spd=20}
+ else if(['jandarma','ambulans','arazoz','ekip'].includes(type))acilArac(type,V,g,W,glass,paint);
  else if(type==='otobus'){const w=2.52,bm=P('#f4f5f3',{shininess:85});
   paint(prof([[-6.0,.55],[-6.05,2.2],[-5.85,3.25],[-5.4,3.55],[5.8,3.55],[6.05,3.3],[6.05,.55]],w,bm,g,.1));
   prof([[-6.02,1.55],[-5.88,3.15],[-5.5,3.4],[-5.3,1.55]],w+.02,glass,g,.03);addBox(w+.03,1.05,10.4,glass,0,2.55,.55,g);for(let k=0;k<7;k++)addBox(w+.04,1.06,.08,MAT.dark,0,2.55,-4.2+k*1.6,g);
@@ -134,4 +135,64 @@ mkPol=function(){const R0=Math.random;Math.random=()=>.1;let P2;try{P2=makeVeh('
  const L2=ledBar(P2.g,top+.06,.1,1.25,[0x1e5bff,0x1e5bff,0xff2a2a,0xff2a2a]);P2.lb=[{set visible(v){L2[0].visible=L2[1].visible=v}},{set visible(v){L2[2].visible=L2[3].visible=v}}];
  const mk=(txt,bg)=>ctex(256,64,(q,w,hh)=>{q.fillStyle=bg;q.fillRect(0,0,w,hh);q.fillStyle='#fff';q.font='800 44px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(txt,w/2,48)});P2.tx={polis:mk('POLİS','#1d4fa3'),jandarma:mk('JANDARMA','#2f5a37')};P2.sides=[];for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.4),new THREE.MeshBasicMaterial({map:P2.tx.polis,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(s*.912,.95,.1);m.rotation.y=s*Math.PI/2;P2.g.add(m);P2.sides.push(m)}
  P2.g.visible=false;return P2};
+/* ACİL GÖREV ARAÇLARI (Kervan Yolu, Aralık 2026). Gerçek ölçülerle, gerçek marka yok.
+   jandarma: çift kabin pikap (5,4 m, dingil arası 3,1 m), jandarma yeşili, mavi-kırmızı tepe lambası.
+   ambulans: kutu gövdeli 112 ambulansı (6,0 m, dingil 3,66 m), sarı-kırmızı dama şerit, önde ters yazı.
+   arazoz: 4x4 kırsal arazöz (7,2 m, dingil 3,9 m), 4 ton su, kabin üstünde su topu (V.top).
+   ekip: kompakt SUV (4,34 m, dingil 2,67 m), saha ekibinin aracı, sarı tepe lambası. Gövde orta noktası iki dingilin ortasında. */
+function acilYazi(txt,bg,fg,serit,ters){return ctex(512,96,(q,w,h)=>{q.fillStyle=bg;q.fillRect(0,0,w,h);if(serit){q.fillStyle=serit;q.fillRect(0,h-18,w,18)}q.fillStyle=fg;q.font='800 56px "Barlow Condensed",sans-serif';q.textAlign='center';if(ters){q.translate(w,0);q.scale(-1,1)}q.fillText(txt,w/2,62)})}
+function acilYan(g,tex,x,y,z,L,H){for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(L,H),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(s*(x+.012),y,z);m.rotation.y=s*Math.PI/2;g.add(m)}}
+function acilArac(type,V,g,W,glass,paint){const tr=L==='tr';
+ if(type==='jandarma'){const w=1.86,pm=P('#2f5a37',{shininess:85,specular:0x555555});
+  paint(prof([[-2.7,.5],[-2.72,.98],[-2.5,1.12],[-1.75,1.2],[-1.15,1.82],[.95,1.84],[1.05,1.18],[2.7,1.18],[2.72,.5]],w,pm,g));
+  prof([[-1.7,1.22],[-1.15,1.78],[.92,1.8],[.98,1.25]],w+.02,glass,g,.02);camP(g,[-1.75,1.2],[-1.15,1.82],w*.9,glass);for(const s of[1,-1]){addBox(.05,.5,.07,MAT.dark,s*(w/2+.005),1.5,-.2,g);addBox(.03,.04,.2,MAT.dark2,s*(w/2+.02),1.05,-.75,g);addBox(.03,.04,.2,MAT.dark2,s*(w/2+.02),1.05,.35,g)}
+  /* kasa üstü kapalı kabin (hardtop), gövde renginde */paint(rbox(w-.04,.62,1.6,.06,pm,0,1.5,1.85,g));addBox(w-.3,.4,.03,glass,0,1.52,2.66,g);addBox(.03,.34,1.3,glass,w/2-.01,1.52,1.85,g);addBox(.03,.34,1.3,glass,-w/2+.01,1.52,1.85,g);
+  addBox(w+.04,.26,.12,MAT.dark2,0,.55,-2.74,g);addBox(w+.04,.2,.12,MAT.dark2,0,.55,2.74,g);addBox(1.2,.3,.05,MAT.dark,0,.86,-2.73,g);
+  acilYan(g,acilYazi('JANDARMA','#2f5a37','#ffffff','#f2f2ee'),w/2,.86,-.35,2.1,.4);
+  const k=acilYazi('JANDARMA','#2f5a37','#ffffff');const kp=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.19),new THREE.MeshBasicMaterial({map:k}));kp.position.set(0,1.0,2.735);g.add(kp);
+  V.beac=ledBar(g,1.9,-.45,1.25,[0x2a5bff,0xff2a2a,0x2a5bff,0xff2a2a]);
+  for(const z of[-1.55,1.55])for(const x of[-.88,.88]){wheel(.4,.27,x,.4,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
+  isiklar(V,g,-2.74,2.73,.68,.95,1.0);plakaTak(g,-2.78,2.78,.55,.56);aynalar(g,.96,1.4,-1.45,pm);V.len=5.45;V.wid=1.9;V.spd0=V.spd=20}
+ else if(type==='ambulans'){const w=2.0,bm=P('#f7f7f4',{shininess:90,specular:0x777777}),sar=P('#f2d21b',{shininess:60});
+  paint(prof([[-2.9,.42],[-2.95,.85],[-2.8,1.02],[-2.3,1.16],[-1.7,1.98],[-1.55,2.02],[-1.55,2.7],[3.1,2.72],[3.12,.42]],w,bm,g));
+  prof([[-2.25,1.19],[-1.72,1.92],[-1.6,1.92],[-1.6,1.22]],w+.02,glass,g,.02);camP(g,[-2.3,1.16],[-1.7,1.98],w*.92,glass);
+  for(const s of[1,-1]){addBox(.03,.5,.75,glass,s*(w/2+.002),2.05,.2,g);addBox(.02,1.75,.03,MAT.dark,s*(w/2+.008),1.55,-.45,g);addBox(.02,1.75,.03,MAT.dark,s*(w/2+.008),1.55,.8,g)}
+  /* sarı-kırmızı dama (battenburg) şerit ve 112 yazısı */
+  const dama=ctex(512,64,(q,ww,h)=>{const n=16;for(let i=0;i<n;i++)for(let j=0;j<2;j++){q.fillStyle=(i+j)%2?'#d4232b':'#f2d21b';q.fillRect(i*ww/n,j*h/2,ww/n,h/2)}});
+  for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(4.6,.42),new THREE.MeshBasicMaterial({map:dama,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(s*(w/2+.012),1.12,.75);m.rotation.y=s*Math.PI/2;g.add(m)}
+  acilYan(g,acilYazi(tr?'112 ACİL':'112 EMERGENCY','#f7f7f4','#d4232b'),w/2,2.32,1.15,2.4,.42);
+  const ar=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.42),new THREE.MeshBasicMaterial({map:dama}));ar.position.set(0,1.12,3.135);g.add(ar);addBox(.03,2.1,.04,MAT.dark,0,1.5,3.13,g);
+  const on=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.2),new THREE.MeshBasicMaterial({map:acilYazi(tr?'AMBULANS':'AMBULANCE','#f7f7f4','#d4232b',null,true)}));on.position.set(0,1.1,-2.83);on.rotation.y=Math.PI;on.rotation.x=-.35;g.add(on);
+  addBox(w+.04,.3,.12,MAT.dark2,0,.5,-2.96,g);addBox(w+.04,.3,.12,MAT.dark2,0,.5,3.14,g);addBox(1.0,.24,.05,MAT.dark,0,.8,-2.95,g);
+  V.beac=ledBar(g,2.08,-1.75,1.3,[0x2a5bff,0xff2a2a,0x2a5bff,0xff2a2a]);const b2=ledBar(g,2.76,3.0,1.2,[0x2a5bff,0xff9a1a,0x2a5bff]);V.beac.push(...b2);
+  for(const z of[-1.83,1.83])for(const x of[-.86,.86]){wheel(.36,.24,x,.36,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
+  isiklar(V,g,-2.96,3.14,.72,.86,1.25);plakaTak(g,-3.0,3.17,.5,.5);aynalar(g,1.02,1.65,-1.65,bm);V.len=6.05;V.wid=2.02;V.spd0=V.spd=20}
+ else if(type==='arazoz'){const w=2.35,rm=P('#c8161d',{shininess:85,specular:0x666666}),gm=P('#c9ccd0',{shininess:70});
+  paint(prof([[-3.15,.8],[-3.2,1.55],[-3.12,2.5],[-2.95,2.88],[-1.75,2.92],[-1.75,.8]],w,rm,g,.1));
+  prof([[-3.17,1.75],[-3.1,2.48],[-2.93,2.8],[-2.6,2.8],[-2.6,1.75]],w+.02,glass,g,.03);camP(g,[-3.2,1.7],[-3.1,2.55],w*.9,glass);
+  addBox(w+.02,.42,.14,MAT.dark2,0,1.05,-3.24,g);addBox(1.6,.5,.06,MAT.chrome,0,1.5,-3.22,g);addBox(w+.04,.08,.08,P('#f4f4f0'),0,1.78,-3.21,g);
+  for(const s of[1,-1]){addBox(.06,.9,.05,MAT.dark,s*(w/2+.01),1.65,-2.2,g);addBox(.3,.08,.5,MAT.dark2,s*(w/2+.05),.95,-2.5,g)}
+  /* arka gövde: ekipman dolapları (kepenk), üstte su tankı ve merdiven */
+  const gv=rbox(w,2.05,4.95,.05,rm,0,1.88,.88,g);gv.userData.paint=true;for(let k=0;k<3;k++)for(const s of[1,-1]){const kp=addBox(.02,1.4,1.5,gm,s*(w/2+.005),1.72,-.75+k*1.62,g);kp.userData.paint=false;for(let j=0;j<7;j++)addBox(.025,.02,1.46,P('#a8acb0'),s*(w/2+.012),1.1+j*.2,-.75+k*1.62,g)}
+  addBox(w+.04,.22,4.95,P('#f4f4f0',{shininess:40}),0,.98,.88,g);acilYan(g,acilYazi(tr?'İTFAİYE':'FIRE BRIGADE','#c8161d','#ffffff','#f4f4f0'),w/2,2.62,.88,3.1,.46);
+  const tk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.6,14),P('#e5e7e9',{shininess:80}));tk.rotation.x=Math.PI/2;tk.position.set(.6,3.04,2.6);g.add(tk);
+  for(const s of[1,-1])addBox(.05,.05,3.9,gm,s*.42,3.02,.7,g);for(let k=0;k<12;k++)addBox(.84,.04,.04,gm,0,3.02,-1.1+k*.33,g);
+  addBox(w,.5,.06,P('#f4f4f0',{shininess:40}),0,1.1,3.36,g);for(const s of[1,-1])addBox(.5,.12,.06,P('#ffcf33'),s*.7,1.38,3.37,g);
+  /* su topu (monitör): kabin üstünde döner, ağızlığı V.top.userData.agiz */const top=new THREE.Group();top.position.set(0,3.0,-2.35);g.add(top);
+  const ay=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.3,12),gm);ay.position.y=.15;top.add(ay);const nl=new THREE.Mesh(new THREE.CylinderGeometry(.05,.08,.9,10),P('#d8dadc',{shininess:90}));nl.rotation.x=Math.PI/2-.35;nl.position.set(0,.42,-.4);top.add(nl);
+  const agiz=new THREE.Object3D();agiz.position.set(0,.58,-.86);top.add(agiz);top.userData.agiz=agiz;V.top=top;
+  V.beac=ledBar(g,2.98,-2.85,1.6,[0xff2a2a,0x2a5bff,0xff2a2a,0x2a5bff]);
+  addBox(.4,.65,4.9,MAT.dark2,0,.62,.4,g);
+  for(const z of[-1.95,1.95])for(const x of[-.96,.96]){wheel(.52,.36,x,.52,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
+  isiklar(V,g,-3.25,3.38,.82,1.05,1.0,true);plakaTak(g,-3.33,3.4,.72,.72);aynalar(g,1.2,2.2,-2.9,rm);V.len=7.2;V.wid=2.4;V.spd0=V.spd=17}
+ else if(type==='ekip'){const w=1.82,bm=P('#eceae4',{shininess:90,specular:0x777777});
+  paint(prof([[-2.17,.52],[-2.2,.9],[-2.02,1.04],[-1.28,1.13],[-.72,1.64],[1.6,1.66],[2.1,1.52],[2.17,.92],[2.15,.52]],w,bm,g));
+  prof([[-1.21,1.15],[-.72,1.6],[1.57,1.62],[2.02,1.48],[2.04,1.18]],w+.02,glass,g,.02);camP(g,[-1.28,1.13],[-.72,1.64],w*.9,glass);for(const z of[.2,1.15])for(const s of[1,-1])addBox(.05,.43,.07,MAT.dark,s*(w/2+.005),1.38,z,g);
+  /* koyu plastik dodik kaplama, alt koruma, tavan barları */for(const s of[1,-1]){addBox(.04,.22,4.1,MAT.dark2,s*(w/2+.01),.6,0,g);addBox(.06,.08,3.0,MAT.chrome,s*.68,1.72,.35,g)}
+  addBox(w+.04,.32,.12,MAT.dark2,0,.56,-2.21,g);addBox(w+.04,.32,.12,MAT.dark2,0,.56,2.19,g);addBox(1.0,.1,.06,MAT.chrome,0,.42,-2.23,g);addBox(1.0,.1,.06,MAT.chrome,0,.42,2.21,g);addBox(1.1,.24,.05,MAT.dark,0,.86,-2.21,g);
+  acilYan(g,acilYazi(tr?'SAHA EKİBİ':'SITE TEAM','#eceae4','#22313f','#e8701a'),w/2,.98,.2,2.5,.36);
+  V.beac=ledBar(g,1.8,.35,.9,[0xff9a1a,0xff9a1a,0xff9a1a]);
+  for(const z of[-1.335,1.335])for(const x of[-.8,.8]){wheel(.36,.23,x,.36,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
+  isiklar(V,g,-2.21,2.2,.66,.92,1.1);plakaTak(g,-2.26,2.24,.56,.62);aynalar(g,.92,1.18,-1.05,bm);V.len=4.35;V.wid=1.85;V.spd0=V.spd=20}
+}
 })();

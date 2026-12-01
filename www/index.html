@@ -1634,7 +1634,7 @@ function driveLogic(dt){const v=truck.v;forkParkAdim(dt);const sp=Math.abs(v.spe
  if(portLogic(dt))return;if(yakitLogic(dt))return;if(takoLogic(dt))return;
  let add=0;if(v.off&&sp>2){add+=sp*.045*dt;coach('off');if(G.warnT<=0){toast(T('t_off'),'#ffb36b');G.warnT=2.5;titre(1)}}
  // Yanal ivme: kısa direksiyon dokunuşları sayılmaz (süzülmüş değer); sınır gerçek tır yükü için ~3.2-3.6 m/s²
- const wl=windLat(sp),lat=Math.abs(v.lat)+wl;G.latS=(G.latS||0)+(lat-(G.latS||0))*Math.min(1,dt*2.2);const lim={kule:3.0,kanat:3.2,nasel:2.8,aktarma:3.0,hub:3.2,acil:6.0}[G.job.type]||3.6;/* servis aracı: kasada sabitlenmiş küçük parça, binek araç yol tutuşu */
+ const wl=windLat(sp),lat=Math.abs(v.lat)+wl;G.latS=(G.latS||0)+(lat-(G.latS||0))*Math.min(1,dt*2.2);const lim={kule:3.0,kanat:3.2,nasel:2.8,aktarma:3.0,hub:3.2,acil:(window.ACIL&&ACIL.lat?ACIL.lat():6.0)}[G.job.type]||3.6;/* servis aracı: kasada sabitlenmiş küçük parça, binek araç yol tutuşu */
  G.lean=G.latS/lim; // 0..1+: hız göstergesinde uyarı rengi
  if(G.latS>lim){add+=(G.latS-lim)*1.8*dt;coach('hard');
   if(G.warnT<=0){const isW=wl>Math.abs(v.lat);const safe=Math.max(15,Math.floor(sp*(isW?lim/G.latS:Math.sqrt(lim/G.latS))*.9*3.6/5)*5);const u=L==='tr'?safe+' km/sa':safe+' km/h';toast(isW?T('t_wind').replace('{w}',Math.round(G.wind)).replace('{v}',u):T('t_hard').replace('{v}',u),'#ffb36b',2.4);G.warnT=2.5;if(isW)coach('wind')}}
@@ -1868,15 +1868,15 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 </script>
 <script src="js/bolgeler.js"></script>
 <script src="js/genis.js"></script>
-<script src="js/araclar.js"></script>
+<script src="js/araclar.js?v=2"></script>
 <script src="js/firma.js"></script>
 <script src="js/etut.js"></script>
 <script src="js/santiye.js"></script>
 <script src="js/cep.js"></script>
 <script src="js/dunya.js"></script>
 <script src="js/otoyol.js"></script>
-<script src="js/acil.js?v=3"></script>
-<script src="js/surucu.js?v=1"></script>
+<script src="js/acil.js?v=4"></script>
+<script src="js/surucu.js?v=2"></script>
 <script src="js/kati.js"></script>
 <script src="js/bildirim.js"></script>
 </body>

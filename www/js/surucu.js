@@ -49,7 +49,7 @@ function oncu(v,dt){/* aynı şeritte öndeki araç (trafik, eskort, polis): uza
  const L=[];if(typeof TRAF!=='undefined')for(const c of TRAF)if(c.on&&c.g&&c.g.visible)L.push(c);for(const e of[typeof ESC!=='undefined'&&ESC,typeof ESC2!=='undefined'&&ESC2,typeof POL!=='undefined'&&POL])if(e&&e.g&&e.g.visible&&e.g.parent)L.push(e);
  for(const c of L){const gp=c.g.position;const o=_ps.get(c);let hz=c.cur!=null?c.cur:c.spd;if(o&&dt>0){const h=Math.hypot(gp.x-o.x,gp.z-o.z)/dt;if(hz==null||!(hz>=0))hz=h;else hz=Math.min(hz,h+.5)}_ps.set(c,{x:gp.x,z:gp.z});
   const dx=gp.x-v.x,dz=gp.z-v.z;const al=dx*fx+dz*fz,yan=Math.abs(dx*fz-dz*fx);if(al>3&&al<80&&yan<2.2){const ln=c.len||5;const d=al-ln/2-(window.ACIL&&ACIL.aktif()?2.3:4.5);if(!en||d<en.d)en={d,v:Math.max(0,hz||0)}}}return en}
-function hedefHiz(v,i,yon){let t=A.sabit;const lim=LAT[G.job&&G.job.type]||3.6;
+function hedefHiz(v,i,yon){let t=A.sabit;const lim=(G.job&&G.job.type==='acil'&&window.ACIL&&ACIL.lat)?ACIL.lat():LAT[G.job&&G.job.type]||3.6;
  const bak=Math.max(60,v.speed*v.speed/2.4+40);const kap=kivrim(i,yon,bak);if(kap>1e-4)t=Math.min(t,Math.sqrt(lim*.78/kap));
  const o=oncu(v,1/30);if(o){const ara=o.d-(6+v.speed*1.4);t=Math.min(t,Math.max(0,o.v+ara*.3))}
  const gr=window.GECIT?GECIT():null;if(gr!==null){const kalan=(gr-i)*yon*ds1()-14;if(kalan>-3&&kalan<260)t=Math.min(t,Math.sqrt(2*1.3*Math.max(0,kalan-6)))}
