@@ -201,6 +201,7 @@ const etutMu=k=>{let o=k&&k.o;while(o){if(o.userData&&o.userData.etutKotu)return
 const _en=engel;engel=function(v,nx,nz){if(!aktif())return _en(v,nx,nz);const N=collides(v,nx,nz,true);if(!N.size)return false;const O=collides(v,v.x,v.z,true);for(const k of N)if(!O.has(k)&&!etutMu(k))return true;return false};
 /* yokuşta kalkış desteği: acil araçlar (bugünün binek ve hafif ticari araçları gibi) pedala dokunulmadan durunca geri kaymaz */
 const _vs=vehStep;vehStep=function(v,dt,inp,load){const r=_vs(v,dt,inp,load);if(aktif()&&v===truck.v&&inp&&!inp.gas&&!inp.brake&&Math.abs(v.speed)<.7)v.speed=0;return r};
+/* trafikteki servis aracı ve SUV'un tepe lambası sönük (yalnız görevdeyken yanar) */const _stp=setupTraffic;setupTraffic=function(){const r=_stp();TRAF.forEach(c=>c.beac&&c.beac.forEach(b=>b.visible=false));return r};
 const _tako=takoLogic;takoLogic=function(dt){return aktif()?false:_tako(dt)};
 const _ha=hareketliAraclar;hareketliAraclar=function(){const L2=_ha();return trailer&&trailer.g&&!trailer.g.visible?L2.filter(o=>o!==trailer.g):L2};
 const _kl=katiListe;katiListe=function(){const L2=_kl();return trailer&&trailer.g&&!trailer.g.visible?L2.filter(o=>o!==trailer.g):L2};

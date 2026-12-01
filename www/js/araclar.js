@@ -187,7 +187,7 @@ function acilArac(type,V,g,W,glass,paint){const tr=L==='tr';
   isiklar(V,g,-3.25,3.38,.82,1.05,1.0,true);plakaTak(g,-3.33,3.4,.72,.72);aynalar(g,1.2,2.2,-2.9,rm);V.len=7.2;V.wid=2.4;V.spd0=V.spd=17}
  else if(type==='ekip'){const w=1.82,bm=P('#eceae4',{shininess:90,specular:0x777777});
   paint(prof([[-2.17,.52],[-2.2,.9],[-2.02,1.04],[-1.28,1.13],[-.72,1.64],[1.6,1.66],[2.1,1.52],[2.17,.92],[2.15,.52]],w,bm,g));
-  prof([[-1.21,1.15],[-.72,1.6],[1.57,1.62],[2.02,1.48],[2.04,1.18]],w+.02,glass,g,.02);camP(g,[-1.28,1.13],[-.72,1.64],w*.9,glass);for(const z of[.2,1.15])for(const s of[1,-1])addBox(.05,.43,.07,MAT.dark,s*(w/2+.005),1.38,z,g);
+  prof([[-1.21,1.15],[-.72,1.6],[1.57,1.62],[2.02,1.48],[2.04,1.18]],w+.02,glass,g,.02);camP(g,[-1.28,1.13],[-.72,1.64],w*.9,glass);camP(g,[1.6,1.66],[2.1,1.52],w*.84,glass);addBox(w*.7,.12,.05,MAT.dark,0,1.1,2.19,g);for(const z of[.2,1.15])for(const s of[1,-1])addBox(.05,.43,.07,MAT.dark,s*(w/2+.005),1.38,z,g);
   /* koyu plastik dodik kaplama, alt koruma, tavan barları */for(const s of[1,-1]){addBox(.04,.22,4.1,MAT.dark2,s*(w/2+.01),.6,0,g);addBox(.06,.08,3.0,MAT.chrome,s*.68,1.72,.35,g)}
   addBox(w+.04,.32,.12,MAT.dark2,0,.56,-2.21,g);addBox(w+.04,.32,.12,MAT.dark2,0,.56,2.19,g);addBox(1.0,.1,.06,MAT.chrome,0,.42,-2.23,g);addBox(1.0,.1,.06,MAT.chrome,0,.42,2.21,g);addBox(1.1,.24,.05,MAT.dark,0,.86,-2.21,g);
   acilYan(g,acilYazi(tr?'SAHA EKİBİ':'SITE TEAM','#eceae4','#22313f','#e8701a'),w/2,.98,.2,2.5,.36);

@@ -100,11 +100,13 @@ window.yapiKur=function(){DOLU.clear();window.KENT=new Uint8Array(NS);const GR=R
  /* iki ayaklı seferde her ayağın kendi verisi ve dönüşü; bir ayağın binası yalnız o ayağın yol kesimine yakınsa kurulur */
  const PL=GR&&(GR.parca||(GR.bina?[{ileri:GR.ileri,bina:GR.bina}]:[]));if(!PL||!PL.length)return;
  const grup={},ekle=(key,x,z,w,d,h,ang,col)=>{(grup[key]=grup[key]||[]).push([x,z,w,d,h,ang,col])};let sn=0;
- const rh=(a,b)=>hash2(a*13+b*7+(sn++),a-b*3);const CAMI=[];const dsm=ROADLEN/(NS-1);
+ const rh=(a,b)=>hash2(a*13+b*7+(sn++),a-b*3);const CAMI=[];let KIB=null;
+ /* kıble: Türkiye'den Kâbe yönü kuzeyden saat yönünde ≈155° (İstanbul 151°, Ankara 158°, Hatay 170°'ye yakın); dünya eksenlerine harita izinden çevrilir */
+ const kible=(ILR)=>{const o=ILR(0,0),e=ILR(100,0),n=ILR(0,100);const ex=(e[0]-o[0])/100,ez=(e[1]-o[1])/100,nx=(n[0]-o[0])/100,nz=(n[1]-o[1])/100;const b=155*Math.PI/180;const qx=nx*Math.cos(b)+ex*Math.sin(b),qz=nz*Math.cos(b)+ez*Math.sin(b),l=Math.hypot(qx,qz)||1;KIB=[qx/l,qz/l];return KIB};const dsm=ROADLEN/(NS-1);
  for(const PP of PL){if(!PP.bina)continue;const Bv=PP.bina,ILR=PP.ileri;
  const p0=ILR(0,0),p1=ILR(1,0);const rot=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);
  const icinde=(x,z)=>{if(PL.length<2)return true;const sv=yakinIdx(x,z)*dsm;return sv>=PP.s0-60&&sv<=PP.s1+60};
- for(const s of Bv.C.split(';')){if(!s)continue;const [e,nn,A]=s.split(',').map(Number);const p=ILR(e,nn);if(icinde(p[0],p[1]))CAMI.push([p[0],p[1],A,rot])}
+ for(const s of Bv.C.split(';')){if(!s)continue;const [e,nn,A]=s.split(',').map(Number);const p=ILR(e,nn);if(icinde(p[0],p[1]))CAMI.push([p[0],p[1],A,rot,kible(ILR)])}
  for(const s of Bv.H.split(';')){const [i,j,n,a10,ad]=s.split(',').map(Number);const A=a10*10;const kat0=n>=10?4:n>=4?2:1,kat1=n>=10?7:n>=4?4:2;
   for(let q=0;q<n;q++){const e=(i+rh(i,j))*80,nn=(j+rh(j,i))*80;const p=ILR(e,nn);const x=p[0],z=p[1];if(!icinde(x,z))continue;
    const big=A>800;const asp=1+rh(i+q,j)*.8;const w=Math.min(60,Math.sqrt(A*asp)),d=Math.min(60,A/w);
@@ -129,13 +131,43 @@ window.yapiKur=function(){DOLU.clear();window.KENT=new Uint8Array(NS);const GR=R
     ri.castShadow=true;ri.frustumCulled=false;ri.instanceColor.needsUpdate=true;g.add(ri)}}
   scene.add(g);PARCA.push({i0:+k*500,i1:+k*500+500,g})}
  /* camiler: gerçek konum; ışıkla değil yapı olarak (saygı kuralı: yalnız durağan yapı, etkileşim yok) */
- const tas=P('#ebe6dc',{shininess:12}),kur=P('#8d969c',{shininess:40});
- for(const [x,z,A,rot] of CAMI){const r=Math.sqrt(A)/2;if(getRD(x,z)<12+r*1.5)continue;
-  const y=getH(x,z)-.4;const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=-rot;const b=new THREE.Mesh(new THREE.BoxGeometry(r*2,r*1.1,r*2),tas);b.position.y=r*.55;g.add(b);
-  const k=new THREE.Mesh(new THREE.SphereGeometry(r*.78,18,10,0,Math.PI*2,0,Math.PI/2),kur);k.position.y=r*1.1;g.add(k);
-  /* minare yapının yoldan en uzak köşesinde; o köşe bile yoldan 14 m'den yakınsa (dorse süpürmesi) minare konmaz, yalnız kubbe */const th=-rot;let mk=null;for(const[sx,sz]of[[1,-1],[1,1],[-1,1],[-1,-1]]){const lx=r*1.25*sx,lz=r*1.25*sz;const wx=x+lx*Math.cos(th)+lz*Math.sin(th),wz=z-lx*Math.sin(th)+lz*Math.cos(th);const d=getRD(wx,wz);if(!mk||d>mk[2])mk=[lx,lz,d]}
-  const mh=r*3.2;if(mk[2]>=14){const mn=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.1,mh,10),tas);mn.position.set(mk[0],mh/2,mk[1]);g.add(mn);const sr=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,.6,10),tas);sr.position.set(mk[0],mh*.78,mk[1]);g.add(sr);
-  const kl=new THREE.Mesh(new THREE.ConeGeometry(1,3.4,10),kur);kl.position.set(mk[0],mh+1.7,mk[1]);g.add(kl)}g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);DOLU.add(dk(x,z))}
+ /* Haritada (OSM) kayıtlı olmayan köy camileri: Türkiye'de neredeyse her köyün bir camisi vardır. Gerçek binalardan köy merkezleri bulunur
+    (120 m içinde en az 10 ev); 900 m içinde kayıtlı ya da kurulmuş cami yoksa köy meydanına, evlere değmeyen, yola 22 m'den yakın olmayan bir yere köy camisi konur. */
+ {const EV=[];for(const key in grup)for(const b of grup[key])EV.push(b);const kib=KIB||(PL[0]&&PL[0].ileri?kible(PL[0].ileri):[0,1]);
+  const kom=EV.map((b,i)=>{let n=0,sx=0,sz=0;for(const c of EV){const d=(c[0]-b[0])**2+(c[1]-b[1])**2;if(d<14400){n++;sx+=c[0];sz+=c[1]}}return{n,x:sx/n,z:sz/n,i}}).filter(k=>k.n>=10).sort((a,b)=>b.n-a.n);
+  for(const k of kom){if(CAMI.some(c=>Math.hypot(c[0]-k.x,c[1]-k.z)<900))continue;let yer=null;
+   for(let rr=0;rr<=70&&!yer;rr+=7)for(let a=0;a<12&&!yer;a++){const q=a/12*Math.PI*2+hash2(k.i,5)*6,x=k.x+Math.cos(q)*rr,z=k.z+Math.sin(q)*rr;if(getRD(x,z)<30||getH(x,z)<1)continue;
+    if(EV.some(c=>Math.hypot(c[0]-x,c[1]-z)<Math.max(c[2],c[3])*.7+10))continue;let hmin=1e9,hmax=-1e9;for(const[u,v]of[[-8,-8],[8,-8],[8,8],[-8,8],[0,0]]){const h=getH(x+u,z+v);hmin=Math.min(hmin,h);hmax=Math.max(hmax,h)}if(hmax-hmin>3.5)continue;yer=[x,z]}
+   if(yer)CAMI.push([yer[0],yer[1],120+hash2(k.i,9)*110,0,kib,1])}}
+ window.CAMILER=[];
+ /* camiler: Osmanlı-Türk cami düzeni (kare harim, sekizgen kasnak, kurşun kubbe, köşe ağırlık kuleleri, üç kubbeli son cemaat yeri, şerefeli kalem minare,
+    alem). Mihrap duvarı kıbleye, giriş ve son cemaat yeri karşı yana; minare girişin bir köşesinde. Saygı kuralı: yalnız durağan yapı, hiçbir etkileşim ve hasar yok. */
+ const C=window._CAMI_M||(window._CAMI_M=(()=>{const pen=ctex(256,128,(q,w,h)=>{q.fillStyle='#f1ebdf';q.fillRect(0,0,w,h);q.fillStyle='#d9cfbd';q.fillRect(0,h-14,w,14);q.fillRect(0,0,w,6);
+   for(let k=0;k<4;k++){const x=20+k*60;q.fillStyle='#cdbfa6';q.fillRect(x-3,58,34,50);q.fillStyle='#2c3a48';q.fillRect(x,62,28,44);q.fillStyle='#cdbfa6';q.fillRect(x+12,62,3,44);
+    q.fillStyle='#cdbfa6';q.beginPath();q.arc(x+14,30,17,Math.PI,0);q.lineTo(x+31,46);q.lineTo(x-3,46);q.fill();q.fillStyle='#2c3a48';q.beginPath();q.arc(x+14,30,13,Math.PI,0);q.lineTo(x+27,44);q.lineTo(x+1,44);q.fill()}});
+   const sv=new THREE.MeshLambertMaterial({map:pen}),duz=P('#f1ebdf',{shininess:10});return{sv,duz,tas:P('#cfc6b4',{shininess:8}),kur:P('#7f8a91',{shininess:55,specular:0x888888}),alt:P('#d4a82a',{shininess:90,specular:0xffe9a0}),isik:new THREE.MeshBasicMaterial({color:0xfff1c8})}})());
+ const alem=(g,x,y,z,s)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.05*s,.05*s,1.2*s,6),C.alt);c.position.set(x,y+.6*s,z);g.add(c);for(const k of[.25,.55]){const b=new THREE.Mesh(new THREE.SphereGeometry(.16*s,10,8),C.alt);b.position.set(x,y+(k+.3)*s,z);g.add(b)}
+  const h=new THREE.Mesh(new THREE.TorusGeometry(.32*s,.06*s,6,14,Math.PI*1.35),C.alt);h.position.set(x,y+1.55*s,z);h.rotation.z=-Math.PI*.18-Math.PI/2+Math.PI;g.add(h)};
+ for(const [x,z,A,rot,kb,uret] of CAMI){const S=Math.max(10,Math.min(24,Math.sqrt(A)*.9));const r=S*.75;if(getRD(x,z)<12+r*1.5)continue;
+  const q=kb||[0,1];const yaw=Math.atan2(q[0],q[1]);const H=S*.5;
+  const y=getH(x,z)-.4;const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=yaw;
+  const kd=new THREE.Mesh(new THREE.BoxGeometry(S+1.2,1.0,S*1.38+1.2),C.tas);kd.position.set(0,.5,-S*.19);g.add(kd);
+  const hr=new THREE.Mesh(new THREE.BoxGeometry(S,H,S),[C.sv,C.sv,C.duz,C.duz,C.sv,C.sv]);hr.position.y=1+H/2;g.add(hr);
+  const R=S*.36;const ks=new THREE.Mesh(new THREE.CylinderGeometry(R*1.04,R*1.08,S*.13,8),C.duz);ks.position.y=1+H+S*.065;ks.rotation.y=Math.PI/8;g.add(ks);
+  const kb2=new THREE.Mesh(new THREE.SphereGeometry(R,22,12,0,Math.PI*2,0,Math.PI/2),C.kur);kb2.position.y=1+H+S*.13;kb2.scale.y=1.06;g.add(kb2);alem(g,0,1+H+S*.13+R*1.06,0,Math.max(1,S*.09));
+  for(const[sx,sz]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(S*.05,S*.06,S*.1,8),C.duz);t.position.set(sx*S*.42,1+H+S*.05,sz*S*.42);g.add(t);const tc=new THREE.Mesh(new THREE.ConeGeometry(S*.055,S*.08,8),C.kur);tc.position.set(sx*S*.42,1+H+S*.14,sz*S*.42);g.add(tc)}
+  /* son cemaat yeri: girişte, kıblenin karşı yanında; dört sütun, üç küçük kubbe */const pd=S*.36,ph=H*.72;const dz0=-S/2-pd/2;
+  const ca=new THREE.Mesh(new THREE.BoxGeometry(S,.5,pd),C.duz);ca.position.set(0,1+ph,dz0);g.add(ca);
+  for(let k=0;k<4;k++){const cx=-S/2+.5+k*(S-1)/3;const st=new THREE.Mesh(new THREE.CylinderGeometry(.28,.32,ph,10),C.tas);st.position.set(cx,1+ph/2,-S/2-pd+.45);g.add(st)}
+  for(let k=0;k<3;k++){const cx=-S/3+k*S/3;const d=new THREE.Mesh(new THREE.SphereGeometry(pd*.42,14,8,0,Math.PI*2,0,Math.PI/2),C.kur);d.position.set(cx,1+ph+.25,dz0);g.add(d)}
+  /* minare: girişin yoldan uzak köşesinde; o köşe bile yoldan 14 m'den yakınsa (dorse süpürmesi) minare konmaz */let mk=null;for(const sx of[1,-1]){const lx=sx*(S/2+1.6),lz=-S/2+1.6;const wx=x+lx*Math.cos(yaw)+lz*Math.sin(yaw),wz=z-lx*Math.sin(yaw)+lz*Math.cos(yaw);const d=getRD(wx,wz);if(!mk||d>mk[2])mk=[lx,lz,d]}
+  if(mk[2]>=14){const mh=Math.max(20,Math.min(42,S*1.75)),mx=mk[0],mz=mk[1];const ku=new THREE.Mesh(new THREE.BoxGeometry(3,H*.9,3),C.tas);ku.position.set(mx,1+H*.45,mz);g.add(ku);
+   const gv=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.15,mh*.8-H*.9,12),C.duz);gv.position.set(mx,1+H*.9+(mh*.8-H*.9)/2,mz);g.add(gv);
+   const sr=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.2,.7,12),C.tas);sr.position.set(mx,1+mh*.8,mz);g.add(sr);const pk=new THREE.Mesh(new THREE.TorusGeometry(1.7,.06,4,16),C.duz);pk.rotation.x=Math.PI/2;pk.position.set(mx,1+mh*.8+.75,mz);g.add(pk);
+   const ik=new THREE.Mesh(new THREE.TorusGeometry(1.45,.07,4,16),C.isik);ik.rotation.x=Math.PI/2;ik.position.set(mx,1+mh*.8+.4,mz);g.add(ik);
+   const pt=new THREE.Mesh(new THREE.CylinderGeometry(.9,.98,mh*.14,12),C.duz);pt.position.set(mx,1+mh*.8+.35+mh*.07,mz);g.add(pt);
+   const kl=new THREE.Mesh(new THREE.ConeGeometry(1.0,mh*.2,12),C.kur);kl.position.set(mx,1+mh*.94+.35+mh*.1,mz);g.add(kl);alem(g,mx,1+mh*1.14+.35,mz,1.1)}
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.userData.cami=1;scene.add(g);DOLU.add(dk(x,z));window.CAMILER.push({x,z,S,yaw,uret:!!uret})}
  /* kent kesimi: gerçekten kurulan binalardan; yoldan 90 m içinde, yol boyunca ±150 m'de en az 8 bina varsa hız sınırı 50 */
  const say=new Uint16Array(NS);for(const key in grup)for(const b of grup[key]){const n=yakin(b[0],b[1]);if(n.rd<90)say[n.k]++}
  const W=Math.round(150/2.2);let acc=0;const pre=new Uint32Array(NS+1);for(let i=0;i<NS;i++)pre[i+1]=pre[i]+say[i];
