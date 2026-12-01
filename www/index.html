@@ -1339,12 +1339,13 @@ function setObj(s){$('obj').innerHTML=s}
 /* Uyarı yeri (Emre, 1.1.8: uyarılar ekranın ortasında yolu kapatıyordu): görev çubuğunun altında; mini harita ile hız panelinin arasında yer
    varsa (yan ekran) oraya, yoksa (dik ekran) iki panelin altına. Yazı en çok iki satır: sığmazsa yazı boyu 20 px'ten 14 px'e kadar küçülür. */
 function toastYer(e){e=e||$('toast');const vw=innerWidth,R=(id)=>{const x=$(id);if(!x)return null;const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(x).display!=='none'&&getComputedStyle(x).visibility!=='hidden'?r:null};
- const ob=R('obj'),mi=R('mini'),sp=R('speedo'),pa=R('hPause');const ust=Math.max(ob?ob.bottom:0,pa?pa.bottom:0,8)+8;const sol=(mi?mi.right:0)+8,sag=(sp?sp.left:vw)-8;let top,left,w;
- if(sag-sol>=300){top=ust;left=sol;w=sag-sol}else{top=Math.max(ust,mi?mi.bottom+6:0,sp?sp.bottom+6:0);left=8;w=vw-16}
+ const ob=(()=>{const x=$('obj');if(!x)return null;const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(x).display!=='none'?r:null})()/* görev çubuğu: uyarı onu gizlemiş olsa da yeri ölçülür */,mi=R('mini'),sp=R('speedo'),pa=R('hPause');const ust=Math.max(ob?ob.bottom:0,pa?pa.bottom:0,8)+8;const sol=(mi?mi.right:0)+8,sag=(sp?sp.left:vw)-8;let top,left,w;
+ let ustte=false;if(sag-sol>=300){top=ust;left=sol;w=sag-sol}else if(ob){/* dik ekran (Emre, 1 Aralık 2026: uyarı aracın üstüne düşüyordu): uyarı görev çubuğunun yerine geçer, görev çubuğu o süre gizlenir */top=ob.top;left=ob.left;w=ob.width;ustte=true}else{top=Math.max(ust,mi?mi.bottom+6:0,sp?sp.bottom+6:0);left=8;w=vw-16}
+ {const o=$('obj');if(o)o.style.visibility=ustte?'hidden':''}
  /* rehber kartı aynı yere düşerse uyarı süresince kartı bekletir (üst üste binmez; uyarı geçince kart geri gelir) */{const c=$('coach');if(c){c.style.visibility='';const co=R('coach');if(co&&co.left<left+w&&co.right>left&&co.bottom>top&&co.top<top+50)c.style.visibility='hidden'}}
- /* kart: yazıyı sarar, bölgenin ortasında; üst kenar uyarının renginde */e.style.top=top+'px';e.style.left=(left+w/2)+'px';e.style.width='max-content';e.style.maxWidth=w+'px';let f=20;e.style.fontSize=f+'px';while(f>14&&e.scrollHeight>f*1.12*2+15){f--;e.style.fontSize=f+'px'}}
+ /* kart: yazıyı sarar, bölgenin ortasında; üst kenar uyarının renginde */e.style.top=top+'px';e.style.left=(left+w/2)+'px';e.style.width='max-content';e.style.maxWidth=w+'px';let f=20;e.style.fontSize=f+'px';if(ustte){e.style.width=w+'px';e.style.minHeight=ob.height+'px';e.style.display='flex';e.style.alignItems='center';e.style.justifyContent='center'}else{e.style.minHeight='';e.style.display=''}const sat=ustte?3:2;while(f>(ustte?13:14)&&e.scrollHeight>f*1.12*sat+15){f--;e.style.fontSize=f+'px'}}
 window.toastYer=toastYer;addEventListener('resize',()=>{const e=$('toast');if(e&&+e.style.opacity>0)toastYer(e)});
-function toast(s,col='#fff',dur=1.6){if(window.MrAnduvFM){MrAnduvFM.kis(true);clearTimeout(toast._d);toast._d=setTimeout(()=>MrAnduvFM.kis(false),dur*1000+300)}const e=$('toast');e.textContent=s;e.style.color=col;toastYer(e);e.style.opacity=1;clearTimeout(toast._t);toast._t=setTimeout(()=>{e.style.opacity=0;const c=$('coach');if(c)c.style.visibility=''},dur*1000)}
+function toast(s,col='#fff',dur=1.6){if(window.MrAnduvFM){MrAnduvFM.kis(true);clearTimeout(toast._d);toast._d=setTimeout(()=>MrAnduvFM.kis(false),dur*1000+300)}const e=$('toast');e.textContent=s;e.style.color=col;toastYer(e);e.style.opacity=1;clearTimeout(toast._t);toast._t=setTimeout(()=>{e.style.opacity=0;const c=$('coach');if(c)c.style.visibility='';const o=$('obj');if(o)o.style.visibility=''},dur*1000)}
 
 // ---- fizik
 function vehStep(v,dt,inp,load){const p=v.p;let acc=0;const af=load||1;
@@ -1637,7 +1638,7 @@ function driveLogic(dt){const v=truck.v;forkParkAdim(dt);const sp=Math.abs(v.spe
  G.lean=G.latS/lim; // 0..1+: hız göstergesinde uyarı rengi
  if(G.latS>lim){add+=(G.latS-lim)*1.8*dt;coach('hard');
   if(G.warnT<=0){const isW=wl>Math.abs(v.lat);const safe=Math.max(15,Math.floor(sp*(isW?lim/G.latS:Math.sqrt(lim/G.latS))*.9*3.6/5)*5);const u=L==='tr'?safe+' km/sa':safe+' km/h';toast(isW?T('t_wind').replace('{w}',Math.round(G.wind)).replace('{v}',u):T('t_hard').replace('{v}',u),'#ffb36b',2.4);G.warnT=2.5;if(isW)coach('wind')}}
- if(input.brake&&v.speed>16){add+=.25*dt;if(G.warnT<=0){toast(T('t_brake'),'#ffb36b',2);G.warnT=2.5}}
+ if(input.brake&&v.speed>16&&G.job.type!=='acil'){add+=.25*dt;if(G.warnT<=0){toast(T('t_brake'),'#ffb36b',2);G.warnT=2.5}}
  if(G.job.type==='kanat'){CARGO.kanat.updateMatrixWorld(true);for(const z of[24,32,40]){_v.set(0,-1.2,z).applyMatrix4(CARGO.kanat.matrixWorld);if(getH(_v.x,_v.z)+.2>_v.y){add+=sp*.08*dt+.02;if(G.warnT<=0){toast(T('t_scrape'),'#ff8a7f');G.warnT=1.8;titre(1)}break}}}
  G.dmg=Math.min(100,G.dmg+add);
  const ds=Math.hypot(v.x-G.target.x,v.z-G.target.z);if(ds<150&&!G.arr){G.arr=true;toast(T('t_arr'),'#8ff0a4',2)}
@@ -1655,7 +1656,7 @@ function tapScene(cx,cy){if(phase!=='drone')return;ndc.set(cx/innerWidth*2-1,-(c
  if(G.scanned>=world.markers.length)setTimeout(showReport,1100)}
 
 // ---- rapor
-function showReport(){phase='report';state='over';showHud(false);$('toast').style.opacity=0;clearTimeout(toast._t);const job=G.job,F=job.fee;const nd=G.nbad;
+function showReport(){phase='report';state='over';showHud(false);$('toast').style.opacity=0;$('obj').style.visibility='';clearTimeout(toast._t);const job=G.job,F=job.fee;const nd=G.nbad;
  const dmgCut=nd?F*(.06*nd+G.dmg/100*.35):0;const ded=Math.round(F*.12/50)*50;const ins=dmgCut>ded?Math.round((dmgCut-ded)*.6):0;
  const late=Math.max(0,G.deliverT-G.deadline);const lateCut=Math.min(F*.3,Math.ceil(late/10)*F*.02);const bonus=nd===0&&!G.tickets?F*.1:0;const fines=G.fines||0;const ck=(G.costs||[]).filter(c=>G.lifter||!['k_lifterGelir','k_vinc','k_lifter'].includes(c[0])).concat(G.fuelTL?[['k_yakit',-Math.round(G.fuelTL/50)*50]]:[]).concat(G.ext||[]);const csum=ck.reduce((a,c)=>a+c[1],0);const net=Math.max(0,F-dmgCut+ins-lateCut+bonus-fines+csum);
  $('rTitle').textContent=T('rTitle');$('rSefer').textContent=T('seferN').replace('{n}',job.n);
