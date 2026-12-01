@@ -1829,7 +1829,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   if(phase==='fork'){vehStep(fork.v,dt,input,G.carry>=0?.85:1);forkLogic()}
   else if(phase==='tahliye'){tahliyeStep(dt);if(PORTOPS.arm)PORTOPS.arm.rotation.z=0}
   else if(phase==='drive'){windStep(dt);trafficStep(dt);const lockGas=mode==='career'&&!G.strapped;const inp=lockGas?{left:input.left,right:input.right,gas:0,brake:input.brake}:input;vehStep(truck.v,dt,inp,mode==='career'?JT[G.job.type].acc:1);driveLogic(dt)}
-  if(phase==='drive'&&input.gas&&Math.random()<.5){truck.g.updateMatrixWorld();for(const s of[1,-1]){_v.set(s*1.12,4.65,-2.86).applyMatrix4(truck.g.matrixWorld);emit(_v.x,_v.y,_v.z,(Math.random()-.5)*.6,2.2,(Math.random()-.5)*.6,.5,1.4,CUR_TOD==='gece'?'#2a2c30':'#55524e',.35)}}
+  if(phase==='drive'&&input.gas&&!(window.ACIL&&ACIL.aktif())&&Math.random()<.5){truck.g.updateMatrixWorld();for(const s of[1,-1]){_v.set(s*1.12,4.65,-2.86).applyMatrix4(truck.g.matrixWorld);emit(_v.x,_v.y,_v.z,(Math.random()-.5)*.6,2.2,(Math.random()-.5)*.6,.5,1.4,CUR_TOD==='gece'?'#2a2c30':'#55524e',.35)}}
   if(phase==='drive'&&truck.v.off&&Math.abs(truck.v.speed)>3&&Math.random()<.7){_v.set(0,.6,13).applyMatrix4(trailer.g.matrixWorld);emit(_v.x+(Math.random()-.5)*2,_v.y,_v.z,(Math.random()-.5),1,(Math.random()-.5),1.6,1.6,'#b99b72',.45)}
   coachTick(dt)}
  if(G&&(run||phase==='drone')&&phase!=='tahliye')placeVehicles(run?dt:0);else if(G&&phase==='tahliye')placeVehicles(0);

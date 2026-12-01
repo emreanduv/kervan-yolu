@@ -18,7 +18,7 @@ Object.assign(STR.en,{j_acil:'Emergency service: a turbine is down, rush the par
  ac_t_montaj:'The technician has the part and is climbing the tower…',ac_t_don:'The turbine is turning again!',ac_r_durus:'Turbine downtime',ac_r_kayip:'Lost generation',ac_r_parca:'Part',
  ac_t_hiz:'Service van: car speed limits apply',ac_saat:'{h} h {m} min'});
 
-let VAN=null,GOVDE=null,TEK=null,ARIZA=null,SON=null;
+const _e=new THREE.Vector3();let VAN=null,GOVDE=null,TEK=null,ARIZA=null,SON=null;
 const aktif=()=>!!(typeof G!=='undefined'&&G&&G.job&&G.job.type==='acil'&&mode==='career');
 window.ACIL={aktif};
 function guc(v){if(v<KES)return 0;if(v>=25)return 0;if(v>=ANMA_V)return ANMA_MW;return ANMA_MW*(v**3-KES**3)/(ANMA_V**3-KES**3)}
@@ -58,6 +58,7 @@ const _pv=placeVehicles;placeVehicles=function(dt){gorunum();if(truck&&truck.v){
  for(const w of VAN.W)w.g.rotation.x-=v.speed/(w.r||.31)*dt;for(const w of VAN.FW)w.g.rotation.y=v.steer;
  VAN.cur=v.speed;VAN.brake=input.brake&&v.speed>.3;if(window.vehAnim)vehAnim(VAN,Math.max(dt,1e-3),v.h);
  if(VAN.beac){const on=Math.floor(((G&&G.t)||0)*3)%2===0;VAN.beac.forEach((b,i)=>b.visible=(i%2===0)===on)}
+ /* servis aracının egzozu: arkada, tampon altında, ince ve kısa ömürlü (tırın kabin arkası bacası yok) */if(phase==='drive'&&input.gas&&Math.random()<.3){truck.g.updateMatrixWorld();_e.set(-.55,.32,1.0).applyMatrix4(truck.g.matrixWorld);emit(_e.x,_e.y,_e.z,(Math.random()-.5)*.3,.35,(Math.random()-.5)*.3,.22,.7,CUR_TOD==='gece'?'#3a3c40':'#9a9894',.16)}
  if(G.acilB>0){G.acilB+=dt;if(ARIZA&&ARIZA.r)ARIZA.r.s=Math.min(ARIZA.s0,ARIZA.s0*Math.max(0,(G.acilB-3)/4))}};
 
 const _ct=camTarget;camTarget=function(){const c=_ct();if(!aktif()||phase==='fork')return c;const v=truck.v,por=innerWidth<innerHeight,dist=por?13:10,hgt=por?5.2:4;
