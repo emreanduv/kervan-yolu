@@ -98,12 +98,14 @@ function koy(o,x,z,bak){o.position.set(x,getH(x,z),z);if(bak)o.rotation.y=Math.a
 
 /* olay yeri: rotanın son yarısında, yoldan 25–160 m içeride çalışan bir türbin (inşaat sahasındaki kuleler değil).
    Araç yol kenarına (banket), insanlar türbin tarafına. Bulunamazsa saha girişine en yakın türbin. */
-function ariza(){const R=world.rotors||[],P2=world.turbines||[];if(!R.length)return null;let en=null;
- for(let k=0;k<P2.length&&k<R.length;k++){const t=P2[k];const i=roadIdx({x:t.x,z:t.z});if(i<NS*.5||i>NS-25)continue;const d=Math.hypot(RS[i].x-t.x,RS[i].z-t.z);if(d<25||d>160)continue;
-  const puan=i/NS-d/400;if(!en||puan>en.puan)en={k,i,d,puan}}
- if(en){const i=en.i,t=P2[en.k],a=sideAt(i,1);const sg=((t.x-RS[i].x)*(a.x-RS[i].x)+(t.z-RS[i].z)*(a.z-RS[i].z))>0?1:-1;
-  const ileri=RS[Math.min(NS-1,i+3)];return{r:R[en.k],s0:R[en.k].s,no:'T'+String(en.k+1).padStart(2,'0'),hedef:sideAt(i,sg*(LANE+2.4)),tek:sideAt(i,sg*(LANE+6.5)),yangin:sideAt(i,sg*(LANE+11)),t:{x:t.x,z:t.z},i,sg,ileri}}
- let bi=0,bd=1e18;for(let i=0;i<P2.length;i++){const d=Math.hypot(P2[i].x-SITE.x,P2[i].z-SITE.z);if(d<bd){bd=d;bi=i}}return{r:R[bi],s0:R[bi].s,no:'T'+String(bi+1).padStart(2,'0'),t:{x:P2[bi].x,z:P2[bi].z}}}
+function ariza(){const R=world.rotors||[],P2=world.turbines||[];if(!R.length)return null;
+ /* üç aşama: (1) rotanın son yarısında yoldan 25–160 m içeride, (2) rotanın herhangi bir yerinde 15–400 m, (3) yola en yakın türbin.
+    Her durumda araç yol kenarında bir hedef halkasına, insanlar türbin tarafına; halka ve ışık sütunu hep görünür (Emre: "teslim yeri neresi?") */
+ const ara=(i0,i1,d0,d1)=>{let en=null;for(let k=0;k<P2.length&&k<R.length;k++){const t=P2[k];const i=roadIdx({x:t.x,z:t.z});if(i<i0||i>i1)continue;const d=Math.hypot(RS[i].x-t.x,RS[i].z-t.z);if(d<d0||d>d1)continue;
+  const puan=i/NS-d/400;if(!en||puan>en.puan)en={k,i,d,puan}}return en};
+ const en=ara(NS*.5,NS-25,25,160)||ara(20,NS-20,15,400)||ara(0,NS,0,1e9);if(!en)return null;
+ const i=Math.max(2,Math.min(NS-3,en.i)),t=P2[en.k],a=sideAt(i,1);const sg=((t.x-RS[i].x)*(a.x-RS[i].x)+(t.z-RS[i].z)*(a.z-RS[i].z))>0?1:-1;
+ return{r:R[en.k],s0:R[en.k].s,no:'T'+String(en.k+1).padStart(2,'0'),hedef:sideAt(i,sg*(LANE+2.4)),tek:sideAt(i,sg*(LANE+6.5)),yangin:sideAt(i,sg*(LANE+11)),t:{x:t.x,z:t.z},i,sg}}
 function arizaBitir(){if(ARIZA&&ARIZA.r){ARIZA.r.s=ARIZA.s0}ARIZA=null}
 function gorunum(){kur();const a=aktif(),t=a?tip():null;document.body.classList.toggle('acilMod',a);if(GOVDE&&a===!!SON&&SON===t)return;SON=t;if(!GOVDE)return;GOVDE.visible=!a;for(const k in ARAC)ARAC[k].g.visible=false;if(a)arac(t).g.visible=true;trailer.g.visible=!a;sirenHap();if(typeof katiSifirla2==='function')katiSifirla2()}
 
