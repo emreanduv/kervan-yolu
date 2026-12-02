@@ -1,7 +1,7 @@
-1.1.8:
-- Yeni haritalar, gerçek yollar: sekiz bölgenin hepsi artık gerçek güzergâhta. Tekirdağ'dan Ganos Dağı'na, Bandırma'dan Edincik'e, Aliağa'dan Yuntdağı'na, Karabiga'dan Biga'ya, İskenderun'dan Belen'e.
-- Gerçek arazi yüksekliği, gerçek yerleşim izleri, camiler ve yol boyundaki gerçek rüzgâr türbinleri.
-- Uzak sahalarda iki ayaklı sefer: limandan çıkış ve sahaya tırmanış sürülür, aradaki otoyol aktarma ekranında gerçek km, süre ve motorinle geçilir (Samsun-Sivas, Trabzon-Soğanlı, Mersin-Develi).
-- Gerçek adlı kasaba levhaları; dağ yollarında daha güvenli etüt engelleri ve saha yerleşimi.
-- Yollar gerçek karayolu ölçüsünde: tepe ve çukurlar yumuşak, serpantinler geniş; dorse hiçbir rampada yola gömülmez, en ağır yükle de hiçbir yokuşta kalınmaz.
-- Liman ve trafik: forklift işi bitince kendi park yerine çekilir, gümrük bariyeri şeridi tam kapatır, karşıdan ve önden gelen araçlar akıcı gider ve birbirine girmez; binalar eğimli araziye taş kaideyle oturur; uyarılar ekranın üstünde, yolu kapatmayan renkli kartlarda.
+1.2.0:
+- Acil görevler: kariyerde ara sıra tır yerine başka bir araçla rüzgâr sahasına yetişirsin. Servis aracıyla arızalı türbine yedek parça, jandarma pikabıyla kablo hırsızlığı ihbarı, 112 ambulansıyla türbinde iş kazası, arazözle türbin dibindeki çalı yangını (su topuyla söndürülür), saha ekibi SUV'uyla saha müdürü, devreye alma mühendisi, İSG uzmanı ve teknisyeni denetime götürme.
+- Siren: jandarma, ambulans ve itfaiyede siren açıkken karşıdan gelenler sağa çeker, hız uyarısı ve radar cezası gelmez. Sireni kapatınca kurallar herkes gibi.
+- Sürüş yardımcıları bütün araçlarda: şerit takip, hız sabitleyici ve hız sınırlayıcı. İsteyen kapatıp elle sürer.
+- Yol boyunca camiler ve dalgalanan Türk bayrakları: köy meydanlarında, dinlenme tesisi ve kantar girişinde, saha girişinde ve tepelerde.
+- Rüzgâr sahası yollarında servis aracı ve saha SUV'u trafikte.
+- Uyarılar dikey ekranda görev çubuğunun yerinde, aracı kapatmaz.

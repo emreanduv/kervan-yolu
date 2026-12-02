@@ -1,7 +1,7 @@
-1.1.8:
-- New maps on real roads: all eight regions now follow real routes. Tekirdag to Mount Ganos, Bandirma to Edincik, Aliaga to Yuntdag, Karabiga to Biga, Iskenderun to Belen.
-- Real terrain elevation, real town footprints, mosques and the real wind turbines along the way.
-- Two-leg hauls to far-off sites: you drive out of the port and up to the site, while the motorway in between is a transfer screen with real distance, time and diesel (Samsun-Sivas, Trabzon-Soganli, Mersin-Develi).
-- Town signs with real names; safer route-survey obstacles and site layouts on mountain roads.
-- Roads built to real highway geometry: smooth crests and dips, wider hairpins; the trailer never sinks into the road on any ramp, and even the heaviest load never stalls on any climb.
-- Port and traffic: the forklift parks itself once loading is done, the customs barrier fully closes the lane, oncoming and leading traffic moves smoothly and never overlaps; buildings sit on sloping ground with stone footings; warnings appear at the top of the screen in colour-coded cards that keep the road clear.
+1.2.0:
+- Emergency missions: now and then in career you race to the wind farm in another vehicle instead of the truck. A spare part to a broken turbine in the service van, a cable theft report in the gendarmerie pickup, a work accident at a turbine in the 112 ambulance, a scrub fire at the foot of a turbine in the fire truck (put out with the water cannon), and the site manager, commissioning engineer, HSE specialist and technician to an inspection in the site team SUV.
+- Siren: with the siren on in the gendarmerie, ambulance and fire truck, oncoming traffic pulls over and no speed warnings or camera fines apply. Switch it off and the rules apply as for everyone.
+- Driver assists in every vehicle: lane keeping, cruise control and speed limiter. Switch them off to drive by hand.
+- Mosques and waving Turkish flags along the road: in village squares, at rest area and weighbridge entrances, at the site gate and on hilltops.
+- Service vans and site SUVs in traffic on the wind farm roads.
+- In portrait, warnings take the objective bar's place and no longer cover the vehicle.
