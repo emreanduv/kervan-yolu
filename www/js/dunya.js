@@ -133,7 +133,7 @@ window.yapiKur=function(){DOLU.clear();window.KENT=new Uint8Array(NS);const GR=R
  /* camiler: gerçek konum; ışıkla değil yapı olarak (saygı kuralı: yalnız durağan yapı, etkileşim yok) */
  /* Haritada (OSM) kayıtlı olmayan köy camileri: Türkiye'de neredeyse her köyün bir camisi vardır. Gerçek binalardan köy merkezleri bulunur
     (120 m içinde en az 10 ev); 900 m içinde kayıtlı ya da kurulmuş cami yoksa köy meydanına, evlere değmeyen, yola 22 m'den yakın olmayan bir yere köy camisi konur. */
- {const EV=[];for(const key in grup)for(const b of grup[key])EV.push(b);const kib=KIB||(PL[0]&&PL[0].ileri?kible(PL[0].ileri):[0,1]);
+ {const EV=[];for(const key in grup)for(const b of grup[key])EV.push(b);window.EVLER=EV;const kib=KIB||(PL[0]&&PL[0].ileri?kible(PL[0].ileri):[0,1]);
   const kom=EV.map((b,i)=>{let n=0,sx=0,sz=0;for(const c of EV){const d=(c[0]-b[0])**2+(c[1]-b[1])**2;if(d<14400){n++;sx+=c[0];sz+=c[1]}}return{n,x:sx/n,z:sz/n,i}}).filter(k=>k.n>=10).sort((a,b)=>b.n-a.n);
   for(const k of kom){if(CAMI.some(c=>Math.hypot(c[0]-k.x,c[1]-k.z)<900))continue;let yer=null;
    for(let rr=0;rr<=70&&!yer;rr+=7)for(let a=0;a<12&&!yer;a++){const q=a/12*Math.PI*2+hash2(k.i,5)*6,x=k.x+Math.cos(q)*rr,z=k.z+Math.sin(q)*rr;if(getRD(x,z)<30||getH(x,z)<1)continue;
