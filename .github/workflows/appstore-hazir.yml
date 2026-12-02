@@ -13,9 +13,14 @@ env:
   SURUM: "1.2.0"
 jobs:
   metin:
-    runs-on: macos-latest
+    # Mac kuyruğu doluyken (GitHub kapasitesi) bekleyip düşmesin: deliver Linux'ta da çalışır.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '3.3' }
+      - name: fastlane
+        run: gem install fastlane --no-document -q
       - name: Yayın öncesi kontrol
         run: bash araclar/yayin-kontrol.sh
       - name: Metin ve görselleri hazırla
