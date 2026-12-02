@@ -5,3 +5,6 @@
 - Yol boyunca camiler ve dalgalanan Türk bayrakları: köy meydanlarında, dinlenme tesisi ve kantar girişinde, saha girişinde ve tepelerde.
 - Rüzgâr sahası yollarında servis aracı ve saha SUV'u trafikte.
 - Uyarılar dikey ekranda görev çubuğunun yerinde, aracı kapatmaz.
+- Kısa sefer: limandan çıkış ve sahaya tırmanış sürülür, aradaki gerçek yol "yol aktarması" ekranında gerçek km, süre, motorin ve takografla geçilir. Ayarlar › Sefer uzunluğu › Tam ile bütün yolu sürebilirsin.
+- Yol üstünde akaryakıt istasyonları, bölgenin yemeğiyle köfte ve menemen lokantaları, araç muayene istasyonu.
+- Servis aracı ve saha SUV'u yeni gövdeleriyle; camiler ve bayraklar araziye kaideyle oturur.

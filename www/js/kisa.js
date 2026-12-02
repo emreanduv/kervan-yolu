@@ -79,7 +79,9 @@ const _dl=driveLogic;driveLogic=function(dt){const r=_dl(dt);try{if(!G||phase!==
 const _rg=resetGame;resetGame=function(m,n){_rg(m,n);if(G){G.kisaS0=null;G.kisaOk=false;G.kisaH=0}
  /* acil görev kısa seferde en yakın ilçeden çıkar: hedefe yol boyunca ≈6 km kala */
  try{if(G&&G.job&&G.job.type==='acil'&&mode==='career'&&kisaMi()&&G.target){const s0=roadIdx(truck.v),tI=roadIdx(G.target),yon=tI>=s0?1:-1,k=Math.round(6000/ds());if(Math.abs(tI-s0)>k+Math.round(1500/ds())){const i=tI-yon*k,j=i+yon;const p=sideAt(i,yon*LANE);const h=Math.atan2(-(RS[j].x-RS[i].x),-(RS[j].z-RS[i].z));
-  truck.v=newVeh(p.x,p.z,h,truck.v.p||TRUCKP);truck.v.h=h;truck.v.speed=0;trailer.th=h;G.ri=i;if(typeof AKT!=='undefined'&&AKT)G.otyTaraf=i>AKT.b?1:0;G.portOk=true;placeVehicles(0);snapCam()}}}catch(e){console.log('kisa',e)}};
+  truck.v=newVeh(p.x,p.z,h,truck.v.p||TRUCKP);truck.v.h=h;truck.v.speed=0;trailer.th=h;G.ri=i;if(typeof AKT!=='undefined'&&AKT)G.otyTaraf=i>AKT.b?1:0;G.portOk=true;placeVehicles(0);snapCam()}}}catch(e){console.log('kisa',e)}
+ /* acil görevin süresi gerçek uzaklıktan: yol boyunca kalan mesafe, ortalama 45 km/sa (karda zincirle 32 km/sa) ve 3 dk hazırlık */
+ try{if(G&&G.job&&G.job.type==='acil'&&mode==='career'&&G.target){const d=Math.abs(roadIdx(G.target)-roadIdx(truck.v))*ds();const kar=typeof CZ!=='undefined'&&!!CZ;G.deadline=Math.round(d/(kar?8.9:12.5)+180);G.t0=G.t}}catch(e){}};
 /* Ayarlar satırı */
 function satir(){const pb=document.querySelector('#setp .pbody');if(!pb||document.getElementById('rowKisa'))return;const r=document.createElement('div');r.className='setrow';r.id='rowKisa';
  r.innerHTML='<span id="sKisaL"></span><span><button class="btn sm" data-kb="kisa"></button> <button class="btn sm" data-kb="tam"></button></span>';const ref=document.getElementById('rowBil')||document.getElementById('setErase').parentNode;pb.insertBefore(r,ref);

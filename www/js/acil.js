@@ -105,7 +105,7 @@ function ariza(){const R=world.rotors||[],P2=world.turbines||[];if(!R.length)ret
   const ileri=RS[Math.min(NS-1,i+3)];return{r:R[en.k],s0:R[en.k].s,no:'T'+String(en.k+1).padStart(2,'0'),hedef:sideAt(i,sg*(LANE+2.4)),tek:sideAt(i,sg*(LANE+6.5)),yangin:sideAt(i,sg*(LANE+11)),t:{x:t.x,z:t.z},i,sg,ileri}}
  let bi=0,bd=1e18;for(let i=0;i<P2.length;i++){const d=Math.hypot(P2[i].x-SITE.x,P2[i].z-SITE.z);if(d<bd){bd=d;bi=i}}return{r:R[bi],s0:R[bi].s,no:'T'+String(bi+1).padStart(2,'0'),t:{x:P2[bi].x,z:P2[bi].z}}}
 function arizaBitir(){if(ARIZA&&ARIZA.r){ARIZA.r.s=ARIZA.s0}ARIZA=null}
-function gorunum(){kur();const a=aktif(),t=a?tip():null;if(GOVDE&&a===!!SON&&SON===t)return;SON=t;if(!GOVDE)return;GOVDE.visible=!a;for(const k in ARAC)ARAC[k].g.visible=false;if(a)arac(t).g.visible=true;trailer.g.visible=!a;sirenHap();if(typeof katiSifirla2==='function')katiSifirla2()}
+function gorunum(){kur();const a=aktif(),t=a?tip():null;document.body.classList.toggle('acilMod',a);if(GOVDE&&a===!!SON&&SON===t)return;SON=t;if(!GOVDE)return;GOVDE.visible=!a;for(const k in ARAC)ARAC[k].g.visible=false;if(a)arac(t).g.visible=true;trailer.g.visible=!a;sirenHap();if(typeof katiSifirla2==='function')katiSifirla2()}
 
 /* sefer: 8. seferden sonra seferlerin yaklaşık yedide biri acil görev; türü sefer numarasından (aynı sefer hep aynı görev) */
 const _sefer=sefer;sefer=function(n){const j=_sefer(n);if(n>=8&&hash2(n,313)<.15){j.type='acil';j.refakat=null;j.night=false;j.windHold=0;
@@ -185,6 +185,9 @@ const _pv=placeVehicles;placeVehicles=function(dt){gorunum();const a=aktif();if(
  if(tip()==='ekip'&&phase==='drive'&&dt>0){const ac=(v.speed-(G.konfV||0))/dt;G.konfV=v.speed;const lat=G.latS||0;G.konf+=(Math.max(0,Math.abs(ac)-2.6)*.6+Math.max(0,lat-2.4)*.8)*dt}
  yanginAdim(dt);if(G.acilB>0){G.acilB+=dt;bitisAdim(dt)}};
 
+/* gösterge: acil araçta "Yük" değil "Araç" durumu; takograf satırı yok (acil hizmet araçları ve 3,5 t altı servis/ekip aracı takograf kuralına bağlı değil) */
+{const st=document.createElement('style');st.textContent='body.acilMod #rTk{display:none!important}';document.head.appendChild(st)}
+const _hl=hudLabels;hudLabels=function(){_hl();if(aktif())$('r1a').textContent=L==='tr'?'Araç':'Vehicle'};
 const _ct=camTarget;camTarget=function(){const c=_ct();if(!aktif()||phase==='fork')return c;const v=truck.v,V=VEH(),ln=V?V.len:4.5,por=innerWidth<innerHeight,is_=phase==='acilT'&&!!SAHNE,su=is_&&tip()==='itfaiye',dist=(por?10.5:7.8)+ln*.55+(su?9:is_?5:0),hgt=(por?4.2:3.2)+ln*.22+(su?4:is_?2.5:0);
  const h=v.h+camYaw;const p=new THREE.Vector3(v.x+Math.sin(h)*dist,0,v.z+Math.cos(h)*dist);p.y=Math.max(getH(p.x,p.z)+2,truck.g.position.y+hgt);
  for(let k=1;k<=6;k++){const q=k/6;p.y=Math.max(p.y,getH(lerp(v.x,p.x,q),lerp(v.z,p.z,q))+2+q*1.2)}

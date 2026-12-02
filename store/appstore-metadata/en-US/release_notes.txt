@@ -5,3 +5,6 @@
 - Mosques and waving Turkish flags along the road: in village squares, at rest area and weighbridge entrances, at the site gate and on hilltops.
 - Service vans and site SUVs in traffic on the wind farm roads.
 - In portrait, warnings take the objective bar's place and no longer cover the vehicle.
+- Short trips: you drive out of the port and up to the site, and the real road in between is covered on a road transfer screen with real distance, time, diesel and tachograph. Settings › Trip length › Full lets you drive all of it.
+- Fuel stations, diners serving the region's dishes and a vehicle inspection station along the road.
+- New bodies for the service van and the site SUV; mosques and flags sit on stone footings on sloping ground.
