@@ -172,7 +172,7 @@ window.yapiKur=function(){DOLU.clear();window.KENT=new Uint8Array(NS);const GR=R
    const ik=new THREE.Mesh(new THREE.TorusGeometry(1.45,.07,4,16),C.isik);ik.rotation.x=Math.PI/2;ik.position.set(mx,1+mh*.8+.4,mz);g.add(ik);
    const pt=new THREE.Mesh(new THREE.CylinderGeometry(.9,.98,mh*.14,12),C.duz);pt.position.set(mx,1+mh*.8+.35+mh*.07,mz);g.add(pt);
    const kl=new THREE.Mesh(new THREE.ConeGeometry(1.0,mh*.2,12),C.kur);kl.position.set(mx,1+mh*.94+.35+mh*.1,mz);g.add(kl);alem(g,mx,1+mh*1.14+.35,mz,1.1)}
-  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.userData.cami=1;scene.add(g);DOLU.add(dk(x,z));window.CAMILER.push({x,z,S,yaw,uret:!!uret})}
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.userData.cami=1;scene.add(g);DOLU.add(dk(x,z));window.CAMILER.push({x,z,S,yaw,uret:!!uret,y,H,mk:mk&&mk[2]>=14?[mk[0],mk[1]]:null})}
  /* kent kesimi: gerçekten kurulan binalardan; yoldan 90 m içinde, yol boyunca ±150 m'de en az 8 bina varsa hız sınırı 50 */
  const say=new Uint16Array(NS);for(const key in grup)for(const b of grup[key]){const n=yakin(b[0],b[1]);if(n.rd<90)say[n.k]++}
  const W=Math.round(150/2.2);let acc=0;const pre=new Uint32Array(NS+1);for(let i=0;i<NS;i++)pre[i+1]=pre[i]+say[i];
