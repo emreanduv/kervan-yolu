@@ -5,7 +5,8 @@
 let GLS=null;const PALET=['#f3f3f0','#f3f3f0','#f3f3f0','#c7cacd','#9aa0a6','#4b4f54','#1c1d20','#1f3a66','#8e1d1d','#e5dcc4','#2c5a3c'];
 const SEHIR=['34','06','35','16','01','07','42','58','10','17','59','22','55','45','31','27'];
 const HARF='ABCDEFGHJKLMNPRSTUVYZ';
-function plaka(){const rnd=n=>Math.floor(Math.random()*n);const s=SEHIR[rnd(SEHIR.length)]+' '+HARF[rnd(21)]+HARF[rnd(21)]+' '+(100+rnd(900));
+/* taksi: İstanbul ticari taksi plakası 34 T + harf + rakam */
+let TAKSI_P=0;function plaka(){const rnd=n=>Math.floor(Math.random()*n);const s=TAKSI_P?'34 T'+HARF[rnd(21)]+' '+(10+rnd(90)):SEHIR[rnd(SEHIR.length)]+' '+HARF[rnd(21)]+HARF[rnd(21)]+' '+(100+rnd(900));
  return ctex(256,56,(q,w,h)=>{q.fillStyle='#fbfbf7';q.fillRect(0,0,w,h);q.fillStyle='#1d4fa3';q.fillRect(0,0,30,h);q.fillStyle='#fff';q.font='700 18px sans-serif';q.textAlign='center';q.fillText('TR',15,38);q.strokeStyle='#111';q.lineWidth=3;q.strokeRect(1.5,1.5,w-3,h-3);q.fillStyle='#111';q.font='700 36px "DIN Alternate","Barlow Condensed",sans-serif';q.fillText(s,143,41)})}
 // yan profil (z ileri negatif, y yukarı) → genişlik boyunca çıkarılmış gövde
 function prof(pts,w,mat,par,bev,x0){const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(-p[0],p[1]):s.moveTo(-p[0],p[1]));const b=bev==null?.06:bev;
@@ -21,16 +22,16 @@ function plakaTak(g,zf,zr,y,yr){const t=plaka();for(const [z,yy,ry] of[[zf,y,Mat
 
 
 // ön/arka cam: profil kenarına paralel, dışa 2 cm itilmiş düzlem
-function camP(g,a,b,w,mat,out){const dz=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dz,dy);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,L),mat);const nz=-dy/L*(out||1),ny=dz/L*(out||1);m.position.set(0,(a[1]+b[1])/2+ny*.025,(a[0]+b[0])/2+nz*.025);m.rotation.x=-Math.atan2(dy,dz)+Math.PI/2*(out||1)*0;m.lookAt(m.position.x,m.position.y+ny,m.position.z+nz);g.add(m);m.material.side=THREE.DoubleSide;return m}
-function makeVeh2(type){const g=new THREE.Group();g.rotation.order='YXZ';const W=[];const col=PALET[Math.floor(Math.random()*PALET.length)];const pm=P(col,{shininess:95,specular:0x777777});
+function camP(g,a,b,w,mat,out){const dz=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dz,dy);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,L),mat);const nz=-dy/L*(out||1),ny=dz/L*(out||1);/* gövde profilinin kenar yuvarlatması (.06) camı örtmesin: cam onun dışına konur */m.position.set(0,(a[1]+b[1])/2+ny*.075,(a[0]+b[0])/2+nz*.075);m.rotation.x=-Math.atan2(dy,dz)+Math.PI/2*(out||1)*0;m.lookAt(m.position.x,m.position.y+ny,m.position.z+nz);g.add(m);m.material.side=THREE.DoubleSide;return m}
+function makeVeh2(type){const g=new THREE.Group();g.rotation.order='YXZ';const W=[];const col=type==='taksi'?'#f2c200':PALET[Math.floor(Math.random()*PALET.length)];const pm=P(col,{shininess:95,specular:0x777777});
  const V={g,W,type,len:4.4,wid:1.8,spd0:19,spd:19,i:0,dir:1,off:0,on:false,brake:false,honk:0,crashT:0,FW:[],pitch:0};const paint=m=>{m.userData.paint=true;return m};const glass=GLS||(GLS=new THREE.MeshStandardMaterial({color:0x18222a,roughness:.12,metalness:.35,envMapIntensity:.55}));
- let sub=type;if(type==='oto'){const r=Math.random();sub=r<.45?'sedan':r<.8?'hatch':'suv'}
+ TAKSI_P=type==='taksi'?1:0;let sub=type==='taksi'?'sedan':type;if(type==='oto'){const r=Math.random();sub=r<.45?'sedan':r<.8?'hatch':'suv'}
  if(sub==='sedan'){const w=1.78;
   paint(prof([[-2.3,.38],[-2.32,.7],[-2.2,.82],[-1.25,.95],[-.55,1.42],[.65,1.44],[1.4,1.02],[2.25,.96],[2.32,.72],[2.28,.38]],w,pm,g));
   prof([[-1.18,.97],[-.55,1.38],[.62,1.4],[1.32,1.0]],w+.02,glass,g,.02);camP(g,[-1.25,.95],[-.55,1.42],w*.9,glass);camP(g,[.65,1.44],[1.4,1.02],w*.9,glass);addBox(.05,.42,.06,MAT.dark,w/2+.005,1.17,.05,g);addBox(.05,.42,.06,MAT.dark,-w/2-.005,1.17,.05,g);
   addBox(w+.02,.18,.1,MAT.dark2,0,.42,-2.33,g);addBox(w+.02,.18,.1,MAT.dark2,0,.42,2.3,g);addBox(.9,.18,.05,MAT.dark,0,.62,-2.33,g);
   for(const z of[-1.42,1.38])for(const x of[-.8,.8]){const wh=wheel(.33,.22,x,.33,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
-  isiklar(V,g,-2.33,2.31,.62,.72,.8);plakaTak(g,-2.37,2.36,.42,.44);aynalar(g,.88,1.0,-.62,pm);V.len=4.6;V.wid=1.8;V.spd0=V.spd=19+Math.random()*3}
+  isiklar(V,g,-2.33,2.31,.62,.72,.8);plakaTak(g,-2.37,2.36,.42,.44);aynalar(g,.88,1.0,-.62,pm);V.len=4.6;V.wid=1.8;V.spd0=V.spd=19+Math.random()*3;if(type==='taksi')taksiSus(g,V)}
  else if(sub==='hatch'){const w=1.74;
   paint(prof([[-1.95,.38],[-1.98,.72],[-1.8,.84],[-1.0,.97],[-.35,1.45],[1.05,1.47],[1.9,1.2],[1.98,.72],[1.95,.38]],w,pm,g));
   prof([[-.95,.99],[-.35,1.41],[1.02,1.43],[1.82,1.18],[1.86,1.0]],w+.02,glass,g,.02);camP(g,[-1.0,.97],[-.35,1.45],w*.9,glass);camP(g,[1.05,1.47],[1.9,1.2],w*.86,glass);addBox(.05,.4,.06,MAT.dark,w/2+.005,1.18,.3,g);addBox(.05,.4,.06,MAT.dark,-w/2-.005,1.18,.3,g);
@@ -101,6 +102,16 @@ function makeVeh2(type){const g=new THREE.Group();g.rotation.order='YXZ';const W
   wheel(.85,.48,.95,.85,.7,g,W);wheel(.85,.48,-.95,.85,.7,g,W);wheel(.48,.26,.72,.48,-1.45,g,W);V.FW.push(W[W.length-1]);wheel(.48,.26,-.72,.48,-1.45,g,W);V.FW.push(W[W.length-1]);
   isiklar(V,g,-2.13,1.35,.32,1.45,1.2);V.len=3.6;V.wid=2.1;V.spd0=V.spd=7.5}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.visible=false;scene.add(g);return V}
+/* İstanbul taksisi: sarı sedan, tavanda yeşil yanan TAKSİ lambası; arka camda taksicilerin gerçekte yazdığı vefa yazısı ve küçük ay yıldız */
+function taksiSus(g,V){const tr=L==='tr';
+ const lmp=ctex(256,72,(q,w,h)=>{q.fillStyle='#101412';q.fillRect(0,0,w,h);q.fillStyle='#2bff6a';q.shadowColor='#2bff6a';q.shadowBlur=14;q.font='800 54px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(tr?'TAKSİ':'TAXI',w/2,56)});
+ addBox(.78,.24,.3,P('#f2c200'),0,1.56,.15,g);for(const [z,ry] of[[-.006,Math.PI],[.306,0]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.74,.2),new THREE.MeshBasicMaterial({map:lmp}));m.position.set(0,1.57,z);m.rotation.y=ry;g.add(m)}
+ const yz=ctex(512,220,(q,w,h)=>{q.clearRect(0,0,w,h);
+  q.fillStyle='#e30a17';q.fillRect(w/2-34,6,68,44);q.fillStyle='#fff';q.beginPath();q.arc(w/2-8,28,14,0,7);q.fill();q.fillStyle='#e30a17';q.beginPath();q.arc(w/2-4.5,28,11.2,0,7);q.fill();q.fillStyle='#fff';q.save();q.translate(w/2+10,28);q.beginPath();for(let k=0;k<10;k++){const r=k%2?2.6:6.5,a=-Math.PI/2+k*Math.PI/5;q.lineTo(Math.cos(a)*r,Math.sin(a)*r)}q.fill();q.restore();
+  q.fillStyle='#f4f4f0';q.font='800 40px "Barlow Condensed",sans-serif';q.textAlign='center';
+  const sat=tr?['ŞEHİT AİLELERİ','VE GAZİLERE','ÜCRETSİZDİR']:["FREE FOR MARTYRS'",'FAMILIES','AND VETERANS'];sat.forEach((t,k)=>q.fillText(t,w/2,94+k*42))});
+ const m=camP(g,[.66,1.43],[1.39,1.03],1.5,new THREE.MeshBasicMaterial({map:yz,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));m.position.multiplyScalar(1);m.renderOrder=2;
+ V.taksi=1;V.spd0=V.spd=20+Math.random()*3}
 makeVeh=makeVeh2;
 // tekerlek: yuvarlatılmış lastik (lathe) + jant kapağı dokusu (5 kollu), geometri önbellekli
 const WG={};let JT=null,JM=null,TM=null;
