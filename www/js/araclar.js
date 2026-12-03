@@ -95,12 +95,20 @@ function makeVeh2(type){const g=new THREE.Group();g.rotation.order='YXZ';const W
   for(let k=0;k<14;k++)addBox(2.54,2.9,.04,P('#c9cbcd',{shininess:40}),0,2.55,-5.6+k*.98,g);
   for(const z of[-7.4,-5.2,-4.0,5.0,6.3,7.6])for(const x of[-1.05,1.05]){wheel(.52,.36,x,.52,z,g,W);if(z<-7)V.FW.push(W[W.length-1])}
   isiklar(V,g,-8.42,7.72,.95,1.0,1.05,true);plakaTak(g,-8.46,7.74,.85,.9);aynalar(g,1.32,2.8,-7.9,cab);V.len=16.5;V.wid=2.55;V.spd0=V.spd=17}
+ else if(type==='kar'){/* kar küreme ve tuzlama kamyonu (karayolları turuncusu): önde açılı kar bıçağı, arkada tuz serpme kasası, tavanda turuncu tepe lambası */
+  const tur=P('#f07a12',{shininess:70}),w=2.45;paint(prof([[-4.2,.75],[-4.25,2.3],[-4.1,3.15],[-3.6,3.3],[-2.4,3.3],[-2.3,.75]],w,tur,g,.1));prof([[-4.22,2.4],[-4.1,3.05],[-3.62,3.18],[-3.55,2.4]],w+.02,glass,g,.03);camP(g,[-4.25,2.35],[-4.12,3.1],w*.9,glass);
+  addBox(w+.02,.45,.14,MAT.dark2,0,1.0,-4.3,g);const bc=P('#e8e2d0',{shininess:30});const bk=addBox(3.1,1.0,.12,bc,0,.72,-5.15,g);bk.rotation.y=.42;addBox(3.0,.12,.14,P('#c41818'),0,1.26,-5.12,g).rotation.y=.42;for(const x of[-.7,.7])addBox(.12,.12,.9,MAT.dark,x,.8,-4.7,g);
+  addBox(w,.25,5.2,MAT.dark2,0,1.0,.4,g);const ks=addBox(w-.1,1.3,3.8,P('#9aa0a6',{shininess:40}),0,1.95,.7,g);addBox(w-.3,.12,3.6,P('#d9d2c2'),0,2.66,.7,g);addBox(.6,.5,.7,MAT.dark,0,1.05,3.0,g);
+  for(const z of[-3.5,1.4,2.7])for(const x of[-1.0,1.0]){wheel(.52,.36,x,.52,z,g,W);if(z<-3)V.FW.push(W[W.length-1])}
+  isiklar(V,g,-4.3,3.35,.95,1.25,1.2,true);plakaTak(g,-4.34,3.36,.85,.95);aynalar(g,1.3,2.5,-3.9,tur);V.beac=ledBar(g,3.42,-3.0,1.5,[0xff9a1a,0xff9a1a,0xff9a1a,0xff9a1a]);
+  V.len=8.6;V.wid=2.5;V.spd0=V.spd=11;V.kar=1}
+ else if(type==='hasat'){/* hasat mevsimi: traktör ve arkasında balya yüklü tek dingilli römork */makeTraktor(g,W,V,glass);
+  const rm=new THREE.Group();rm.position.z=1.6;g.add(rm);addBox(.08,.08,1.0,MAT.dark,0,.7,.4,rm);const yes=P('#3d6b3a',{shininess:20});addBox(2.2,.12,4.2,P('#7a5a32',{shininess:8}),0,.95,3.0,rm);
+  for(const x of[-1.1,1.1])addBox(.06,.5,4.2,yes,x,1.25,3.0,rm);addBox(2.2,.5,.06,yes,0,1.25,5.1,rm);wheel(.52,.3,1.25,.52,3.0,rm,W);wheel(.52,.3,-1.25,.52,3.0,rm,W);
+  const bal=P('#d8b45a',{shininess:6});for(let y=0;y<3;y++)for(let k=0;k<(y===2?3:4);k++)for(const x of[-.52,.52]){const b=addBox(1.0,.48,.95,bal,x,1.26+y*.49,1.35+k*1.0+(y===2?.5:0),rm);b.rotation.y=(hash2(k,y)-.5)*.06}
+  isiklar(V,g,-2.13,6.8,.32,1.45,1.0);V.len=8.8;V.wid=2.3;V.spd0=V.spd=7}
  else{ // traktör (kırmızı, arkası römorklu değil)
-  const rd=P('#b52417',{shininess:55});prof([[-2.05,.85],[-2.1,1.45],[-1.9,1.62],[-.3,1.66],[-.2,1.0],[-.6,.85]],1.0,rd,g,.06).userData.paint=false;addBox(.9,.5,.08,MAT.dark,0,1.25,-2.11,g);for(let k=0;k<6;k++)addBox(.92,.04,.09,MAT.chrome,0,1.05+k*.08,-2.12,g);
-  const kb=new THREE.Group();kb.position.set(0,1.55,.35);g.add(kb);for(const x of[-.62,.62])for(const z of[-.55,.55])addBox(.06,1.3,.06,MAT.dark,x,.75,z,kb);addBox(1.38,.08,1.28,rd,0,1.42,0,kb);addBox(1.2,.9,.04,glass,0,.85,-.56,kb);addBox(.4,.1,.4,MAT.dark,0,.2,.15,kb);
-  for(const s of[1,-1]){const f=addBox(.55,.08,1.3,rd,s*.96,1.98,.65,g);f.rotation.z=s*.1}addCyl(.07,.07,1.2,8,MAT.dark,.35,2.25,-1.25,g);
-  wheel(.85,.48,.95,.85,.7,g,W);wheel(.85,.48,-.95,.85,.7,g,W);wheel(.48,.26,.72,.48,-1.45,g,W);V.FW.push(W[W.length-1]);wheel(.48,.26,-.72,.48,-1.45,g,W);V.FW.push(W[W.length-1]);
-  isiklar(V,g,-2.13,1.35,.32,1.45,1.2);V.len=3.6;V.wid=2.1;V.spd0=V.spd=7.5}
+  makeTraktor(g,W,V,glass);isiklar(V,g,-2.13,1.35,.32,1.45,1.2);V.len=3.6;V.wid=2.1;V.spd0=V.spd=7.5}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.visible=false;scene.add(g);return V}
 /* İstanbul taksisi: sarı sedan, tavanda yeşil yanan TAKSİ lambası; arka camda taksicilerin gerçekte yazdığı vefa yazısı ve küçük ay yıldız */
 function taksiSus(g,V){const tr=L==='tr';
@@ -112,6 +120,12 @@ function taksiSus(g,V){const tr=L==='tr';
   const sat=tr?['ŞEHİT AİLELERİ','VE GAZİLERE','ÜCRETSİZDİR']:["FREE FOR MARTYRS'",'FAMILIES','AND VETERANS'];sat.forEach((t,k)=>q.fillText(t,w/2,94+k*42))});
  const m=camP(g,[.66,1.43],[1.39,1.03],1.5,new THREE.MeshBasicMaterial({map:yz,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));m.position.multiplyScalar(1);m.renderOrder=2;
  V.taksi=1;V.spd0=V.spd=20+Math.random()*3}
+function makeTraktor(g,W,V,glass){
+  const rd=P('#b52417',{shininess:55});prof([[-2.05,.85],[-2.1,1.45],[-1.9,1.62],[-.3,1.66],[-.2,1.0],[-.6,.85]],1.0,rd,g,.06).userData.paint=false;addBox(.9,.5,.08,MAT.dark,0,1.25,-2.11,g);for(let k=0;k<6;k++)addBox(.92,.04,.09,MAT.chrome,0,1.05+k*.08,-2.12,g);
+  const kb=new THREE.Group();kb.position.set(0,1.55,.35);g.add(kb);for(const x of[-.62,.62])for(const z of[-.55,.55])addBox(.06,1.3,.06,MAT.dark,x,.75,z,kb);addBox(1.38,.08,1.28,rd,0,1.42,0,kb);addBox(1.2,.9,.04,glass,0,.85,-.56,kb);addBox(.4,.1,.4,MAT.dark,0,.2,.15,kb);
+  for(const s of[1,-1]){const f=addBox(.55,.08,1.3,rd,s*.96,1.98,.65,g);f.rotation.z=s*.1}addCyl(.07,.07,1.2,8,MAT.dark,.35,2.25,-1.25,g);
+  wheel(.85,.48,.95,.85,.7,g,W);wheel(.85,.48,-.95,.85,.7,g,W);wheel(.48,.26,.72,.48,-1.45,g,W);V.FW.push(W[W.length-1]);wheel(.48,.26,-.72,.48,-1.45,g,W);V.FW.push(W[W.length-1]);
+  }
 makeVeh=makeVeh2;
 // tekerlek: yuvarlatılmış lastik (lathe) + jant kapağı dokusu (5 kollu), geometri önbellekli
 const WG={};let JT=null,JM=null,TM=null;

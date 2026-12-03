@@ -828,7 +828,7 @@ function makeVeh(type){const g=new THREE.Group();g.userData.dinamik=1;g.rotation
  else{const rd=P('#b52417',{shininess:50});addBox(1.2,.9,2.6,rd,0,1.3,-.4,g);addBox(1.1,1.4,1.2,rd,0,2.3,.5,g);addBox(1.12,1,1.1,MAT.glass,0,2.4,.5,g);wheel(.85,.45,.95,.85,.7,g,W);wheel(.85,.45,-.95,.85,.7,g,W);wheel(.45,.25,.7,.45,-1.4,g,W);wheel(.45,.25,-.7,.45,-1.4,g,W);addCyl(.06,.06,1.2,6,MAT.dark,.4,2.6,-1.2,g);len=3.6;wid=2.1;spd=7}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.visible=false;scene.add(g);return{g,W,type,len,wid,spd0:spd,spd:spd,i:0,dir:1,off:0,on:false,brake:false,honk:0,crashT:0}}
 let ESC=null,ESC2=null;
-function setupTraffic(){if(TRAF.length)return;/* rüzgâr sahası yollarında servis aracı (doblo) ve saha ekibi SUV'u da gerçek trafiğin parçası */for(const t of['oto','dolmus','otobus','pikap','oto','tir','oto','traktor','doblo','ekip','taksi'])TRAF.push(makeVeh(t));
+function setupTraffic(){if(TRAF.length)return;/* rüzgâr sahası yollarında servis aracı (doblo) ve saha ekibi SUV'u da gerçek trafiğin parçası */for(const t of['oto','dolmus','otobus','pikap','oto','tir','oto','traktor','doblo','ekip','taksi','kar','hasat'])TRAF.push(makeVeh(t));
  // eskort aracı: geniş/ağır yükün önünde, tepe lambası ve GENİŞ YÜK levhası
 ESC=mkEsc();ESC2=mkEsc();POL=mkPol()}
 // eskort aracı: tepe lambası ve GENİŞ YÜK levhası (önde; uzun yükte arkada da bir tane)
@@ -1869,7 +1869,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 </script>
 <script src="js/bolgeler.js"></script>
 <script src="js/genis.js"></script>
-<script src="js/araclar.js?v=5"></script>
+<script src="js/araclar.js?v=6"></script>
 <script src="js/firma.js"></script>
 <script src="js/etut.js"></script>
 <script src="js/santiye.js"></script>
@@ -1880,7 +1880,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/surucu.js?v=2"></script>
 <script src="js/bayrak.js?v=2"></script>
 <script src="js/duvar.js?v=2"></script>
-<script src="js/yasam.js?v=1"></script>
+<script src="js/yasam.js?v=2"></script>
 <script src="js/tesis.js?v=2"></script>
 <script src="js/kisa.js?v=2"></script>
 <script src="js/kati.js"></script>
