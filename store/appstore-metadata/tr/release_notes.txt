@@ -1,10 +1,7 @@
-1.2.0:
-- Acil görevler: kariyerde ara sıra tır yerine başka bir araçla rüzgâr sahasına yetişirsin. Servis aracıyla arızalı türbine yedek parça, jandarma pikabıyla kablo hırsızlığı ihbarı, 112 ambulansıyla türbinde iş kazası, arazözle türbin dibindeki çalı yangını (su topuyla söndürülür), saha ekibi SUV'uyla saha müdürü, devreye alma mühendisi, İSG uzmanı ve teknisyeni denetime götürme.
-- Siren: jandarma, ambulans ve itfaiyede siren açıkken karşıdan gelenler sağa çeker, hız uyarısı ve radar cezası gelmez. Sireni kapatınca kurallar herkes gibi.
-- Sürüş yardımcıları bütün araçlarda: şerit takip, hız sabitleyici ve hız sınırlayıcı. İsteyen kapatıp elle sürer.
-- Yol boyunca camiler ve dalgalanan Türk bayrakları: köy meydanlarında, dinlenme tesisi ve kantar girişinde, saha girişinde ve tepelerde.
-- Rüzgâr sahası yollarında servis aracı ve saha SUV'u trafikte.
-- Uyarılar dikey ekranda görev çubuğunun yerinde, aracı kapatmaz.
-- Kısa sefer: limandan çıkış ve sahaya tırmanış sürülür, aradaki gerçek yol "yol aktarması" ekranında gerçek km, süre, motorin ve takografla geçilir. Ayarlar › Sefer uzunluğu › Tam ile bütün yolu sürebilirsin.
-- Yol üstünde akaryakıt istasyonları, bölgenin yemeğiyle köfte ve menemen lokantaları, araç muayene istasyonu.
-- Servis aracı ve saha SUV'u yeni gövdeleriyle; camiler ve bayraklar araziye kaideyle oturur.
+1.2.1:
+- Yol kenarı hayatı: köy girişinde günün takvimine göre pankart (Ramazan'da "Ramazanınız mübarek olsun", bayramlarda bayram tebriği, millî günlerde kutlama), köy evlerinde bakkal, market, fırın, kasap, manav, berber, kahvehane ve eczane tabelaları.
+- Kahvehane önünde tavla oynayıp çay içen köylüler, yol kenarında çay ocağı.
+- Çiftçi tezgâhları, bölgenin gerçek ürünleriyle: Sivas ve Kapadokya'da patates soğan, Karadeniz'de taze fındık, Hatay'da nar, Ege'de incir, Çanakkale'de Ezine peyniri. Yol kenarında satılık odun.
+- Köy evlerinin duvarlarında "Şehitler ölmez, vatan bölünmez", "Ne mutlu Türküm diyene" gibi yazılar; cami duvarlarında pankart.
+- Trafikte İstanbul taksisi (arka camında "Şehit aileleri ve gazilere ücretsizdir"), karlı havada kar küreme aracı, hasat mevsiminde balyalı traktör.
+- Trafikteki araçların camları artık görünüyor.

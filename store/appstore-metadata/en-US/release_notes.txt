@@ -1,10 +1,7 @@
-1.2.0:
-- Emergency missions: now and then in career you race to the wind farm in another vehicle instead of the truck. A spare part to a broken turbine in the service van, a cable theft report in the gendarmerie pickup, a work accident at a turbine in the 112 ambulance, a scrub fire at the foot of a turbine in the fire truck (put out with the water cannon), and the site manager, commissioning engineer, HSE specialist and technician to an inspection in the site team SUV.
-- Siren: with the siren on in the gendarmerie, ambulance and fire truck, oncoming traffic pulls over and no speed warnings or camera fines apply. Switch it off and the rules apply as for everyone.
-- Driver assists in every vehicle: lane keeping, cruise control and speed limiter. Switch them off to drive by hand.
-- Mosques and waving Turkish flags along the road: in village squares, at rest area and weighbridge entrances, at the site gate and on hilltops.
-- Service vans and site SUVs in traffic on the wind farm roads.
-- In portrait, warnings take the objective bar's place and no longer cover the vehicle.
-- Short trips: you drive out of the port and up to the site, and the real road in between is covered on a road transfer screen with real distance, time, diesel and tachograph. Settings › Trip length › Full lets you drive all of it.
-- Fuel stations, diners serving the region's dishes and a vehicle inspection station along the road.
-- New bodies for the service van and the site SUV; mosques and flags sit on stone footings on sloping ground.
+1.2.1:
+- Roadside life: village entrance banners that follow the real calendar (Ramadan greetings, Eid greetings, national days), shop signs on village houses: grocery, market, bakery, butcher, greengrocer, barber, tea house and pharmacy.
+- Villagers playing backgammon and drinking tea outside the tea house, and a roadside tea stall.
+- Farm stands with each region's real produce: potatoes and onions in Sivas and Cappadocia, fresh hazelnuts on the Black Sea, pomegranates in Hatay, figs in the Aegean, Ezine cheese in Canakkale. Firewood for sale by the road.
+- Painted wall slogans on village houses and banners on mosque walls.
+- New traffic: Istanbul taxi ("free for martyrs' families and veterans" on its rear window), snow plough in snowy weather, tractor with hay bales at harvest time.
+- Traffic vehicle windows are now visible.
