@@ -106,9 +106,9 @@ function makeVeh2(type){const g=new THREE.Group();g.rotation.order='YXZ';const W
   const rm=new THREE.Group();rm.position.z=1.6;g.add(rm);addBox(.08,.08,1.0,MAT.dark,0,.7,.4,rm);const yes=P('#3d6b3a',{shininess:20});addBox(2.2,.12,4.2,P('#7a5a32',{shininess:8}),0,.95,3.0,rm);
   for(const x of[-1.1,1.1])addBox(.06,.5,4.2,yes,x,1.25,3.0,rm);addBox(2.2,.5,.06,yes,0,1.25,5.1,rm);wheel(.52,.3,1.25,.52,3.0,rm,W);wheel(.52,.3,-1.25,.52,3.0,rm,W);
   const bal=P('#d8b45a',{shininess:6});for(let y=0;y<3;y++)for(let k=0;k<(y===2?3:4);k++)for(const x of[-.52,.52]){const b=addBox(1.0,.48,.95,bal,x,1.26+y*.49,1.35+k*1.0+(y===2?.5:0),rm);b.rotation.y=(hash2(k,y)-.5)*.06}
-  isiklar(V,g,-2.13,6.8,.32,1.45,1.0);V.len=8.8;V.wid=2.3;V.spd0=V.spd=7}
+  isiklar(V,g,-2.15,6.8,.26,1.34,1.0);V.len=8.8;V.wid=2.3;V.spd0=V.spd=7}
  else{ // traktör (kırmızı, arkası römorklu değil)
-  makeTraktor(g,W,V,glass);isiklar(V,g,-2.13,1.35,.32,1.45,1.2);V.len=3.6;V.wid=2.1;V.spd0=V.spd=7.5}
+  makeTraktor(g,W,V,glass);isiklar(V,g,-2.15,1.37,.26,1.34,1.2);V.len=3.6;V.wid=2.1;V.spd0=V.spd=7.5}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.visible=false;scene.add(g);return V}
 /* İstanbul taksisi: sarı sedan, tavanda yeşil yanan TAKSİ lambası; arka camda taksicilerin gerçekte yazdığı vefa yazısı ve küçük ay yıldız */
 function taksiSus(g,V){const tr=L==='tr';
@@ -120,11 +120,31 @@ function taksiSus(g,V){const tr=L==='tr';
   const sat=tr?['ŞEHİT AİLELERİ','VE GAZİLERE','ÜCRETSİZDİR']:["FREE FOR MARTYRS'",'FAMILIES','AND VETERANS'];sat.forEach((t,k)=>q.fillText(t,w/2,94+k*42))});
  const m=camP(g,[.66,1.43],[1.39,1.03],1.5,new THREE.MeshBasicMaterial({map:yz,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));m.position.multiplyScalar(1);m.renderOrder=2;
  V.taksi=1;V.spd0=V.spd=20+Math.random()*3}
+/* Klasik kırmızı Türk traktörü (köylerin 1970'lerden beri bildiği iki çeker biçim; marka adı ve logosu yok, HUKUK kural 4).
+   Gerçeğe yakın ölçü: boy ≈3,6 m, dingil arası 2,1 m, arka lastik ≈1,56 m, ön lastik ≈0,8 m. Kırmızı kaput ve çamurluk,
+   gri motor ve şanzıman gövdesi, ön ağırlıklar, dik egzoz, hava filtresi kabı, açık oturak ve dört direkli güneşlik. */
 function makeTraktor(g,W,V,glass){
-  const rd=P('#b52417',{shininess:55});prof([[-2.05,.85],[-2.1,1.45],[-1.9,1.62],[-.3,1.66],[-.2,1.0],[-.6,.85]],1.0,rd,g,.06).userData.paint=false;addBox(.9,.5,.08,MAT.dark,0,1.25,-2.11,g);for(let k=0;k<6;k++)addBox(.92,.04,.09,MAT.chrome,0,1.05+k*.08,-2.12,g);
-  const kb=new THREE.Group();kb.position.set(0,1.55,.35);g.add(kb);for(const x of[-.62,.62])for(const z of[-.55,.55])addBox(.06,1.3,.06,MAT.dark,x,.75,z,kb);addBox(1.38,.08,1.28,rd,0,1.42,0,kb);addBox(1.2,.9,.04,glass,0,.85,-.56,kb);addBox(.4,.1,.4,MAT.dark,0,.2,.15,kb);
-  for(const s of[1,-1]){const f=addBox(.55,.08,1.3,rd,s*.96,1.98,.65,g);f.rotation.z=s*.1}addCyl(.07,.07,1.2,8,MAT.dark,.35,2.25,-1.25,g);
-  wheel(.85,.48,.95,.85,.7,g,W);wheel(.85,.48,-.95,.85,.7,g,W);wheel(.48,.26,.72,.48,-1.45,g,W);V.FW.push(W[W.length-1]);wheel(.48,.26,-.72,.48,-1.45,g,W);V.FW.push(W[W.length-1]);
+  const rd=P('#c3261a',{shininess:70,specular:0x553333}),gr=P('#8d9296',{shininess:45}),dk=MAT.dark;
+  const kp=prof([[-2.12,.95],[-2.17,1.40],[-2.02,1.53],[-.36,1.60],[-.30,.95]],.80,rd,g,.05);kp.userData.paint=false;
+  addBox(.64,.44,1.85,gr,0,.76,-1.17,g);addBox(.74,.58,1.05,gr,0,.80,.18,g);addBox(.70,.32,.5,gr,0,.86,.85,g);
+  /* ön ızgara: siyah zemin, krom çubuklar */addBox(.66,.44,.05,dk,0,1.18,-2.19,g);for(let k=0;k<5;k++)addBox(.62,.03,.06,MAT.chrome,0,1.02+k*.08,-2.2,g);
+  /* ön dingil ve ağırlıklar */addBox(1.5,.12,.16,dk,0,.48,-1.45,g);addBox(.3,.3,.3,gr,0,.62,-2.2,g);const ag=P('#4b5054',{shininess:25});for(let k=0;k<5;k++)addBox(.78,.26,.065,ag,0,.64,-2.33-k*.075,g);
+  /* dik egzoz (susturucu + boru) ve hava filtresi kabı */addCyl(.075,.075,.42,10,dk,.27,1.78,-.78,g);addCyl(.045,.045,.62,8,dk,.27,2.3,-.78,g);addCyl(.06,.045,.06,8,MAT.chrome,.27,2.62,-.78,g);
+  addCyl(.09,.07,.2,10,dk,-.25,1.72,-1.05,g);addCyl(.03,.03,.14,6,dk,-.25,1.66,-1.05,g);
+  /* torpido, direksiyon, oturak */addBox(.5,.32,.12,dk,0,1.66,-.28,g);const kl=addCyl(.03,.03,.5,6,dk,0,1.78,-.12,g);kl.rotation.x=-.6;
+  const dr=new THREE.Mesh(new THREE.TorusGeometry(.19,.022,6,18),dk);dr.position.set(0,1.98,.03);dr.rotation.x=-1.0;g.add(dr);
+  addBox(.48,.08,.42,dk,0,1.34,.62,g);addBox(.46,.36,.07,dk,0,1.55,.84,g);addBox(.8,.05,.9,P('#3a3d40'),0,1.1,.3,g);
+  /* arka çamurluklar: tekerin üstünü saran yarım silindir + üst tabla */
+  const cg=new THREE.CylinderGeometry(.93,.93,.54,20,1,true,.25,Math.PI-.55);cg.rotateZ(Math.PI/2);
+  for(const s of[1,-1]){const c=new THREE.Mesh(cg,rd.clone());c.material.side=THREE.DoubleSide;c.position.set(s*.95,.82,.65);c.castShadow=true;g.add(c);addBox(.12,.06,.75,rd,s*.62,1.12,.55,g);addBox(.03,.3,.8,rd,s*.68,.98,.6,g)}
+  /* arka panel (stop lambaları), çeki demiri */addBox(.86,.3,.08,rd,0,1.2,1.32,g);addBox(.24,.08,.4,dk,0,.55,1.3,g);
+  /* güneşlik: dört direk, kırmızı-beyaz tavan */
+  for(const x of[-.66,.66]){addBox(.05,1.36,.05,dk,x,1.82,1.08,g);addBox(.05,1.36,.05,dk,x,1.82,-.12,g)}
+  addBox(1.46,.05,1.5,rd,0,2.52,.48,g);addBox(1.48,.06,.12,P('#efefea'),0,2.52,-.29,g);addBox(1.48,.06,.12,P('#efefea'),0,2.52,1.25,g);
+  /* tekerler: arka 1,56 m, ön 0,8 m; arka lastikte V tırnaklar */
+  const lg=new THREE.BoxGeometry(.24,.06,.1),lm=new THREE.MeshStandardMaterial({color:0x17181a,roughness:.95});
+  for(const s of[1,-1]){const w=wheel(.78,.46,s*.95,.78,.65,g,W);for(let i=0;i<18;i++){const a=i/18*Math.PI*2;for(const h of[1,-1]){const t=new THREE.Mesh(lg,lm);t.position.set(h*.11,Math.cos(a)*.775,Math.sin(a)*.775);t.rotation.set(a,h*.45,0,'XYZ');w.add(t)}}}
+  wheel(.40,.2,.72,.40,-1.45,g,W);V.FW.push(W[W.length-1]);wheel(.40,.2,-.72,.40,-1.45,g,W);V.FW.push(W[W.length-1]);
   }
 makeVeh=makeVeh2;
 // tekerlek: yuvarlatılmış lastik (lathe) + jant kapağı dokusu (5 kollu), geometri önbellekli
