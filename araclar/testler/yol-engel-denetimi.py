@@ -2,7 +2,7 @@
 import os,sys
 from playwright.sync_api import sync_playwright
 KOK='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','www','index.html'))
-REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya').split(',')
+REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya,bolu').split(',')
 J="""(()=>{katiDunyaKur();const dsm=ROADLEN/(NS-1);const bad=[];const ch=(nm,x,z)=>{for(const dy of[1,2.4]){const e=katiDunyaVar(x,getH(x,z)+dy,z);if(e){bad.push(nm+' '+e.tip+' '+e.boy.join('x'));return}}};
  for(let i=2;i<NS-2;i++)for(const off of[LANE,0,-LANE]){const p=sideAt(i,off);ch('yol'+i,p.x,p.z)}
  const cep=(nm,ri,off)=>{for(let d=-50;d<=14;d++){const i=Math.round(ri+d/dsm);const k=Math.max(0,Math.min(1,(d+45)/40));const o=LANE+(off-LANE)*k;for(const w of[-1.3,0,1.3]){const p=sideAt(i,o+w);ch(nm+d,p.x,p.z)}}};

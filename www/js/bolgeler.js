@@ -14,13 +14,17 @@ Object.assign(REGIONS,{
   amp:130,rid:22,climb:.08,coastW:20,sea:0x1d4c66,fee:1.22,snow:1,snowLine:115,tea:1,fog:1,cols:{g1:'#4f7d3a',g2:'#2f5a26',dry:'#7d8a55',rock:'#6f6d68'}},
  kapadokya:{rota:'kapadokya',name:{tr:'Kapadokya',en:'Cappadocia'},from:{tr:'Mersin Limanı',en:'Mersin Port'},to:{tr:'Niğde-Kayseri Yaylası',en:'Niğde-Kayseri Plateau'},
   rp:[[0,40],[0,-80],[60,-210],[170,-290],[300,-330],[400,-430],[430,-570],[380,-700],[430,-830],[540,-890],[620,-1010],[600,-1150],[660,-1280],[700,-1420]],
-  amp:50,rid:10,climb:.06,coastW:18,sea:0x1f6d8a,fee:1.2,snow:1,snowLine:62,peri:1,cols:{g1:'#9a9a5c',g2:'#78794a',dry:'#c7b383',rock:'#c9b08a'}}});
-REG_KEYS.push('canakkale','hatay','karadeniz','kapadokya');
-Object.assign(RES,{canakkale:{tr:'Biga RES',en:'Biga Wind Farm'},hatay:{tr:'Belen RES',en:'Belen Wind Farm'},karadeniz:{tr:'Çaykara RES',en:'Çaykara Wind Farm'},kapadokya:{tr:'Niğde-Kayseri RES',en:'Niğde-Kayseri Wind Farm'}});
-Object.assign(INV,{canakkale:['Daşiç Enerji','Konsa Enerji'],hatay:['Rişgü Enerji','Nafi Enerji'],karadeniz:['Yonkal Enerji','Danor Enerji'],kapadokya:['Jisanerya','Göçesen Enerji']});
-if(typeof REAL_KM!=='undefined')Object.assign(REAL_KM,{sivas:30,marmara:14,ege:27,trakya:40,canakkale:17,hatay:23,karadeniz:30,kapadokya:30});
+  amp:50,rid:10,climb:.06,coastW:18,sea:0x1f6d8a,fee:1.2,snow:1,snowLine:62,peri:1,cols:{g1:'#9a9a5c',g2:'#78794a',dry:'#c7b383',rock:'#c9b08a'}},
+ /* 1.3: Ankara–İstanbul Otoyolu. Derince Limanı (Kocaeli) → D-100 → Anadolu Otoyolu (Sakarya, Düzce, Bolu Dağı) → Gerede → D-100 → Çerkeş RES (Çankırı; Dikenli Köyü üstündeki sırt, 1.900 m) */
+ bolu:{rota:'bolu',name:{tr:'Ankara–İstanbul Otoyolu',en:'Ankara–Istanbul Motorway'},from:{tr:'Derince Limanı',en:'Derince Port'},to:{tr:'Çerkeş Sırtı',en:'Çerkeş Ridge'},
+  rp:[[0,40],[0,-80],[60,-210],[170,-290],[300,-330],[400,-430],[430,-570],[380,-700],[430,-830],[540,-890],[620,-1010],[600,-1150],[660,-1280],[700,-1420]],
+  amp:110,rid:20,climb:.07,coastW:18,sea:0x235a74,fee:1.24,snow:1,snowLine:150,molaF:.2,kantarF:.1,cols:{g1:'#6f8a4a',g2:'#3f5f2e',dry:'#9c9360',rock:'#7b7670'}}});
+REG_KEYS.push('canakkale','hatay','karadeniz','kapadokya','bolu');
+Object.assign(RES,{canakkale:{tr:'Biga RES',en:'Biga Wind Farm'},hatay:{tr:'Belen RES',en:'Belen Wind Farm'},karadeniz:{tr:'Çaykara RES',en:'Çaykara Wind Farm'},kapadokya:{tr:'Niğde-Kayseri RES',en:'Niğde-Kayseri Wind Farm'},bolu:{tr:'Çerkeş RES',en:'Çerkeş Wind Farm'}});
+Object.assign(INV,{canakkale:['Daşiç Enerji','Konsa Enerji'],hatay:['Rişgü Enerji','Nafi Enerji'],karadeniz:['Yonkal Enerji','Danor Enerji'],kapadokya:['Jisanerya','Göçesen Enerji'],bolu:['Gizcan Enerji','Lurzo Enerji']});
+if(typeof REAL_KM!=='undefined')Object.assign(REAL_KM,{sivas:30,marmara:14,ege:27,trakya:40,canakkale:17,hatay:23,karadeniz:30,kapadokya:30,bolu:30});
 /* iki ayaklı seferde kar çizgisi gişenin hemen üstünde: liman ayağı (sahil) karsız, yayla ayağı karlı */
-for(const k of['sivas','karadeniz','kapadokya']){const R=REGIONS[k];if(!R||!R.snow)continue;const s0=R.snowLine;Object.defineProperty(R,'snowLine',{get(){const r=window.ROTA&&R.rota&&ROTA.yol(R.rota);return r&&r.ara?Math.max(s0,r.ara.h+12):s0},configurable:true})}
+for(const k of['sivas','karadeniz','kapadokya','bolu']){const R=REGIONS[k];if(!R||!R.snow)continue;const s0=R.snowLine;Object.defineProperty(R,'snowLine',{get(){const r=window.ROTA&&R.rota&&ROTA.yol(R.rota);return r&&r.ara?Math.max(s0,r.ara.h+12):s0},configurable:true})}
 if(typeof DUZ_REG!=='undefined')Object.assign(DUZ_REG,{hatay:.6,karadeniz:.7});
 // Belen geçidi meşhur rüzgârı: kanatta limanda bekleme olasılığı yüksek
 const _wh=windHoldOf;windHoldOf=function(j){if(j.type==='kanat'&&j.reg==='hatay'){const h=hash2(j.n,913);return h<.4?Math.round(16+hash2(j.n,57)*5):0}return _wh(j)};

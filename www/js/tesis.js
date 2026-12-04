@@ -14,7 +14,8 @@ const YAKIT={PETU:{c1:'#0f6e74',c2:'#ffffff',c3:'#f2b134'},LESKO:{c1:'#2f8a3e',c
 const BOLGE={trakya:['PELTA','KÖFTECİ SUFYA',['Tekirdağ Köftesi','Tekirdag Meatballs']],marmara:['LESKO','AKÇALLI MENEMEN',['Menemen · Kahvaltı','Menemen · Breakfast']],
  ege:['TEMİZAT','KÖFTECİ SUFYA',['İzmir Köfte · Söğüş','Izmir Kofte']],canakkale:['PETU','AKÇALLI MENEMEN',['Peynir Helvası · Kahvaltı','Cheese Halva · Breakfast']],
  karadeniz:['FİSOPET','YAYLA SOFRASI',['Kuymak · Pide','Kuymak · Pide']],sivas:['KOYLU','KÖFTECİ SUFYA',['Sivas Köftesi','Sivas Kofte']],
- kapadokya:['PELTA','KAYA SOFRASI',['Testi Kebabı','Pottery Kebab']],hatay:['LESKO','ANTAKYA SOFRASI',['Künefe · Tepsi Kebabı','Kunefe · Tray Kebab']]};
+ kapadokya:['PELTA','KAYA SOFRASI',['Testi Kebabı','Pottery Kebab']],hatay:['LESKO','ANTAKYA SOFRASI',['Künefe · Tepsi Kebabı','Kunefe · Tray Kebab']],
+ bolu:['PETU','YAYLA SOFRASI',['Mengen Pilavı · Kuzu','Mengen Pilaf · Lamb']]};
 const LOKC={'KÖFTECİ SUFYA':'#b8322a','AKÇALLI MENEMEN':'#d9681c','YAYLA SOFRASI':'#2f6b3a','KAYA SOFRASI':'#8a5a2b','ANTAKYA SOFRASI':'#7a2d52'};
 const bol=()=>BOLGE[REG]||BOLGE.sivas;
 function marka(){const b=bol(),y=YAKIT[b[0]];return Object.assign({ad:b[0]},y,{lok:b[1]+' · '+b[2][tr()?0:1],lokC:LOKC[b[1]]||'#1d5aa6'})}

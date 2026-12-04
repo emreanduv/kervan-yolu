@@ -3,7 +3,7 @@
 import os,sys,json
 from playwright.sync_api import sync_playwright
 KOK='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','www','index.html'))
-REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya').split(',')
+REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya,bolu').split(',')
 J="""(()=>{const out=[];const v=new THREE.Vector3();scene.updateMatrixWorld(true);
  scene.traverse(o=>{if(!o.isMesh||!o.geometry||o.geometry.type!=='TubeGeometry'||!o.geometry.parameters.path)return;let vis=true;for(let q=o;q;q=q.parent)if(!q.visible){vis=false;break}
   const P=o.geometry.parameters.path.getPoints(60);let mn=1e9,at=-1;for(const p of P){v.copy(p).applyMatrix4(o.matrixWorld);let bi=0,bd=1e9;for(let i=1;i<NS-1;i++){const d=(RS[i].x-v.x)**2+(RS[i].z-v.z)**2;if(d<bd){bd=d;bi=i}}

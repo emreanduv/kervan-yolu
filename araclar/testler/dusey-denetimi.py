@@ -8,7 +8,7 @@
 import os,sys
 from playwright.sync_api import sync_playwright
 KOK='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','www','index.html'))
-REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya').split(',')
+REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya,bolu').split(',')
 TIPLER=['kule','kanat','kanat80','nasel','hub','aktarma','ankraj','konteyner','raf','kasa']
 J="""((tip)=>{const t=tip==='kanat80'?'kanat':tip;const job=G.job;const sj={type:job.type,kl80:job.kl80};job.type=t;job.kl80=tip==='kanat80';G.lifter=false;G.bl=0;
  for(const k in CARGO)CARGO[k].visible=false;crates.forEach(c=>{if(c.parent===trailer.g)scene.add(c);c.visible=false});

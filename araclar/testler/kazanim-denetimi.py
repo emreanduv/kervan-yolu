@@ -21,7 +21,7 @@
 import os,sys,json
 from playwright.sync_api import sync_playwright
 KOK='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','www','index.html'))
-REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya').split(',')
+REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya,bolu').split(',')
 FOTO=os.environ.get('KAZANIM_FOTO','/tmp/kazanim');os.makedirs(FOTO,exist_ok=True)
 J=r"""(async()=>{const uyu=ms=>new Promise(r=>setTimeout(r,ms));const R={};const ds=ROADLEN/(NS-1);
  /* K1 kapı */

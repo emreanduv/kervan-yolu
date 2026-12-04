@@ -1,3 +1,8 @@
+1.3.0:
+- Yeni bölge: Ankara–İstanbul Otoyolu. Kanadı Derince Limanı'nda (Kocaeli) al, İzmit körfezi kıyısından çık, Anadolu Otoyolu'yla Sakarya, Düzce, Bolu Dağı ve Gerede'den geçerek Çerkeş'teki rüzgâr sahasına, 1.900 metrelik sırta tırman. Yol, arazi, köyler ve sahadaki rüzgâr türbinleri gerçek veriden; kışın zincir tak.
+- Santral kuruluyor: her bölgede üç türbinlik ilk faz. Temel çukuruna ankraj kafesi, kule, nasel, göbek ve kanatlar; biten türbin kendi vinç platformuna ve saha yoluna geçer, sıradaki temel kazılır. İlk türbin bitince trafo merkezi enerji nakil hattıyla şebekeye bağlanır, üç türbin bitince Bakanlık geçici kabulü ve santral işletmede.
+- Trafikteki traktör artık köylerimizin klasik kırmızı traktörü: güneşlik, ön ağırlık, dik egzoz, tırnaklı arka lastikler. Öneren oyuncumuza teşekkür ederiz.
+
 1.2.2:
 - Türk bayrağı oyundaki her yerde 2893 sayılı Türk Bayrağı Kanunu'ndaki ölçülerle çiziliyor: ay ve yıldızın yeri ve büyüklüğü, gönder yanındaki beyaz şerit (uçkurluk). Bunu bize yazan oyuncumuza teşekkür ederiz.
 

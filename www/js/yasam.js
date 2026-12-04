@@ -50,6 +50,7 @@ const URUN={trakya:[['SATILIK PATATES SOĞAN','POTATOES & ONIONS',['#b08a52','#c
  karadeniz:[['TAZE FINDIK','FRESH HAZELNUTS',['#8a5a2b','#a8743a']],['KÖY TEREYAĞI','VILLAGE BUTTER',['#f2dc8a']]],
  sivas:[['SATILIK PATATES SOĞAN','POTATOES & ONIONS',['#b08a52','#8b3a62']],['KÖY YUMURTASI','FARM EGGS',['#f1e6cf','#d9b88a']]],
  kapadokya:[['SATILIK PATATES SOĞAN','POTATOES & ONIONS',['#b08a52','#c99a5a']],['ÜZÜM PEKMEZİ','GRAPE MOLASSES',['#4a1f14']]],
+ bolu:[['KÖY TEREYAĞI','VILLAGE BUTTER',['#f2dc8a']],['KÖY YUMURTASI','FARM EGGS',['#f1e6cf','#d9b88a']]],
  hatay:[['TAZE NAR','FRESH POMEGRANATES',['#a3172b','#c0283a']],['DEFNE SABUNU','LAUREL SOAP',['#7d8a3a']]]};
 function kartonDoku(t1,t2){const key='k'+t1+t2;if(DK[key])return DK[key];return DK[key]=ctex(512,256,(q,w,h)=>{q.fillStyle='#c8a26a';q.fillRect(0,0,w,h);q.fillStyle='rgba(120,80,40,.25)';for(let i=0;i<14;i++)q.fillRect(0,i*19,w,2);
  q.fillStyle='#1a1a1a';q.textAlign='center';q.save();q.translate(w/2,h/2);q.rotate(-.04);const f=s=>`italic 800 ${s}px "Barlow Condensed",sans-serif`;
@@ -135,7 +136,7 @@ function kur(){for(const o of KUR)scene.remove(o);KUR=[];if(typeof RS==='undefin
  const U=URUN[REG]||URUN.sivas;const tz=[];for(let f=.18;f<.9&&tz.length<3;f+=.035){const i=Math.round(NS*f);if(tesisYakin(i)||!duzMu(i)||tz.some(j=>Math.abs(j-i)*ds<2000))continue;
   for(const off of[11,-11,13,-13]){const p=sideAt(i,off);if(!uygun(p.x,p.z,10))continue;tezgah(i,off,U[tz.length%U.length]);tz.push(i);break}}
  /* çay ocağı (1) ve satılık odun (karlı/dağlık bölgede 2, ötekilerde 1): tezgâhlardan da uzak */
- const odunN=(RG()&&RG().snow)||['karadeniz','sivas','kapadokya'].includes(REG)?2:1;const ek=[];let cay=0,od=0;
+ const odunN=(RG()&&RG().snow)||['karadeniz','sivas','kapadokya','bolu'].includes(REG)?2:1;const ek=[];let cay=0,od=0;
  for(let f=.12;f<.92&&(cay<1||od<odunN);f+=.027){const i=Math.round(NS*f);if(tesisYakin(i)||!duzMu(i)||tz.concat(ek).some(j=>Math.abs(j-i)*ds<900))continue;
   for(const off of[12,-12,14,-14]){const p=sideAt(i,off);if(!uygun(p.x,p.z,10))continue;if(cay<1){cayOcagi(i,off);cay++}else{odun(i,off);od++}ek.push(i);break}}}
 if(typeof window.parcaAdim==='function'){const _pa=window.parcaAdim;window.parcaAdim=function(ti){_pa(ti);for(const m of KUR){const i0=m.userData.parca;if(i0==null)continue;const v=ti>i0-700&&ti<i0+1200;if(m.visible!==v)m.visible=v}}}

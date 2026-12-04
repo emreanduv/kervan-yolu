@@ -4,7 +4,7 @@
 import asyncio,sys,os
 from playwright.async_api import async_playwright
 K='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','www','index.html'))
-BOL=sys.argv[1].split(',') if len(sys.argv)>1 else ['trakya','marmara','ege','canakkale','karadeniz','sivas','kapadokya','hatay']
+BOL=sys.argv[1].split(',') if len(sys.argv)>1 else ['trakya','marmara','ege','canakkale','karadeniz','sivas','kapadokya','hatay','bolu']
 HATA=[]
 async def main():
   async with async_playwright() as p:

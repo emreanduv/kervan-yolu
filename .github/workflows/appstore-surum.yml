@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "App Store sürümü (ör. 1.2.2)"
+        description: "App Store sürümü (ör. 1.3.0)"
         required: true
 env:
   ASC_KEY_ID: DJSHKK6T3P

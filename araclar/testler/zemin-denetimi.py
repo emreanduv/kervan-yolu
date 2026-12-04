@@ -4,7 +4,7 @@
 import os,sys
 from playwright.sync_api import sync_playwright
 KOK='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','www','index.html'))
-REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya').split(',')
+REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya,bolu').split(',')
 J="""(()=>{const rc=new THREE.Raycaster();rc.camera=camera;const out=[];const ex=new Set();for(const g of [truck.g,trailer.g])g.traverse(o=>ex.add(o));
  const obj=[];scene.traverse(o=>{if(!o.isMesh||ex.has(o)||!o.visible||(o.material&&o.material.transparent))return;for(let q=o;q;q=q.parent){if(q.userData&&(q.userData.dinamik||q.userData.gecirgen))return}if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);if(Math.max(b.max.x-b.min.x,b.max.z-b.min.z)>8&&(()=>{const lb=o.geometry.boundingBox;const d=[lb.max.x-lb.min.x,lb.max.y-lb.min.y,lb.max.z-lb.min.z].sort((a,c)=>c-a);return d[1]>1.5})()&&b.max.y-b.min.y<3)obj.push(o)/* sürüş yüzeyi: geniş ve yassı; bordür, ray sayılmaz */});
  const yokla=(x,z,lab)=>{const t=getH(x,z)+.2;rc.set(new THREE.Vector3(x,t+3,z),new THREE.Vector3(0,-1,0));rc.far=4;const h=rc.intersectObjects(obj,false).filter(q=>{const n=q.face&&q.face.normal.clone().transformDirection(q.object.matrixWorld);return n&&n.y>.85})[0];if(!h)return;const d=h.point.y-t;if(d>.1||d<-.35)out.push([lab,+d.toFixed(2),Math.round(x),Math.round(z)])};

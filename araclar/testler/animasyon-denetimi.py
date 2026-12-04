@@ -5,7 +5,7 @@
 import os,sys
 from playwright.sync_api import sync_playwright
 KOK='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','www','index.html'))
-REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya').split(',')
+REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya,bolu').split(',')
 ORT="""window.__yuzey=(root,haric)=>{const out=[];const B=new THREE.Box3(),v=new THREE.Vector3();root.updateWorldMatrix(true,true);root.traverseVisible(o=>{if(!o.isMesh||!o.geometry)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;
   for(const fx of[0,.5,1])for(const fy of[0,.5,1])for(const fz of[0,.5,1]){if(fx===.5&&fy===.5&&fz===.5)continue;v.set(b.min.x+(b.max.x-b.min.x)*fx,b.min.y+(b.max.y-b.min.y)*fy,b.min.z+(b.max.z-b.min.z)*fz).applyMatrix4(o.matrixWorld);
    const e=katiDunyaVar(v.x,v.y,v.z);if(e&&!haric(e.o)){out.push([e.tip||'?',e.boy&&e.boy.join('x'),+v.y.toFixed(1)]);return}}});return out};

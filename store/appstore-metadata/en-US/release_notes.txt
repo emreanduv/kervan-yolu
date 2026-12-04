@@ -1,3 +1,8 @@
+1.3.0:
+- New region: the Ankara-Istanbul Motorway. Pick up the blade at Derince Port (Kocaeli), leave along the Gulf of Izmit, take the Anatolian Motorway through Sakarya, Duzce, the Bolu Mountain and Gerede, then climb to the wind farm on the 1,900 m ridge at Cerkes. Road, terrain, villages and the wind turbines on site come from real data; fit snow chains in winter.
+- The wind farm is being built: a three-turbine first phase in every region. Anchor cage into the foundation pit, tower, nacelle, hub and blades; each finished turbine moves to its own crane pad and site road and the next foundation is dug. When the first turbine is done the substation is connected to the grid by an overhead line; after three turbines the Ministry grants provisional acceptance and the wind farm goes into operation.
+- The tractor in traffic is now the classic red village tractor: sun canopy, front weights, upright exhaust and lugged rear tyres. Thanks to the player who suggested it.
+
 1.2.2:
 - The Turkish flag is now drawn everywhere in the game to the exact proportions of the Turkish Flag Law No. 2893: the position and size of the crescent and star, and the white hoist band. Thanks to the player who pointed this out.
 

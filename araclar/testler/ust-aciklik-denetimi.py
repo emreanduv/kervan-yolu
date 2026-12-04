@@ -3,7 +3,7 @@
 import os,sys
 from playwright.sync_api import sync_playwright
 KOK='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','www','index.html'))
-REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya').split(',')
+REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya,bolu').split(',')
 MAXY="""(()=>{let m=0;const R={};const r=yolTepe(roadIdx(truck.v));for(const t in CARGO){for(const k in CARGO)CARGO[k].visible=false;CARGO[t].visible=true;const h=aracTepe()-r;R[t]=+h.toFixed(2);m=Math.max(m,h)}for(const k in CARGO)CARGO[k].visible=false;return [m,R]})()"""
 J="""((LIM)=>{const out=[];const B=new THREE.Box3(),v=new THREE.Vector3();scene.updateMatrixWorld(true);
  const surus=[];for(let i=2;i<NS-2;i+=1)for(const o of[-ZARF_YAN,-LANE,0,LANE,ZARF_YAN])surus.push(sideAt(i,o));

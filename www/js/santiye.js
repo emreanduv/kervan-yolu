@@ -10,6 +10,8 @@ const TRs={
  hzTz:'Eskort 1: Hemzemin geçit, tren geliyor, bariyerler iniyor. Dur çizgisinde bekle.',t_hzKapi:'Hemzemin geçit! Bariyer iniyor, dur çizgisinde bekle.',t_hzCeza:'Kapalı bariyerden geçtin! Hemzemin geçit cezası.',t_hzKaza:'Trene çok yakın geçtin! Yük sarsıldı.',t_hzAcik:'Bariyer kalktı, geçebilirsin.',k_hemzemin:'Hemzemin geçit cezası',
  manRing:'MANEVRA',a_man:'GERİ MANEVRA (ESKORT YÖNLENDİRİR)',t_manDur:'Manevra alanı: sahaya önce geri geri girilir. Mavi halkada dur.',manTz1:'Eskort 2: Geri gel… geri… direksiyon sola, yavaş.',manTz2:'Eskort 2: Dorse ucu temiz, gelmeye devam… dur!',t_manOk:'Manevra tamam, sahaya düz devam.',
  mtH:'MONTAJ',mtTxt:'Vinç segmenti kaldırıyor. GAZ\'a basılı tut, rüzgâr 12 m/s üstüne çıkarsa bırak.',mtRuz:'Rüzgâr {w} m/s',mtOk:'Montaj tamam: {p}',mtDur:'Rüzgâr sert! Kaldırma durdu, bekle.',mtAtla:'OPERATÖRE BIRAK',pKule:'kule {k}/4',pNasel:'nasel yerinde',pKanat:'kanat {k}/3',pTur:'türbin tamamlandı, rotor dönüyor!',k_montaj:'Montaj primi',mtH2:'VİNÇLE İNDİRME',mtTxtI:'Vinç yükü dorseden alıp istif sahasına indiriyor. GAZ\'a basılı tut, rüzgâr 12 m/s üstüne çıkarsa bırak.',mtTxtA:'Vinç ankraj kafesini temel çukuruna indiriyor. GAZ\'a basılı tut, rüzgâr 12 m/s üstüne çıkarsa bırak.',mtTxtH:'Vinç göbeği nasele kaldırıyor. GAZ\'a basılı tut, rüzgâr 12 m/s üstüne çıkarsa bırak.',mtOkI:'İndirme tamam: {p}',pIndir:'yük istif sahasında',pAnk:'ankraj kafesi temelde',pHub:'göbek nasele takıldı',k_indirme:'Vinçle indirme primi'};
+Object.assign(TRs,{sfTur:'türbin tamamlandı',sfSeb:'Şebeke bağlantısı tamam: ilk türbin trafo merkezinden şebekeye elektrik veriyor!',sfKabul:'GEÇİCİ KABUL: Bakanlık kabul heyeti santrali inceledi ve kabul etti. {r} işletmede!',sfYeni:'Sıradaki türbinin temeli kazıldı: önce ankraj kafesi, sonra kule.',
+ k_kabul:'Geçici kabul primi',k_sebeke:'Şebeke bağlantısı primi',lvH:'{r}',lvFaz:'1. FAZ · {n} TÜRBİN',lvTur:'Türbin {a}/{n}',lvSeb:'Şebeke: {d}',lvSebV:'bağlı',lvSebY:'bekliyor',lvIs:'İŞLETMEDE',lvYap:'YAPIM AŞAMASINDA',lvKabul:'Geçici kabul tamam'});
 const ENs={
  dsKart:'ROUTE DUMMY RUN',dsTxt:'{r}: drive the route with an empty, fully extended trailer and mark obstacles as you see them. The investor pays; every marked obstacle earns a bonus. Afterwards the route survey is complete.',dsBtn:'START DUMMY RUN',dsTamam:'{r}: dummy run done ✓',
  dsBaslik:'Dummy run',dsIpucu:'Dummy run: no load, trailer fully extended. Press MARK when you see an obstacle.',a_isaret:'MARK: {e}',t_isaret:'Marked: {e}',t_kacti:'Missed: {e}',k_dsPrim:'Dummy run bonus ({n} obstacles)',
@@ -18,12 +20,14 @@ const ENs={
  hzTz:'Escort 1: Level crossing, train coming, barriers going down. Wait at the stop line.',t_hzKapi:'Level crossing! Barriers coming down, wait at the stop line.',t_hzCeza:'You crossed with the barriers down! Level crossing fine.',t_hzKaza:'Far too close to the train! The load was shaken.',t_hzAcik:'Barriers up, you can cross.',k_hemzemin:'Level crossing fine',
  manRing:'MANOEUVRE',a_man:'REVERSE IN (ESCORT GUIDES)',t_manDur:'Manoeuvring area: the site is entered in reverse. Stop in the blue ring.',manTz1:'Escort 2: Back… back… steer left, slowly.',manTz2:'Escort 2: Trailer tip is clear, keep coming… stop!',t_manOk:'Manoeuvre done, carry on straight to the site.',
  mtH:'ASSEMBLY',mtTxt:'The crane is lifting the section. Hold GAS, let go if the wind goes above 12 m/s.',mtRuz:'Wind {w} m/s',mtOk:'Assembly done: {p}',mtDur:'Gusts too strong! Lift stopped, wait.',mtAtla:'LEAVE IT TO THE OPERATOR',pKule:'tower {k}/4',pNasel:'nacelle in place',pKanat:'blade {k}/3',pTur:'turbine complete, the rotor is turning!',k_montaj:'Assembly bonus',mtH2:'CRANE OFFLOAD',mtTxtI:'The crane is lifting the load off the trailer onto the laydown area. Hold GAS, let go if the wind goes above 12 m/s.',mtTxtA:'The crane is lowering the anchor cage into the foundation pit. Hold GAS, let go if the wind goes above 12 m/s.',mtTxtH:'The crane is lifting the hub onto the nacelle. Hold GAS, let go if the wind goes above 12 m/s.',mtOkI:'Offload done: {p}',pIndir:'load on the laydown area',pAnk:'anchor cage in the foundation',pHub:'hub fitted to the nacelle',k_indirme:'Crane offload bonus'};
+Object.assign(ENs,{sfTur:'turbine complete',sfSeb:'Grid connection done: the first turbine is feeding power into the grid through the substation!',sfKabul:'PROVISIONAL ACCEPTANCE: the Ministry acceptance committee inspected and accepted the wind farm. {r} is in operation!',sfYeni:'The next turbine\'s foundation pit is dug: anchor cage first, then the tower.',
+ k_kabul:'Provisional acceptance bonus',k_sebeke:'Grid connection bonus',lvH:'{r}',lvFaz:'PHASE 1 · {n} TURBINES',lvTur:'Turbine {a}/{n}',lvSeb:'Grid: {d}',lvSebV:'connected',lvSebY:'pending',lvIs:'IN OPERATION',lvYap:'UNDER CONSTRUCTION',lvKabul:'Provisional acceptance done'});
 Object.assign(STR.tr,TRs);Object.assign(STR.en,ENs);
 HELP.tr.unshift(['Deneme sürüşü, hemzemin geçit, manevra ve montaj','Yeni bir bölgede menüden deneme sürüşü yap: boş, tam boy uzatılmış dorseyle git, engelleri İŞARETLE; etüt raporu eksiksiz çıkar ve prim alırsın. Bazı kanat seferleri 80 m sınıfıdır. Alçak uç çerçevesi kanadı indirir, alçak kabloların altından geçersin ama en çok 40 km/sa. Hemzemin geçitte bariyer inerse dur çizgisinde bekle. Dağ sahalarında son kısma eskort yönlendirmesiyle geri geri girilir. Kule, nasel ve kanat teslim edince vinçle montajı sen yönetirsin; türbin parça parça yükselir.']);
 HELP.en.unshift(['Dummy run, level crossing, manoeuvre and assembly','In a new region do a dummy run from the menu: drive with an empty, fully extended trailer and MARK obstacles; the survey becomes complete and you earn a bonus. Some blade jobs are 80 m class. A low tip frame lowers the blade so you pass under low cables, but max 40 km/h. At a level crossing wait at the stop line when the barriers come down. On mountain sites the last stretch is entered in reverse with an escort guiding. After delivering tower, nacelle or blade you run the crane assembly; the turbine rises piece by piece.']);
 
 const HZ_ESIK=28;const RAIL=['marmara','ege','sivas','trakya','hatay','kapadokya'];
-const MAN=['ege','karadeniz','kapadokya'];
+const MAN=['ege','karadeniz','kapadokya','bolu'];
 const DSN=200000;
 let HZ=null,MR=null,MT=null;
 
@@ -226,7 +230,7 @@ function mtAdim(dt){const M=MT;M.ruz=clamp(M.ruz+(Math.random()-.5)*dt*6+Math.si
  M.parca.position.copy(P2);if(M.yatik)M.parca.rotation.z=Math.PI/2*(1-e(k/.3));if(M.ind){if(M.q0)M.parca.quaternion.slerpQuaternions(M.q0,M.q1,b)}else if(M.qs&&k<.75)M.parca.quaternion.slerpQuaternions(M.qs,M.qe,e((k-.2)/.5));else M.parca.rotation.y=Math.sin(G.t*.8)*(ruzgar?.12:.04);
  try{const H=askiKur(null,M.parca);vincYonel(H||P2,dt);if(H)askiKur(null,M.parca);else{const uc=bomUcu();const ust=P2.clone();ust.y+=M.yatik&&k<.3?2.4:M.yari;halatCiz(uc,ust)}}catch(e){}
  M.ov.innerHTML=`<b style="letter-spacing:.06em">${T(M.ind?'mtH2':'mtH')}</b> · ${Math.round(k*100)}%<br><span style="opacity:.85">${T(M.ind?'mtTxtI':M.tip==='ankraj'?'mtTxtA':M.tip==='hub'?'mtTxtH':'mtTxt')}</span><br><b style="color:${ruzgar?'#ff8a7f':'#8ff0a4'}">${T('mtRuz').replace('{w}',M.ruz.toFixed(1))}</b>${ruzgar&&bas?'<br><b style="color:#ff8a7f">'+T('mtDur')+'</b>':''}`;
- if(k>=1){const m=mtKayit();let p='';if(M.ind)p=T('pIndir');else if(M.tip==='kule'){m.k++;p=T('pKule').replace('{k}',m.k)}else if(M.tip==='nasel'){m.n=1;p=T('pNasel')}else if(M.tip==='hub'){m.h=1;p=T('pHub')}else if(M.tip==='ankraj'){m.a=1;p=T('pAnk')}else{m.h=1;m.b++;p=m.b>=3?T('pTur'):T('pKanat').replace('{k}',m.b)}if(!M.ind)save();kuleGoster();
+ if(k>=1){const m=mtKayit();let p='';if(M.ind)p=T('pIndir');else if(M.tip==='kule'){m.k++;p=T('pKule').replace('{k}',m.k)}else if(M.tip==='nasel'){m.n=1;p=T('pNasel')}else if(M.tip==='hub'){m.h=1;p=T('pHub')}else if(M.tip==='ankraj'){m.a=1;p=T('pAnk')}else{m.h=1;m.b++;p=m.b>=3?T('pTur'):T('pKanat').replace('{k}',m.b);if(m.b>=3)setTimeout(()=>santralTamam(M.oto),3600)}if(!M.ind)save();kuleGoster();
   if(mode==='career'&&!M.oto)G.ext.push(M.ind?['k_indirme',1000]:['k_montaj',2500]);if(M.ab)M.ab.remove();blip(392,523,.25);setTimeout(()=>blip(523,784,.3),220);toast(T(M.ind?'mtOkI':'mtOk').replace('{p}',p),'#8ff0a4',3);
   try{sahaVincHal()}catch(e){}
   if(M.ind){M.parca.position.copy(M.hedef);M.parca.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(M.parca),sz=bx.getSize(new THREE.Vector3()),cx=bx.getCenter(new THREE.Vector3());const uzX=sz.x>=sz.z,L2=Math.max(sz.x,sz.z);
@@ -235,8 +239,67 @@ function mtAdim(dt){const M=MT;M.ruz=clamp(M.ruz+(Math.random()-.5)*dt*6+Math.si
 // türbin tamamlanınca rotor döner
 const _st2=window.EXT&&EXT.step;
 
+
+/* ---------- 1.3 "Santral kuruluyor": bir santral üç türbinlik ilk fazdır ----------
+   Her türbin: temel çukuru + ankraj kafesi, beton temel, 4 kule segmenti, nasel, göbek, 3 kanat. Türbin bitince bir sonraki seferde
+   bitmiş türbin kendi vinç platformuna (sıkıştırılmış dolgu, saha yoluyla bağlı) geçer, montaj yerinde yeni temel kazılır.
+   İlk türbin bitince trafo merkezi enerji nakil hattıyla şebekeye bağlanır; üç türbin bitince Bakanlık geçici kabulü yapılır.
+   Gerçek süreçten: YEKA/lisanslı RES'te türbinler kurulur, TEİAŞ bağlantısıyla enerjilenir, ETKB kabul heyeti geçici kabulü yapar. */
+const FAZ=3;let FT=null;
+function sfToplam(m){return (m.t||0)+(m.b>=3?1:0)}
+function santralIlerle(){const m=mtKayit();if(!m.seb&&sfToplam(m)>=1){m.seb=1;save()}if(m.b>=3&&sfToplam(m)<FAZ){m.t=(m.t||0)+1;m.k=0;m.n=0;m.h=0;m.b=0;m.a=0;save();kuleGoster();santralCiz();return true}return false}
+function santralTamam(oto){const m=mtKayit();const n=sfToplam(m);const ad=(RES&&RES[REG]&&RES[REG][L])||'RES';
+ if(n>=1&&!m.seb){m.seb=1;save();santralCiz();toast(T('sfSeb'),'#8fd0ff',4.2);if(mode==='career'&&!oto)G.ext.push(['k_sebeke',6000])}
+ if(n>=FAZ&&!m.kabul){m.kabul=1;save();santralCiz();setTimeout(()=>{toast(T('sfKabul').replace('{r}',ad),'#ffd36b',6);blip(523,784,.3);setTimeout(()=>blip(659,1047,.35),260);if(mode==='career'&&!oto)G.ext.push(['k_kabul',25000])},2400)}}
+function sfCerceve(){const ap=RS[NS-40];let ax=ap.x-SITE.x,az=ap.z-SITE.z;const al=Math.hypot(ax,az)||1;ax/=al;az/=al;return{ax,az,px:-az,pz:ax}}
+/* bitmiş türbinlerin yeri: montaj yerinden 180-300 m, yoldan en az 80 m uzak, eğimi az olan noktalar */
+function sfYerler(){const K=KULE.g.position,F=sfCerceve();const yol=[];for(let i=0;i<NS;i+=6)yol.push(RS[i]);const out=[];
+ const iyi=(x,z)=>{for(const q of yol)if((q.x-x)**2+(q.z-z)**2<80*80)return false;const h=getH(x,z);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;if(Math.abs(getH(x+Math.cos(a)*16,z+Math.sin(a)*16)-h)>5)return false}for(const o of out)if((o.x-x)**2+(o.z-z)**2<170*170)return false;return true};
+ for(const r of[200,250,300,180])for(let k=0;k<24&&out.length<FAZ;k++){const a=Math.PI+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12;const u=Math.cos(a)*r,w=Math.sin(a)*r;const x=K.x+u*F.ax+w*F.px,z=K.z+u*F.az+w*F.pz;if(iyi(x,z))out.push({x,z})}
+ return out}
+function sfTurbin(root,x,z,rot){const g=new THREE.Group();const y=getH(x,z);g.position.set(x,y-.2,z);root.add(g);
+ addCyl(4.2,4.4,1.2,24,MAT.concrete,0,.6,0,g);addCyl(2.3,2.5,25,24,MAT.turb,0,13,0,g);for(let k=0;k<4;k++){const r0=2.3-k*.22,r1=2.3-(k+1)*.22;addCyl(r1,r0,22,24,MAT.turb,0,25+k*22+11,0,g)}
+ const top=25+4*22;const nac=new THREE.Group();nac.position.set(0,top+2,0);nac.rotation.y=rot;g.add(nac);rbox(3.9,3.9,10.4,.6,MAT.turb,0,0,1.5,nac);
+ const hub=new THREE.Group();hub.position.set(0,0,-4.6);nac.add(hub);const hb=addCyl(1.6,2.2,3.4,20,MAT.turb,0,0,0,hub);hb.rotation.x=Math.PI/2;const bg=bladeGeom(56);for(let k=0;k<3;k++){const b=new THREE.Mesh(bg,MAT.turb);b.rotation.z=k*Math.PI*2/3;b.position.z=-1;hub.add(b)}
+ hub.rotation.z=Math.random()*6;return hub}
+function sfZemin(root,x,z,w,h,ry,mat){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.rotation.set(-Math.PI/2,0,ry);m.position.set(x,getH(x,z),z);root.add(m);m.updateMatrixWorld(true);try{zemineSer(m,.06)}catch(e){}m.receiveShadow=true;m.userData.gecirgen=true;return m}
+function sfLevha(){const m=mtKayit(),n=sfToplam(m);const ad=(RES&&RES[REG]&&RES[REG][L])||'RES';return ctex(512,320,(q,w,h)=>{q.fillStyle='#f4f2ea';q.fillRect(0,0,w,h);q.fillStyle=m.kabul?'#14532d':'#8a5a10';q.fillRect(0,0,w,86);
+ q.fillStyle='#fff';q.font='800 44px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(T('lvH').replace('{r}',ad).toLocaleUpperCase(L==='tr'?'tr':'en'),w/2,60);
+ q.fillStyle='#1b2a22';q.font='700 34px "Barlow Condensed",sans-serif';q.fillText(T('lvFaz').replace('{n}',FAZ),w/2,130);q.fillText(T('lvTur').replace('{a}',n).replace('{n}',FAZ),w/2,176);
+ q.fillText(T('lvSeb').replace('{d}',T(m.seb?'lvSebV':'lvSebY')),w/2,222);q.fillStyle=m.kabul?'#1e7a3c':'#b5651d';q.fillRect(40,248,w-80,52);q.fillStyle='#fff';q.font='800 34px "Barlow Condensed",sans-serif';q.fillText(T(m.kabul?'lvIs':'lvYap'),w/2,286)})}
+function santralCiz(){try{if(FT){scene.remove(FT.root);FT=null}if(!KULE)return;const m=mtKayit();const root=new THREE.Group();scene.add(root);WOBJ.push(root);const hubs=[];
+ const cak=P('#a39a88'),yolM=P('#9c9282');const K=KULE.g.position,F=sfCerceve();const Y=sfYerler();const rot=Math.atan2(F.ax,F.az);
+ /* bitmiş türbinler: vinç platformu (40 x 25 m dolgu) + saha yolu (5 m) */
+ for(let i=0;i<Math.min(m.t||0,Y.length);i++){const p=Y[i];const dx=p.x-K.x,dz=p.z-K.z,L2=Math.hypot(dx,dz);const ry=Math.atan2(dx,dz);
+  sfZemin(root,K.x+dx/2,K.z+dz/2,5,L2,ry,yolM);sfZemin(root,p.x,p.z,40,25,ry,cak);hubs.push(sfTurbin(root,p.x,p.z,rot))}
+ /* trafo merkezi (şalt sahası): montaj yerinin arkasında, yoldan uzakta; ilk türbin bitince enerji nakil hattı bağlanır */
+ const yolN=[];for(let i=0;i<NS;i+=5)yolN.push(RS[i]);const uzak=(x,z,d)=>{for(const q of yolN)if((q.x-x)**2+(q.z-z)**2<d*d)return false;return true};
+ const duz=(x,z,r,t)=>{const h=getH(x,z);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;if(Math.abs(getH(x+Math.cos(a)*r,z+Math.sin(a)*r)-h)>t)return false}return true};
+ const egim=(x,z,r)=>{const h=getH(x,z);let e=0;for(let k=0;k<8;k++){const a=k/8*Math.PI*2;e=Math.max(e,Math.abs(getH(x+Math.cos(a)*r,z+Math.sin(a)*r)-h))}return e};
+ const yolaUzak=(x,z)=>Y.every(q=>{const vx=q.x-K.x,vz=q.z-K.z,l2=vx*vx+vz*vz||1;const t=Math.max(0,Math.min(1,((x-K.x)*vx+(z-K.z)*vz)/l2));return (K.x+vx*t-x)**2+(K.z+vz*t-z)**2>36*36&&(q.x-x)**2+(q.z-z)**2>60*60});
+ let sx=K.x+F.px*120,sz=K.z+F.pz*120,en=1e9;for(const r of[100,120,150,180,220])for(let k=0;k<24;k++){const a=k/24*Math.PI*2;const x=K.x+(Math.cos(a)*F.ax+Math.sin(a)*F.px)*r,z=K.z+(Math.cos(a)*F.az+Math.sin(a)*F.pz)*r;
+  if(!uzak(x,z,50)||!yolaUzak(x,z))continue;const e=egim(x,z,18)+r*.01;if(e<en){en=e;sx=x;sz=z}}
+ const sy=getH(sx,sz);const tm=new THREE.Group();tm.position.set(sx,sy,sz);tm.rotation.y=rot;root.add(tm);
+ const zg=new THREE.Mesh(new THREE.BoxGeometry(34,.5,26),P('#8f8a80'));zg.position.y=-.1;tm.add(zg);const cit=P('#9aa3a8',{shininess:60});
+ for(const [a,b,L3,ry] of[[0,13,34,0],[0,-13,34,0],[17,0,26,Math.PI/2],[-17,0,26,Math.PI/2]]){const f=addBox(L3,2.4,.05,cit,a,1.2,b,tm);f.rotation.y=ry;f.material=new THREE.MeshStandardMaterial({color:0x9aa3a8,transparent:true,opacity:.45,metalness:.5,roughness:.5})}
+ const gri=P('#6e7479',{shininess:30}),cel=P('#b9bec2',{shininess:70});
+ for(const x of[-7,5]){addBox(4.2,3.2,2.6,gri,x,1.85,-3,tm);for(let k=0;k<8;k++)addBox(.1,2.4,.3,P('#5a6066'),x+(k%2?2.25:-2.25),1.7,-3+(Math.floor(k/2)-1.5)*.55,tm);for(let k=0;k<3;k++)addCyl(.18,.18,1.4,8,P('#7a5a3a'),x-1.2+k*1.2,4.1,-3,tm)}
+ for(const z of[4,9])for(const x of[-12,0,12]){addBox(.35,9,.35,cel,x-2.5,4.5,z,tm);addBox(.35,9,.35,cel,x+2.5,4.5,z,tm);addBox(5.4,.35,.35,cel,x,9,z,tm)}
+ addBox(8,3.4,5,P('#e8e2d6'),-10,1.7,-8,tm);addBox(8.4,.3,5.4,P('#8c3a2e'),-10,3.5,-8,tm);
+ /* enerji nakil hattı: kafes direkler trafo merkezinden uzaklaşır (yoldan uzak yöne) */
+ let dir=null;for(let k=0;k<16&&!dir;k++){const a=k/16*Math.PI*2,d=[Math.cos(a),Math.sin(a)];let ok=true;for(let q=1;q<=4&&ok;q++){const x=sx+d[0]*70*q,z=sz+d[1]*70*q;if(!uzak(x,z,60)||(x-K.x)**2+(z-K.z)**2<110*110)ok=false}if(ok)dir=d}dir=dir||[F.px,F.pz];const dz2=[];for(let k=1;k<=4;k++){const x=sx+dir[0]*70*k,z=sz+dir[1]*70*k;const g=new THREE.Group();g.position.set(x,getH(x,z),z);g.rotation.y=rot;root.add(g);
+  for(const a of[-1.6,1.6])for(const b of[-1.6,1.6]){const l=addBox(.25,24,.25,cel,a*.6,12,b*.6,g);l.rotation.z=-a*.025;l.rotation.x=b*.025}for(const h of[8,14,20])addBox(3.4,.2,3.4,cel,0,h,0,g);addBox(9,.4,.4,cel,0,22,0,g);dz2.push(g)}
+ if(m.seb){const kab=new THREE.LineBasicMaterial({color:0x2a2d30});for(const s of[-4.2,0,4.2]){const pts=[new THREE.Vector3(sx,sy+9,sz)];for(const g of dz2){const v=new THREE.Vector3(s,21.6,0).applyMatrix4(g.matrixWorld.copy(new THREE.Matrix4().compose(g.position,new THREE.Quaternion().setFromEuler(g.rotation),new THREE.Vector3(1,1,1))));pts.push(v)}root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),kab))}}
+ /* santral levhası: faz, türbin sayısı, şebeke, kabul */
+ const lu=10,lw=30;const lx=SITE.x+lu*F.ax+lw*F.px,lz=SITE.z+lu*F.az+lw*F.pz;const lg=new THREE.Group();lg.position.set(lx,getH(lx,lz),lz);lg.rotation.y=rot+Math.PI;root.add(lg);
+ for(const a of[-1.5,1.5])addBox(.14,3.2,.14,gri,a,1.6,0,lg);const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.4,2.1),new THREE.MeshBasicMaterial({map:sfLevha(),side:THREE.DoubleSide}));pl.position.y=3.6;lg.add(pl);
+ FT={root,hubs}}catch(e){console.log('santral',e)}}
+window.SANTRAL={ciz:santralCiz,ft:()=>FT,ilerle:santralIlerle,tamam:santralTamam,FAZ};
+setInterval(()=>{try{if(FT)for(const h of FT.hubs)h.rotation.z+=.012}catch(e){}},33);
+const _rgS=resetGame;resetGame=function(){const r=_rgS.apply(this,arguments);try{if(santralIlerle())setTimeout(()=>toast(T('sfYeni'),'#e8d6a8',3.2),900)}catch(e){console.log(e)}return r};
+
 // ---------- bölge kurulumu ----------
-const _br=buildRegion;buildRegion=function(r){_br(r);try{const root=new THREE.Group();scene.add(root);WOBJ.push(root);hzKur(root);manKur(root);kuleKur()}catch(e){console.log('santiye kur',e)}};
+const _br=buildRegion;buildRegion=function(r){_br(r);try{const root=new THREE.Group();scene.add(root);WOBJ.push(root);hzKur(root);manKur(root);kuleKur();santralIlerle()||santralCiz()}catch(e){console.log('santiye kur',e)}};
 setInterval(()=>{try{if(KULE&&KULE.hub.visible&&mtKayit().b>=3)KULE.hub.rotation.z+=.012}catch(e){}},33);
 window.SANTIYE={montajBasla:(t,f,i)=>montajBasla(t,f,i),mtAdim:(dt)=>mtAdim(dt),hzAdim:(dt,r)=>hzAdim(dt,r),ISTIF:()=>ISTIF,hzSkor:()=>HZ&&HZ.skor,HZ:()=>HZ,MR:()=>MR,KULE:()=>KULE,MT:()=>MT};
 })();

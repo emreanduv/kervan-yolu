@@ -13,7 +13,7 @@
 import os,sys
 from playwright.sync_api import sync_playwright
 KOK='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','www','index.html'))
-REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya').split(',')
+REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya,bolu').split(',')
 KUR="""(async([i0,mud,chain])=>{phase='drive';G.pst='yolda';G.strapped=true;G.job.type='nasel';G.chain=chain;G.mud=mud;G.dozT=null;G.mudS=0;G.stuckT=0;G.manOk=true;setAct(null);
  const v=truck.v;v.x=RS[i0].x;v.z=RS[i0].z;rescue();G.rsc=null;window.__adim(5);const s0=roadIdx(v);clearInterval(window.__oto);input.gas=1;let doz=false;
  for(let k=0;k<24;k++){window.__adim(15);if(actFn&&actFn.dozer)doz=true}input.gas=0;window.__oto=setInterval(()=>window.__adim(1),40);const s1=roadIdx(v);return [(s1-s0)*ROADLEN/(NS-1),doz,+(v.slope||0).toFixed(3)]})"""

@@ -1,0 +1,2 @@
+/* Çerkeş RES sahasının gerçek rüzgâr türbinleri (harita-2): OpenStreetMap (ODbL), Overpass API, 4 Aralık 2026. 'x,z;' doğu/kuzey metre, başlangıç 40.805941 K, 32.776543 D; rotadan 2,5 km içindekiler. */
+window.RES_BOLU2='-8410,-4451;-8870,-4162;-7971,-4342;-7610,-4041;-7274,-3669;-6939,-3311;-6584,-3042;-6244,-2716;-8902,-5420;-8523,-5168;-8057,-5298;-9344,-5771;-8399,-6453;-7564,-6308;-6398,-3659;-5602,-3029;-5169,-3045';
