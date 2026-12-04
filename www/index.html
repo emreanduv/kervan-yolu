@@ -325,6 +325,14 @@ function updEnv(){const es=new THREE.Scene();const g=new THREE.SphereGeometry(50
  const sd=new THREE.Mesh(new THREE.SphereGeometry(5,12,8),new THREE.MeshBasicMaterial({color:sun.color.clone().multiplyScalar(sun.intensity*5)}));sd.position.copy(SUN).multiplyScalar(40);es.add(sd);
  if(ENVRT)ENVRT.dispose();ENVRT=PMREM.fromScene(es,0.035);scene.environment=ENVRT.texture;g.dispose()}
 
+/* TÜRK BAYRAĞI — tek çizim, 2893 sayılı Türk Bayrağı Kanunu eki cetvel (G = en):
+   A dış ay dairesinin merkezi uçkurluktan ½ G · B dış ay dairesi çapı ½ G · C iç ve dış ay merkezleri arası 1/16 G · D iç ay dairesi çapı 0,4 G
+   E yıldız dairesinin iç ay dairesinden uzaklığı 1/3 G · F yıldız dairesi çapı ¼ G · L boy 1½ G · M uçkurluk (gönder yanı beyaz şerit) 1/30 G.
+   Yıldızın bir ucu aya (uçkurluğa) bakar. Renk al #E30A17, beyaz #FFFFFF. Oyundaki her bayrak bu fonksiyonla çizilir (araclar/testler/bayrak-denetimi.py).
+   (q: 2B bağlam, x0,y0: sol üst köşe, G: en (piksel), hem: uçkurluk çizilsin mi). Döndürdüğü: toplam boy (piksel). */
+function turkBayragi(q,x0,y0,G,hem){const M=hem?G/30:0,Lb=G*1.5;if(hem){q.fillStyle='#ffffff';q.fillRect(x0,y0,M,G)}q.fillStyle='#E30A17';q.fillRect(x0+M,y0,Lb,G);
+ const cy=y0+G/2,ax=x0+M+G/2;q.fillStyle='#ffffff';q.beginPath();q.arc(ax,cy,G/4,0,Math.PI*2);q.fill();q.fillStyle='#E30A17';q.beginPath();q.arc(ax+G/16,cy,G*.2,0,Math.PI*2);q.fill();
+ const R=G/8,sx=ax+G/16+G*.2+G/3+R,ri=R*Math.sin(Math.PI/10)/Math.sin(Math.PI*.7);q.fillStyle='#ffffff';q.beginPath();for(let k=0;k<10;k++){const a=Math.PI+k*Math.PI/5,rr=k%2?ri:R;q.lineTo(sx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}q.closePath();q.fill();return M+Lb}
 function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;if(rep){tx.wrapS=tx.wrapT=THREE.RepeatWrapping}return tx}
 function speck(g,w,h,n,cols){for(let i=0;i<n;i++){g.fillStyle=cols[(Math.random()*cols.length)|0];g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}}
 const TEX={};
@@ -1069,7 +1077,7 @@ function buildSite(){
  // saha giriş tabelası: yatırımcı, santral, türbin üreticisi, iş güvenliği
  {const g=new THREE.Group();for(const x of[-2.6,2.6])addBox(.2,4.4,.2,MAT.steel,x,2.2,0,g);const c=document.createElement('canvas');c.width=1024;c.height=512;const tx=new THREE.CanvasTexture(c);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(6,3),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}));m.position.y=4.6;g.add(m);put(g,40,-13,0);{const tp=RS[NS-48];g.rotation.y=Math.atan2(tp.x-(SX+g.position.x),tp.z-(SZ+g.position.z))}OC(40,-13,3);world.siteSign={c,tx}}
- const fg=new THREE.Group();addBox(.1,3,.1,MAT.steel,0,1.5,0,fg);const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.07),new THREE.MeshBasicMaterial({map:ctex(120,80,(g)=>{g.fillStyle='#e30a17';g.fillRect(0,0,120,80);g.fillStyle='#fff';g.beginPath();g.arc(42,40,20,0,7);g.fill();g.fillStyle='#e30a17';g.beginPath();g.arc(47,40,16,0,7);g.fill();g.fillStyle='#fff';g.save();g.translate(70,40);g.rotate(-.3);g.beginPath();for(let i=0;i<5;i++){const a=i*4*Math.PI/5;g.lineTo(Math.cos(a)*9,Math.sin(a)*9)}g.fill();g.restore()}),side:THREE.DoubleSide}));flag.position.set(.8,2.5,0);fg.add(flag);put(fg,26,18);world.flag=flag;
+ const fg=new THREE.Group();addBox(.1,3,.1,MAT.steel,0,1.5,0,fg);const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.6/(1.5+1/30)),new THREE.MeshBasicMaterial({map:ctex(Math.round(256*(1.5+1/30)),256,(g)=>turkBayragi(g,0,0,256,true)),side:THREE.DoubleSide}));flag.position.set(.8,2.5,0);fg.add(flag);put(fg,26,18);world.flag=flag;
 }
 const BLADE_L=72;
 function bladeGeom(L=40){const k=L/40,c=L>50?1.45:1;const sh=new THREE.Shape();sh.moveTo(-.9*c,0);sh.bezierCurveTo(-1.6*c,6*k,-1.4*c,10*k,-1*c,18*k);sh.lineTo(-.25,L);sh.lineTo(.2,L);sh.bezierCurveTo(.6*c,24*k,1.5*c,8*k,.9*c,0);sh.lineTo(-.9*c,0);

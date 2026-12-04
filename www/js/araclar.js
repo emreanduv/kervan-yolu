@@ -115,7 +115,7 @@ function taksiSus(g,V){const tr=L==='tr';
  const lmp=ctex(256,72,(q,w,h)=>{q.fillStyle='#101412';q.fillRect(0,0,w,h);q.fillStyle='#2bff6a';q.shadowColor='#2bff6a';q.shadowBlur=14;q.font='800 54px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(tr?'TAKSİ':'TAXI',w/2,56)});
  addBox(.78,.24,.3,P('#f2c200'),0,1.56,.15,g);for(const [z,ry] of[[-.006,Math.PI],[.306,0]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.74,.2),new THREE.MeshBasicMaterial({map:lmp}));m.position.set(0,1.57,z);m.rotation.y=ry;g.add(m)}
  const yz=ctex(512,220,(q,w,h)=>{q.clearRect(0,0,w,h);
-  q.fillStyle='#e30a17';q.fillRect(w/2-34,6,68,44);q.fillStyle='#fff';q.beginPath();q.arc(w/2-8,28,14,0,7);q.fill();q.fillStyle='#e30a17';q.beginPath();q.arc(w/2-4.5,28,11.2,0,7);q.fill();q.fillStyle='#fff';q.save();q.translate(w/2+10,28);q.beginPath();for(let k=0;k<10;k++){const r=k%2?2.6:6.5,a=-Math.PI/2+k*Math.PI/5;q.lineTo(Math.cos(a)*r,Math.sin(a)*r)}q.fill();q.restore();
+  turkBayragi(q,w/2-33,6,44,false);
   q.fillStyle='#f4f4f0';q.font='800 40px "Barlow Condensed",sans-serif';q.textAlign='center';
   const sat=tr?['ŞEHİT AİLELERİ','VE GAZİLERE','ÜCRETSİZDİR']:["FREE FOR MARTYRS'",'FAMILIES','AND VETERANS'];sat.forEach((t,k)=>q.fillText(t,w/2,94+k*42))});
  const m=camP(g,[.66,1.43],[1.39,1.03],1.5,new THREE.MeshBasicMaterial({map:yz,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));m.position.multiplyScalar(1);m.renderOrder=2;

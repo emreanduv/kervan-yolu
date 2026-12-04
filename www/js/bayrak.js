@@ -1,5 +1,5 @@
 /* Kervan Yolu · TÜRK BAYRAĞI (Emre, 2 Aralık 2026: "yol boyunca ara sıra cami ve Türk bayrağı").
-   Ölçüler Türk Bayrağı Kanunu'ndaki gibi (G = en): boy 1,5 G; hilalin dış dairesinin merkezi gönderden ½ G, çapı ½ G; iç dairenin merkezi
+   Ölçüler Türk Bayrağı Kanunu'ndaki gibi; çizim index.html → turkBayragi() (uçkurluk dahil, G = en): boy 1,5 G; hilalin dış dairesinin merkezi gönderden ½ G, çapı ½ G; iç dairenin merkezi
    dış dairenin merkezinden 1/16 G ileride, çapı 0,4 G; iç daireyle yıldızın çevrel dairesi arası ⅓ G; yıldızın çevrel dairesi ¼ G, bir ucu
    gönder yanına (hilale) bakar. Renk al (#E30A17) ve beyaz. Bayrak hep gönderde, rüzgârda dalgalanır; yere, yola, araca değmez.
    Yerleri, Türkiye'de gerçekte olduğu gibi: köy meydanında (okul/muhtarlık önü), dinlenme tesisi ve akaryakıt girişinde, kantar girişinde,
@@ -8,9 +8,7 @@
 (function(){
 'use strict';
 let DOKU=null;
-function doku(){if(DOKU)return DOKU;const G=512,Lb=G*1.5;DOKU=ctex(Lb,G,(q,w,h)=>{q.fillStyle='#E30A17';q.fillRect(0,0,w,h);const cy=h/2;
- q.fillStyle='#fff';q.beginPath();q.arc(G*.5,cy,G*.25,0,Math.PI*2);q.fill();q.fillStyle='#E30A17';q.beginPath();q.arc(G*(.5+1/16),cy,G*.2,0,Math.PI*2);q.fill();
- const ic=G*(.5+1/16)+G*.2,R=G*.125,sx=ic+G/3+R;q.fillStyle='#fff';q.beginPath();for(let k=0;k<10;k++){const a=Math.PI+k*Math.PI/5,rr=k%2?R*.382:R;q.lineTo(sx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}q.closePath();q.fill()});
+function doku(){if(DOKU)return DOKU;const G=512;DOKU=ctex(Math.round(G*(1.5+1/30)),G,(q)=>turkBayragi(q,0,0,G,true));
  DOKU.anisotropy=4;return DOKU}
 const LISTE=[];let KUR=[];
 /* gönder + dalgalanan bayrak; G: bayrağın eni (m), H: gönder boyu (m) */
@@ -19,7 +17,7 @@ function bayrak(x,z,G,H){const g=new THREE.Group();const rr=.75+G*.05;let lo=1e9
  const kg=new THREE.Mesh(new THREE.CylinderGeometry(.6+G*.04,rr,kh,10),P('#cfc6b4',{shininess:8}));kg.position.y=-kh/2+.2;kg.userData.kaide=1;g.add(kg);
  const gn=new THREE.Mesh(new THREE.CylinderGeometry(.05+H*.0025,.09+H*.005,H,8),P('#e9ecee',{shininess:80,specular:0x999999}));gn.position.y=.2+H/2;g.add(gn);
  const tp=new THREE.Mesh(new THREE.SphereGeometry(.1+H*.004,10,8),P('#d4a82a',{shininess:90}));tp.position.y=H+.25;g.add(tp);
- const L=G*1.5,nx=18,ny=8;const geo=new THREE.PlaneGeometry(L,G,nx,ny);geo.translate(L/2,0,0);const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:doku(),side:THREE.DoubleSide}));
+ const L=G*(1.5+1/30),nx=18,ny=8;const geo=new THREE.PlaneGeometry(L,G,nx,ny);geo.translate(L/2,0,0);const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:doku(),side:THREE.DoubleSide}));
  m.position.set(0,H+.05-G/2,0);m.userData.gecirgen=1;g.add(m);const p0=Float32Array.from(geo.attributes.position.array);
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.userData.bayrak=1;scene.add(g);const B={g,m,geo,p0,L,G,ph:Math.random()*6.28,t:0};LISTE.push(B);KUR.push(g);return B}
 
