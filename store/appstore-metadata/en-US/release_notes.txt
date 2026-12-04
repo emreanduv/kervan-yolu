@@ -1,3 +1,6 @@
+1.2.2:
+- The Turkish flag is now drawn everywhere in the game to the exact proportions of the Turkish Flag Law No. 2893: the position and size of the crescent and star, and the white hoist band. Thanks to the player who pointed this out.
+
 1.2.1:
 - Roadside life: village entrance banners that follow the real calendar (Ramadan greetings, Eid greetings, national days), shop signs on village houses: grocery, market, bakery, butcher, greengrocer, barber, tea house and pharmacy.
 - Villagers playing backgammon and drinking tea outside the tea house, and a roadside tea stall.

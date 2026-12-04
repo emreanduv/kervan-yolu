@@ -1,3 +1,6 @@
+1.2.2:
+- Türk bayrağı oyundaki her yerde 2893 sayılı Türk Bayrağı Kanunu'ndaki ölçülerle çiziliyor: ay ve yıldızın yeri ve büyüklüğü, gönder yanındaki beyaz şerit (uçkurluk). Bunu bize yazan oyuncumuza teşekkür ederiz.
+
 1.2.1:
 - Yol kenarı hayatı: köy girişinde günün takvimine göre pankart (Ramazan'da "Ramazanınız mübarek olsun", bayramlarda bayram tebriği, millî günlerde kutlama), köy evlerinde bakkal, market, fırın, kasap, manav, berber, kahvehane ve eczane tabelaları.
 - Kahvehane önünde tavla oynayıp çay içen köylüler, yol kenarında çay ocağı.
