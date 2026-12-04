@@ -1,0 +1,294 @@
+[
+{
+"reg": "sivas",
+"tip": "nasel",
+"yakin": "cami",
+"ileri": 90,
+"v": 13,
+"cam": {
+"D": 32,
+"R": -10,
+"H": 14,
+"LK": [
+30,
+2
+],
+"dR": 1.5
+},
+"tod": "ogle",
+"nk": 183
+},
+{
+"reg": "trakya",
+"tip": "nasel",
+"yakin": "bayrak",
+"ileri": 150,
+"v": 12,
+"cam": {
+"D": 0,
+"R": 0,
+"H": 0,
+"obj": [
+10,
+3,
+-6,
+7,
+0
+],
+"dS": 0.6,
+"fov": 16
+},
+"tod": "ogle",
+"nk": 183
+},
+{
+"reg": "sivas",
+"tip": "nasel",
+"yakin": "y:pankart",
+"ileri": 55,
+"v": 12,
+"cam": {
+"D": 0,
+"R": 0,
+"H": 0,
+"obj": [
+14,
+2.2,
+-6,
+2.2,
+0.02
+],
+"dS": 1,
+"fov": 26
+},
+"tod": "ogle",
+"nk": 183
+},
+{
+"reg": "karadeniz",
+"tip": "nasel",
+"yakin": "y:tabela",
+"ileri": 150,
+"v": 12,
+"cam": {
+"D": 0,
+"R": 0,
+"H": 0,
+"obj": [
+14,
+2.2,
+-6,
+2.9,
+0.02
+],
+"dS": 1,
+"fov": 26
+},
+"tod": "ogle",
+"nk": 96
+},
+{
+"reg": "hatay",
+"tip": "nasel",
+"yakin": "y:tabela",
+"k": 2,
+"ileri": 150,
+"v": 12,
+"cam": {
+"D": 0,
+"R": 0,
+"H": 0,
+"obj": [
+14,
+2.2,
+-6,
+2.9,
+0.02
+],
+"dS": 1,
+"fov": 26
+},
+"tod": "ogle",
+"nk": 96
+},
+{
+"reg": "hatay",
+"tip": "nasel",
+"yakin": "y:kahve",
+"ileri": 60,
+"v": 20,
+"cam": {
+"D": 0,
+"R": 0,
+"H": 0,
+"obj": [
+14,
+2.2,
+-6,
+1.0,
+0.02
+],
+"dS": 1,
+"fov": 26
+},
+"tod": "ogle",
+"nk": 183
+},
+{
+"reg": "ege",
+"tip": "nasel",
+"yakin": "y:cay",
+"ileri": 60,
+"v": 20,
+"cam": {
+"D": 0,
+"R": 0,
+"H": 0,
+"obj": [
+14,
+2.2,
+-6,
+1.2,
+0.02
+],
+"dS": 1,
+"fov": 26
+},
+"tod": "ogle",
+"nk": 183
+},
+{
+"reg": "hatay",
+"tip": "nasel",
+"yakin": "y:tezgah",
+"ileri": 150,
+"v": 12,
+"cam": {
+"D": 0,
+"R": 0,
+"H": 0,
+"obj": [
+14,
+2.2,
+-6,
+1.0,
+0.02
+],
+"dS": 1,
+"fov": 26
+},
+"tod": "ogle",
+"nk": 96,
+"k": -1
+},
+{
+"reg": "karadeniz",
+"tip": "nasel",
+"yakin": "y:tezgah",
+"ileri": 150,
+"v": 12,
+"cam": {
+"D": 0,
+"R": 0,
+"H": 0,
+"obj": [
+14,
+2.2,
+-6,
+1.0,
+0.02
+],
+"dS": 1,
+"fov": 26
+},
+"tod": "ogle",
+"nk": 96
+},
+{
+"reg": "ege",
+"tip": "nasel",
+"yakin": "y:tezgah",
+"ileri": 150,
+"v": 12,
+"cam": {
+"D": 0,
+"R": 0,
+"H": 0,
+"obj": [
+14,
+2.2,
+-6,
+1.0,
+0.02
+],
+"dS": 1,
+"fov": 26
+},
+"tod": "ogle",
+"nk": 96,
+"k": -1
+},
+{
+"reg": "sivas",
+"tip": "nasel",
+"yakin": "y:odun",
+"ileri": 150,
+"v": 12,
+"cam": {
+"D": 0,
+"R": 0,
+"H": 0,
+"obj": [
+14,
+2.2,
+-6,
+0.8,
+0.02
+],
+"dS": 1,
+"fov": 26
+},
+"tod": "ogle",
+"nk": 96
+},
+{
+"reg": "hatay",
+"tip": "nasel",
+"yakin": "duvar",
+"ileri": 60,
+"v": 20,
+"cam": {
+"D": 0,
+"R": 0,
+"H": 0,
+"obj": [
+14,
+2.2,
+-6,
+2.6,
+0.02
+],
+"dS": 1,
+"fov": 26
+},
+"tod": "ogle",
+"nk": 183
+},
+{
+"reg": "kapadokya",
+"tip": "kanat",
+"s0f": 0.55,
+"tod": "aksam",
+"cam": {
+"D": 30,
+"R": 18,
+"H": 12,
+"LK": [
+5,
+2
+],
+"dR": -2
+},
+"nk": 269
+}
+]

@@ -61,9 +61,9 @@ async def main():
         await pg.evaluate(PLACE,[n,s.get('frac',.3),False,0])
         s0=await pg.evaluate("""([f,yk,ileri,k])=>{const L=[0];for(let i=1;i<NS;i++)L.push(L[i-1]+Math.hypot(RS[i].x-RS[i-1].x,RS[i].z-RS[i-1].z));
           if(!yk)return L[NS-1]*f;let P=[];
-          const GP=()=>yk==='hedef'?[G.target]:yk==='cami'?(window.CAMILER||[]):yk==='bayrak'?BAYRAK.liste().map(b=>b.g.position):yk==='mola'?[sideAt(PLAN.ri||Math.round(NS*.5),26)]:TESIS.liste().map(g=>g.position);P=GP();
-          P=P.map(p=>{let bi=0,bd=1e9;for(let i=0;i<NS;i+=2){const d=Math.hypot(RS[i].x-p.x,RS[i].z-p.z);if(d<bd){bd=d;bi=i}}return [bd,bi]}).filter(q=>q[0]<160&&L[q[1]]>ileri+50).sort((a,b)=>a[0]-b[0]);
-          window.__YK=P.length;if(!P.length)return L[NS-1]*f;const q=P[Math.min(k||0,P.length-1)];const P0=GP();const o=P0.find(p=>Math.abs(Math.hypot(RS[q[1]].x-p.x,RS[q[1]].z-p.z)-q[0])<1e-6);window.__OBJ={x:o.x,z:o.z,y:getH(o.x,o.z),i:q[1],d:q[0]};return L[q[1]]-ileri}""",[s.get('s0f',.4),s.get('yakin'),s.get('ileri',60),s.get('k',0)])
+          const GP=()=>yk==='hedef'?[G.target]:yk==='cami'?(window.CAMILER||[]):yk==='bayrak'?BAYRAK.liste().map(b=>b.g.position):yk==='mola'?[sideAt(PLAN.ri||Math.round(NS*.5),26)]:yk==='duvar'?DUVAR.liste().map(m=>m.position):yk.startsWith('y:')?YASAM.liste().filter(o=>{const t=yk.slice(2),D=new Set();let n=0;o.traverse(c=>{n++;if(c.material&&c.material.map&&c.material.map.image)D.add(c.material.map.image.width+'x'+c.material.map.image.height)});return t==='pankart'?D.has('1024x200'):t==='tabela'?(o.type==='Mesh'&&D.has('512x128')):t==='kahve'?(o.type==='Group'&&!D.size&&n>30):t==='tezgah'?(D.has('512x256')&&n>12):t==='odun'?(D.has('512x256')&&n<=12):t==='cay'?D.has('512x116'):false}).map(o=>o.position):TESIS.liste().map(g=>g.position);P=GP();
+          P=P.map(p=>{let bi=0,bd=1e9;for(let i=0;i<NS;i+=2){const d=Math.hypot(RS[i].x-p.x,RS[i].z-p.z);if(d<bd){bd=d;bi=i}}return [bd,bi]}).filter(q=>q[0]<160&&L[q[1]]>ileri+50).sort((a,b)=>k<0?a[1]-b[1]:a[0]-b[0]);
+          window.__YK=P.length;if(!P.length)return L[NS-1]*f;const q=P[Math.min(k<0?-k-1:(k||0),P.length-1)];const P0=GP();const o=P0.find(p=>Math.abs(Math.hypot(RS[q[1]].x-p.x,RS[q[1]].z-p.z)-q[0])<1e-6);window.__OBJ={x:o.x,z:o.z,y:getH(o.x,o.z),i:q[1],d:q[0]};return L[q[1]]-ileri}""",[s.get('s0f',.4),s.get('yakin'),s.get('ileri',60),s.get('k',0)])
         if s.get('yakin'): print('yakin',s['yakin'],await pg.evaluate('window.__YK'),flush=True)
         if s.get('yangin'):
             r=await pg.evaluate("""()=>{G.t+=600;G.pst='yolda';G.gateOk=true;phase='drive';const ti=roadIdx(G.target);const j=Math.max(5,ti-12);truck.v.x=RS[j].x;truck.v.z=RS[j].z;truck.v.h=Math.atan2(-(RS[j+1].x-RS[j].x),-(RS[j+1].z-RS[j].z));truck.v.speed=0;placeVehicles(0);
@@ -86,7 +86,7 @@ async def main():
         nk=s['nk']; t0=time.time()
         for f in range(nk):
             await pg.evaluate("__tick(33.333)")
-            await pg.evaluate("()=>{const t=window.__LT;if(t){camera.position.copy(t.p);camera.lookAt(t.l);if(renderer&&scene)renderer.render(scene,camera)}}")
+            await pg.evaluate("()=>{const t=window.__LT;if(t){const C=window.__C;if(C&&C.fov&&camera.fov!==C.fov){camera.fov=C.fov;camera.updateProjectionMatrix()}camera.position.copy(t.p);camera.lookAt(t.l);if(renderer&&scene)renderer.render(scene,camera)}}")
             await pg.screenshot(path=os.path.join(d,f"{f:04d}.jpg"),type='jpeg',quality=92)
         print(k,s['reg'],n,nk,'kare',round(time.time()-t0,1),'sn',flush=True)
         await b.close()
