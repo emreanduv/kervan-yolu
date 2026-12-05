@@ -80,7 +80,7 @@ function kur1(k,i,yan){const A=AYAK[k];const W=A[1],D=A[2];const r=Math.hypot(W,
   /* köşeler: yoldan en az 9 m, eğim az */let lo=1e9,hi=-1e9,ok=true;const nx=-yan*tz,nz=yan*tx;/* yoldan dışa */
   for(const[u,v]of[[-W/2,-D/2],[W/2,-D/2],[W/2,D/2],[-W/2,D/2],[0,0]]){const x=p.x+tx*u-nx*v,z=p.z+tz*u-nz*v;if(getRD(x,z)<9){ok=false;break}const h=getH(x,z);lo=Math.min(lo,h);hi=Math.max(hi,h)}
   if(!ok||hi-lo>(W>25?3.2:1.8))continue;
-  const g=new THREE.Group();g.position.set(p.x,lo-.05,p.z);g.rotation.y=Math.atan2(-nx,-nz);ekle(g,j);
+  const g=new THREE.Group();g.position.set(p.x,lo-.05,p.z);g.rotation.y=Math.atan2(-nx,-nz);g.userData.tur=k;ekle(g,j);
   if(hi-lo>.3){const t=new THREE.Mesh(new THREE.BoxGeometry(W+1,hi-lo+.4,D+1),P('#9a958c'));t.position.y=(hi-lo)/2-.15;t.receiveShadow=true;g.add(t);for(const c of g.children)if(c!==t)c.position.y+=0;g.userData.kot=hi-lo}
   const icg=new THREE.Group();icg.position.y=hi-lo>.3?hi-lo:0;g.add(icg);
   ({LASTIK:()=>atolye(icg,'LASTIK',0),AKU:()=>atolye(icg,'AKU',0),TAMIR:()=>atolye(icg,'TAMIR',0),YIKAMA:()=>atolye(icg,'YIKAMA',0),SANAYI:()=>sanayi(icg,0),DEPO:()=>depo(icg,'DEPO'),ANTREPO:()=>depo(icg,'ANTREPO'),

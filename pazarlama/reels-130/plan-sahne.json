@@ -1,0 +1,85 @@
+[
+{
+"ad": "liman",
+"bar": 3,
+"sahne": "tahliye",
+"reg": "marmara",
+"tip": "kanat",
+"tod": "aksam",
+"once": 2,
+"cam": {
+"merkez": "gemi",
+"r": 105,
+"h": 72,
+"a0": 52,
+"da": -24,
+"ly": 6,
+"fov": 55,
+"takip": "yuk"
+},
+"nk": 223,
+"hiz": 0.78
+},
+{
+"ad": "gemi",
+"bar": 2,
+"sahne": "gemi",
+"reg": "ege",
+"tip": "kanat",
+"tod": "ogle",
+"once": 20,
+"cam": {
+"merkez": "gemi",
+"r": 72,
+"h": 42,
+"a0": -62,
+"da": 30,
+"ly": 5,
+"fov": 50
+},
+"nk": 154
+},
+{
+"ad": "montaj",
+"bar": 2,
+"sahne": "montaj",
+"reg": "marmara",
+"tip": "kanat",
+"tod": "ogle",
+"once": 40,
+"durum": {
+"k": 4,
+"n": 1,
+"h": 1,
+"b": 1
+},
+"cam": {
+"merkez": "kule",
+"r": 150,
+"h": 45,
+"a0": 22,
+"da": 16,
+"ly": 62,
+"fov": 60
+},
+"nk": 154
+},
+{
+"ad": "santral",
+"bar": 2,
+"sahne": "santral",
+"reg": "bolu",
+"tod": "ogle",
+"once": 30,
+"cam": {
+"merkez": "saha",
+"r": 230,
+"h": 95,
+"a0": 10,
+"da": 22,
+"ly": 45,
+"fov": 52
+},
+"nk": 154
+}
+]

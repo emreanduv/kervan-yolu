@@ -60,6 +60,7 @@ const _resc=rescue;rescue=function(){const v=truck.v;const i=roadIdx(v);const no
  _resc();if(G)G.rsc={i,t:now}};
 window.EXT={
  wet(){return rainOn?.7:1},
+ yagmur(on){G.rain=!!on;setRain(on)},
  inMud(v){return G&&G.mud&&SAHA&&roadIdx(v)>=SAHA.a-2},
  step(dt,run){if(!G)return;
   // yağmur

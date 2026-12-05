@@ -1,0 +1,204 @@
+[
+{
+"ad": "otoyol",
+"bar": 2,
+"reg": "bolu",
+"tip": "kanat",
+"frac": 0.35,
+"v": 17,
+"tod": "ogle",
+"cam": {
+"D": 46,
+"R": -30,
+"H": 32,
+"LK": [
+30,
+0
+],
+"dR": 2
+},
+"nk": 154
+},
+{
+"ad": "sirt",
+"bar": 2,
+"reg": "bolu",
+"tip": "kule",
+"frac": 0.86,
+"v": 12,
+"tod": "ogle",
+"cam": {
+"D": -60,
+"R": 28,
+"H": 45,
+"LK": [
+-10,
+2
+],
+"dR": -1.5
+},
+"nk": 154
+},
+{
+"ad": "cayb",
+"bar": 1,
+"reg": "bolu",
+"tip": "nasel",
+"yakin": "k:CAYB",
+"ileri": 60,
+"v": 12,
+"tod": "ogle",
+"cam": {
+"D": 0,
+"R": 0,
+"H": 0,
+"obj": [
+12,
+2.4,
+-8,
+2.5,
+0.05
+],
+"dS": 0.8,
+"fov": 34
+},
+"nk": 84
+},
+{
+"ad": "lastik",
+"bar": 1,
+"reg": "ege",
+"tip": "nasel",
+"yakin": "k:LASTIK",
+"ileri": 60,
+"v": 12,
+"tod": "ogle",
+"cam": {
+"D": 0,
+"R": 0,
+"H": 0,
+"obj": [
+12,
+2.4,
+-8,
+2.5,
+0.05
+],
+"dS": 0.8,
+"fov": 34
+},
+"nk": 84
+},
+{
+"ad": "simit",
+"bar": 1,
+"reg": "hatay",
+"tip": "nasel",
+"yakin": "k:SIMIT",
+"ileri": 60,
+"v": 12,
+"tod": "ogle",
+"cam": {
+"D": 0,
+"R": 0,
+"H": 0,
+"obj": [
+9,
+1.8,
+-6,
+1.4,
+0.05
+],
+"dS": 0.6,
+"fov": 30
+},
+"nk": 84
+},
+{
+"ad": "uni",
+"bar": 1,
+"reg": "bolu",
+"tip": "nasel",
+"yakin": "k:UNI",
+"ileri": 60,
+"v": 12,
+"tod": "ogle",
+"cam": {
+"D": 0,
+"R": 0,
+"H": 0,
+"obj": [
+30,
+8,
+-20,
+6,
+0.1
+],
+"dS": 1.0,
+"fov": 42
+},
+"nk": 84
+},
+{
+"ad": "gece",
+"bar": 2,
+"reg": "hatay",
+"tip": "kanat",
+"yakin": "y:tabela",
+"ileri": 40,
+"v": 12,
+"tod": "gece",
+"cam": {
+"D": 30,
+"R": -34,
+"H": 30,
+"LK": [
+40,
+0
+],
+"dR": 1
+},
+"nk": 154
+},
+{
+"ad": "yagmur",
+"bar": 2,
+"reg": "marmara",
+"tip": "kanat",
+"frac": 0.45,
+"v": 18,
+"tod": "ogle",
+"yagmur": 1,
+"cam": {
+"D": -9,
+"R": -6.5,
+"H": 2.2,
+"LK": [
+-30,
+1.4
+],
+"dR": -0.4
+},
+"nk": 154
+},
+{
+"ad": "lamba",
+"bar": 2,
+"reg": "ege",
+"tip": "kanat",
+"frac": 0.5,
+"v": 13,
+"tod": "aksam",
+"cam": {
+"D": -13,
+"R": 4.2,
+"H": 5.6,
+"LK": [
+-6,
+3.6
+],
+"dR": -1.2
+},
+"nk": 154
+}
+]

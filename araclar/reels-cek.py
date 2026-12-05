@@ -61,7 +61,7 @@ async def main():
         await pg.evaluate(PLACE,[n,s.get('frac',.3),False,0])
         s0=await pg.evaluate("""([f,yk,ileri,k])=>{const L=[0];for(let i=1;i<NS;i++)L.push(L[i-1]+Math.hypot(RS[i].x-RS[i-1].x,RS[i].z-RS[i-1].z));
           if(!yk)return L[NS-1]*f;let P=[];
-          const GP=()=>yk==='hedef'?[G.target]:yk==='cami'?(window.CAMILER||[]):yk==='bayrak'?BAYRAK.liste().map(b=>b.g.position):yk==='mola'?[sideAt(PLAN.ri||Math.round(NS*.5),26)]:yk==='duvar'?DUVAR.liste().map(m=>m.position):yk.startsWith('y:')?YASAM.liste().filter(o=>{const t=yk.slice(2),D=new Set();let n=0;o.traverse(c=>{n++;if(c.material&&c.material.map&&c.material.map.image)D.add(c.material.map.image.width+'x'+c.material.map.image.height)});return t==='pankart'?D.has('1024x200'):t==='tabela'?(o.type==='Mesh'&&D.has('512x128')):t==='kahve'?(o.type==='Group'&&!D.size&&n>30):t==='tezgah'?(D.has('512x256')&&n>12):t==='odun'?(D.has('512x256')&&n<=12):t==='cay'?D.has('512x116'):false}).map(o=>o.position):TESIS.liste().map(g=>g.position);P=GP();
+          const GP=()=>yk==='hedef'?[G.target]:yk==='cami'?(window.CAMILER||[]):yk==='bayrak'?BAYRAK.liste().map(b=>b.g.position):yk==='mola'?[sideAt(PLAN.ri||Math.round(NS*.5),26)]:yk==='duvar'?DUVAR.liste().map(m=>m.position):yk.startsWith('k:')?KENAR.liste().filter(o=>o.userData.tur===yk.slice(2)).map(o=>o.position):yk.startsWith('y:')?YASAM.liste().filter(o=>{const t=yk.slice(2),D=new Set();let n=0;o.traverse(c=>{n++;if(c.material&&c.material.map&&c.material.map.image)D.add(c.material.map.image.width+'x'+c.material.map.image.height)});return t==='pankart'?D.has('1024x200'):t==='tabela'?(o.type==='Mesh'&&D.has('512x128')):t==='kahve'?(o.type==='Group'&&!D.size&&n>30):t==='tezgah'?(D.has('512x256')&&n>12):t==='odun'?(D.has('512x256')&&n<=12):t==='cay'?D.has('512x116'):false}).map(o=>o.position):TESIS.liste().map(g=>g.position);P=GP();
           P=P.map(p=>{let bi=0,bd=1e9;for(let i=0;i<NS;i+=2){const d=Math.hypot(RS[i].x-p.x,RS[i].z-p.z);if(d<bd){bd=d;bi=i}}return [bd,bi]}).filter(q=>q[0]<160&&L[q[1]]>ileri+50).sort((a,b)=>k<0?a[1]-b[1]:a[0]-b[0]);
           window.__YK=P.length;if(!P.length)return L[NS-1]*f;const q=P[Math.min(k<0?-k-1:(k||0),P.length-1)];const P0=GP();const o=P0.find(p=>Math.abs(Math.hypot(RS[q[1]].x-p.x,RS[q[1]].z-p.z)-q[0])<1e-6);window.__OBJ={x:o.x,z:o.z,y:getH(o.x,o.z),i:q[1],d:q[0]};return L[q[1]]-ileri}""",[s.get('s0f',.4),s.get('yakin'),s.get('ileri',60),s.get('k',0)])
         if s.get('yakin'): print('yakin',s['yakin'],await pg.evaluate('window.__YK'),flush=True)
@@ -78,6 +78,12 @@ async def main():
         for _ in range(s.get('isin',40)): await pg.evaluate("__tick(33.3)")
         if s.get('kisa'):
             print('kisa',await pg.evaluate("()=>{SAVE.seferBoy='kisa';const W=KISA.pencere();if(W){KISA.ac(W);return [W.A,W.B]}return null}"),flush=True)
+        if s.get('yagmur'):
+            await pg.evaluate("()=>{EXT.yagmur(true)}")
+            for _ in range(30): await pg.evaluate("__tick(33.3)")
+        if s.get('trafik'):
+            print('trafik',await pg.evaluate("""([t,d])=>{const v=truck.v;let bi=0,bd=1e9;for(let i=0;i<NS;i+=2){const q=Math.hypot(RS[i].x-v.x,RS[i].z-v.z);if(q<bd){bd=q;bi=i}}for(const c of TRAF){c.on=false;c.g.visible=false}
+              const c=TRAF.find(c=>c.type===t);if(!c)return 'yok';c.on=true;c.g.visible=true;c.i=bi+d;c.dir=-1;c.off=-LANE;c.cur=c.spd=8;c.yield=false;c.vir=undefined;c.brake=false;c.honk=0;c.hit=0;c.crashT=0;c.ayni=0;c.cift=0;c.izle=false;G.trT=1e9;return bi}""",[s['trafik'],s.get('tmesafe',60)]),flush=True)
         if s.get('hud'):
             await pg.evaluate("(ids)=>ids.forEach(i=>{const e=document.getElementById(i);if(e)e.style.display=''})",s['hud'])
         await pg.add_style_tag(content='#toast,#coach,#obj,#act{display:none!important;opacity:0!important}')
