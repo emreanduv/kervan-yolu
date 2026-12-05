@@ -1,4 +1,8 @@
 1.3.1:
+- Through the straits: the blade ship reaches the Black Sea ports through the Bosphorus, past the Maiden's Tower and Galata Tower and under the bridge; it enters the Sea of Marmara through the Dardanelles, past Kilitbahir Castle and the Martyrs' Memorial and under the red-towered bridge. The cargo on deck is that job's own load.
+- A real blade ship in port: a multipurpose cargo ship with deck cranes, blades in steel frames, tower sections on saddles; the port crane lifts the load from its place on the ship.
+- A more realistic truck and site: roof beacons, tinted glass, contour stripes, an overhang board on the blade tip; on site a properly built crawler crane, the assembly crew and an assist crane.
+- Road and light: solid no-overtaking lines on bends and crests; at night house windows light up and oncoming headlights light the asphalt; wet, shiny asphalt in the rain.
 - The roadside comes alive: tyre shops, battery shops, car repair, industrial estates, warehouses and bonded warehouses, factories and tanneries, university campuses, tea gardens, cafés, greengrocers, bakeries, restaurants and market places, each at its real location and on its real side of the road. Simit and corn carts at town entrances.
 - Settings › Graphics: Auto, Low and High. High gives a sharper image, finer shadows and a longer view. Thanks to the player who suggested it.
 

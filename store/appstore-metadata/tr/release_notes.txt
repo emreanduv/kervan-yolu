@@ -1,4 +1,8 @@
 1.3.1:
+- Boğaz geçişi: kanat gemisi Karadeniz limanlarına İstanbul Boğazı'ndan, Kız Kulesi ve Galata Kulesi önünden geçip köprünün altından çıkarak gelir; Marmara limanlarına Çanakkale Boğazı'ndan, Kilitbahir Kalesi ve Şehitler Abidesi önünden, kırmızı kuleli köprünün altından girer. Güvertede o seferin kendi yükü.
+- Limanda gerçek kanat gemisi: güverte vinçli genel yük gemisi, kanatlar çelik çerçevelerde, kule parçaları eyerlerde; liman vinci yükü gemideki yerinden alır.
+- Daha gerçekçi tır ve saha: tepe lambaları, koyu cam, kontur şeritleri, kanat ucunda çıkıntı levhası; sahada gerçek yapılı paletli vinç, montaj ekibi ve yardımcı vinç.
+- Yol ve ışık: virajda ve tepe üstünde geçme yasağı çizgisi; gece evlerin pencereleri yanar, karşı trafiğin farları asfaltı aydınlatır; yağmurda ıslak ve parlak asfalt.
 - Yol kenarı canlandı: lastikçi, akücü, oto tamirci, sanayi sitesi, depo ve antrepo, fabrika ve deri fabrikası, üniversite kampüsü, çay bahçesi, kafe, manav, fırın, lokanta ve pazar yeri. Hepsi haritadaki gerçek yerinde, yolun gerçek yanında. Kasaba girişlerinde simitçi ve mısırcı arabaları.
 - Ayarlar › Grafik: Otomatik, Düşük ve Yüksek. Yüksek daha keskin görüntü, ince gölge ve daha uzak görüş açar. Öneren oyuncumuza teşekkür ederiz.
 
