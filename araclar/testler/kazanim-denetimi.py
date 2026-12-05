@@ -65,7 +65,7 @@ J=r"""(async()=>{const uyu=ms=>new Promise(r=>setTimeout(r,ms));const R={};const
  {const say=(f)=>{let n=0;scene.traverse(o=>{if(f(o))n++});return n};
   R.K8={akaryakit:!!(PORTOPS.mola&&PORTOPS.mola.g),kantar:!!(PORTOPS.kantar&&PORTOPS.kantar.ring),cep:(typeof cepNoktalari==='function'?cepNoktalari().length:0),etut:window.ETUT?ETUT.EN().length:0,eskort:!!(typeof ESC!=='undefined'&&ESC&&typeof POL!=='undefined'&&POL),
    tabela:say(o=>o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&o.material&&o.material.map),gecit:!!(window.SANTIYE&&SANTIYE.HZ&&SANTIYE.HZ())};
-  R.K8.ok=R.K8.akaryakit&&R.K8.kantar&&R.K8.cep>0&&R.K8.etut>0&&R.K8.eskort&&R.K8.tabela>10}
+  R.K8.aktarmaVinciYoldan=PORTOPS.ak?PORTOPS.akYol:null;R.K8.ok=R.K8.akaryakit&&R.K8.kantar&&R.K8.cep>0&&R.K8.etut>0&&R.K8.eskort&&R.K8.tabela>10&&(PORTOPS.ak?PORTOPS.akYol>=6.5:true)}
  return R})()"""
 K10=r"""(async()=>{const uyu=ms=>new Promise(r=>setTimeout(r,ms));const n=G.job.n;const ds=ROADLEN/(NS-1);const sonuc=[];
  const durumlar=[['emre_sol_arka',-3,12,0],['sag_yuk_yeri',3.4,6,Math.PI/2],['sag_paralel',3.2,9,0],['on_sag_yolda',5.5,-12,0],['kabin_onu',-.5,-9.5,0],['sol_on',-3.2,-4,Math.PI],['dorse_arkasi',0,21.5,Math.PI],['kapida',6,-55,0]];

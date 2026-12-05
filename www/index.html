@@ -629,6 +629,11 @@ function buildAktarma(){if(!VZ)return;const ai=Math.max(60,VZ.v0-48);const p=sid
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(6,1.2),new THREE.MeshBasicMaterial({map:ctex(384,76,(q,w,h)=>{q.fillStyle='#f2c230';q.fillRect(0,0,w,h);q.fillStyle='#111';q.font='800 44px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(L==='tr'?'AKTARMA SAHASI':'TRANSFER YARD',w/2,54)}),side:THREE.DoubleSide}));
  const sp=sideAt(ai-14,8.6),sy=getH(sp.x,sp.z);const sgg=new THREE.Group();sgg.position.set(sp.x,sy,sp.z);sgg.rotation.y=sp.ang+Math.PI;scene.add(sgg);addBox(.15,3.6,.15,MAT.steel,-2.6,1.8,0,sgg);addBox(.15,3.6,.15,MAT.steel,2.6,1.8,0,sgg);sg.position.set(0,3.4,0);sgg.add(sg);
  for(const k of[-8,-3,3,8])worker(g,k>0?-4:-6,k,Math.PI/2);for(let z=-18;z<=18;z+=6)coneAt(g,-10,0,z);
+ /* vinç yolun yanındadır, üstünde değil (Emre, 1.3.1, 6 Ara 2026: Ege'de aktarma vincinin gövdesi yol eksenine 2 m giriyordu, tır içinden geçti).
+    Vinç, en yakın gövde parçası yol ekseninden 7 m uzaklaşana kadar yoldan dışarı kaydırılır. Denetim: kazanim-denetimi K8 (aktarma vinci yoldan >= 7 m). */
+ {const c0=RS[ai];const d=new THREE.Vector3(p.x-c0.x,0,p.z-c0.z).normalize();g.updateWorldMatrix(true,true);const ld=d.clone().transformDirection(new THREE.Matrix4().copy(g.matrixWorld).invert());ld.y=0;ld.normalize();
+  const mn=()=>{cr.updateWorldMatrix(true,true);let m=1e9;cr.traverse(o=>{if(!o.isMesh)return;const b=new THREE.Box3().setFromObject(o);if(b.max.y-b.min.y<.3)return;for(const x of[b.min.x,b.max.x])for(const z of[b.min.z,b.max.z])m=Math.min(m,getRD(x,z))});return m};
+  for(let k=0;k<40&&mn()<7;k++)cr.position.addScaledVector(ld,.5);PORTOPS.akYol=+mn().toFixed(1)}
  const rgP=sideAt(ai,LANE);PORTOPS.ak={ai,g,tur,bm,hook,tip,x:rgP.x,z:rgP.z,cr}}
 function buildDuzenleme(){const f=DUZ_REG[REG];if(f==null){PORTOPS.dz=null;return}let i=Math.round(NS*f);if(otoyolda(i,80))i=AKT.b+120;if(VZ&&Math.abs(i-VZ.v0)<40)i=VZ.v0-90;
  // en keskin viraj (yakın çevrede)
