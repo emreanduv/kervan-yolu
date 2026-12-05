@@ -1424,7 +1424,7 @@ function vehStep(v,dt,inp,load){const p=v.p;let acc=0;const af=load||1;
 // hareket engeli: yeni konum bir cisme giriyorsa durur. Araç zaten bir cismin içindeyse (ör. yükleme sonrası) yalnız o cisimden uzaklaşan hareket serbesttir; başka bir cisme giremez.
 // hareket engeli: yeni konumda araç gövdesinin değdiği cisimler arasında, eski konumda değmediği YENİ bir cisim varsa hareket durur.
 // Zaten değdiği bir cisimden (ör. başlangıçta) kurtulmaya izin verilir, araç hiçbir zaman sıkışıp kalmaz; ama yeni bir cismin içine giremez.
-function engel(v,nx,nz){if(v===truck.v&&TILED&&window.bariyerVar&&bariyerVar(v,nx,nz))return true;const N=collides(v,nx,nz,true);if(!N.size)return false;const O=collides(v,v.x,v.z,true);for(const k of N)if(!O.has(k))return true;return false}
+function engel(v,nx,nz){const N=collides(v,nx,nz,true);if(!N.size)return false;const O=collides(v,v.x,v.z,true);for(const k of N)if(!O.has(k))return true;return false}
 // Gövde dış çizgisi: tırın, dorsenin (yük hariç şasi) ve yükün (kanat hariç; kanadın taşan ucu ayrı hasar kuralıyla) yerel kutularının
 // çevresinden 2 m aralıkla iki yükseklikte noktalar. Katı dünya ızgarası, araçlar, tren, kasalar ve statik engeller bu noktalarla sınanır.
 let _cevC=new WeakMap();
@@ -1925,7 +1925,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/santiye.js?v=2"></script>
 <script src="js/saha.js"></script>
 <script src="js/cep.js"></script>
-<script src="js/dunya.js?v=6"></script>
+<script src="js/dunya.js?v=5"></script>
 <script src="js/otoyol.js"></script>
 <script src="js/acil.js?v=7"></script>
 <script src="js/surucu.js?v=3"></script>
