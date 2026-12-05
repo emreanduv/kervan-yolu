@@ -1030,16 +1030,55 @@ function buildPort(){forkParkCiz();
 }
 // ---- VİNÇ (saha paletli vinci ve liman vinci aynı yapı): alt şasi sabit, üst yapı döner, bom açısı değişir, halat bom ucundan ----
 const BOM_L=90;
-function vincYap(par,renk,renkD,bomL){const cg=new THREE.Group();par.add(cg);for(const z of[-3.4,3.4])addBox(7.6,1.2,2.2,MAT.dark,0,.6,z,cg);addBox(4,1,6,MAT.dark2,0,1.2,0,cg);
- const ust=new THREE.Group();ust.position.y=1.6;ust.userData.dinamik=1;cg.add(ust);addBox(6,2.4,5.6,renk,.6,1.4,0,ust);addBox(2.6,2.6,2.2,renkD,-1.6,2.6,-2.2,ust);addBox(2.4,1.2,2.06,MAT.glass,-1.7,3,-2.2,ust);addBox(2.4,3,5,P('#4a4d50',{shininess:20}),3.8,1.8,0,ust);
- const bm=new THREE.Group();bm.position.set(-2.4,2.4,0);ust.add(bm);for(const dz of[-.7,.7])addBox(.3,bomL,.3,renk,0,bomL/2,dz,bm);for(let y=2;y<bomL;y+=3){addBox(.2,.2,1.6,renkD,0,y,0,bm);const d=addBox(.14,2.2,.14,renkD,0,y+1.5,0,bm);d.rotation.x=.75}addBox(1.2,1.4,1.8,renkD,0,bomL,0,bm);bm.rotation.z=.22;
- const ip=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1,4),new THREE.MeshBasicMaterial({color:0x111111}));cg.add(ip);const kanca=new THREE.Group();addBox(.5,.7,.35,P('#d3261d',{shininess:50}),0,0,0,kanca);cg.add(kanca);
- for(const o of[ip,kanca])o.userData.gecirgen=1;return{cg,ust,bm,ip,kanca,L:bomL}}
+/* Vinç görünüşü (Emre, 5 Aralık 2026, gerçekçilik): paletli vinç gerçek yapısıyla. Paletler (pabuç dokusu, uçta avara ve zincir dişlisi),
+   döner tabla, makine dairesi (ızgara, korkuluk), kabin, üst üste karşı ağırlık plakaları; dört köşe borulu kafes bom (kafes doku, uçlarda daralan
+   ayak ve baş, makaralar); bomun arkasında direk (derrick) ve direkten bom başına kaldırma halatları, direkten arkaya gergi halatları; halatlı
+   kanca bloğu (makaralar, kanca). Yerleşim ve ölçüler eskisiyle aynı (paletler 7,6 m × 2,2 m, bom pivotu, bom ucu): animasyonlar ve denetimler değişmez. */
+const _VTEX={};function vincDoku(renk){if(_VTEX[renk])return _VTEX[renk];const t=ctex(128,256,(q,w,h)=>{q.clearRect(0,0,w,h);q.strokeStyle=renk;q.lineCap='round';q.lineWidth=13;q.beginPath();q.moveTo(7,0);q.lineTo(7,h);q.moveTo(w-7,0);q.lineTo(w-7,h);q.stroke();
+  q.lineWidth=7;q.beginPath();q.moveTo(7,4);q.lineTo(w-7,h/2);q.lineTo(7,h-4);q.moveTo(7,4);q.lineTo(w-7,4);q.stroke()},true);_VTEX[renk]=t;return t}
+function vincYap(par,renk,renkD,bomL){const cg=new THREE.Group();par.add(cg);const rH='#'+renk.color.getHexString();
+ // paletler: gövde + uçlarda avara/zincir dişlisi (toplam 7,6 m), pabuç dokusu
+ const pab=ctex(64,256,(q,w,h)=>{q.fillStyle='#232628';q.fillRect(0,0,w,h);for(let y=0;y<h;y+=16){q.fillStyle='#3b3f42';q.fillRect(0,y,w,9);q.fillStyle='#151718';q.fillRect(0,y+9,w,2)}},true);pab.repeat.set(1,6);
+ const pm=P('#2a2d30',{map:pab,shininess:20});for(const z of[-3.4,3.4]){addBox(6.4,1.2,2.2,pm,0,.6,z,cg);for(const x of[-3.2,3.2]){const c=addCyl(.6,.6,2.2,18,pm,x,.6,z,cg);c.rotation.x=Math.PI/2}
+  for(const x of[-2.2,-1.1,0,1.1,2.2]){const r=addCyl(.22,.22,.08,10,MAT.dark2,x,.32,z+(z>0?-1.13:1.13),cg);r.rotation.x=Math.PI/2}addBox(6.2,.35,.08,renkD,0,1.05,z+(z>0?-1.14:1.14),cg)}
+ addBox(4,1,6,MAT.dark2,0,1.2,0,cg);{const r=addCyl(2.3,2.3,.36,28,MAT.dark,0,1.78,0,cg)}
+ const ust=new THREE.Group();ust.position.y=1.6;ust.userData.dinamik=1;cg.add(ust);
+ // makine dairesi
+ addBox(6,2.4,5.6,renk,.6,1.4,0,ust);const iz=ctex(128,64,(q,w,h)=>{q.fillStyle='#2b2e31';q.fillRect(0,0,w,h);q.fillStyle='#55595c';for(let x=4;x<w;x+=10)q.fillRect(x,4,5,h-8)});
+ for(const sd of[-1,1]){const gr=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.2),new THREE.MeshPhongMaterial({map:iz}));gr.position.set(1.4,1.5,sd*2.81);if(sd<0)gr.rotation.y=Math.PI;ust.add(gr);
+  for(const x of[-2,0,2])addBox(.06,.9,.06,MAT.yellow,.6+x,3.05,sd*2.7,ust);addBox(4.2,.06,.06,MAT.yellow,.6,3.5,sd*2.7,ust)}
+ addBox(2.6,2.6,2.2,renkD,-1.6,2.6,-2.2,ust);addBox(2.4,1.2,2.06,MAT.glass,-1.7,3,-2.2,ust);addBox(.06,1.5,1.9,MAT.glass,-2.92,2.8,-2.2,ust);
+ // karşı ağırlık: plakalar ve arka yüzde ikaz şeridi
+ const kag=P('#4a4d50',{shininess:20});for(let k=0;k<5;k++)addBox(2.4,.56,5,kag,3.8,.62+k*.6,0,ust);const ik=new THREE.Mesh(new THREE.PlaneGeometry(4.8,.5),new THREE.MeshBasicMaterial({map:ctex(256,32,(q,w,h)=>{q.fillStyle='#f2c21b';q.fillRect(0,0,w,h);q.fillStyle='#111';for(let x=-h;x<w;x+=28){q.beginPath();q.moveTo(x,h);q.lineTo(x+14,h);q.lineTo(x+14+h,0);q.lineTo(x+h,0);q.fill()}})}));ik.position.set(5.01,2.9,0);ik.rotation.y=Math.PI/2;ust.add(ik);
+ // kafes bom: dört köşe borusu + kafes doku, ayak ve baş daralır
+ const bm=new THREE.Group();bm.position.set(-2.4,2.4,0);ust.add(bm);const BW=1.5;
+ for(const dx of[-BW/2,BW/2])for(const dz of[-BW/2,BW/2])addBox(.16,bomL-4,.16,renk,dx,bomL/2,dz,bm);
+ const lt=vincDoku(rH).clone();lt.needsUpdate=true;lt.repeat.set(1,(bomL-4)/2.6);const lm=new THREE.MeshPhongMaterial({map:lt,transparent:true,alphaTest:.5,side:THREE.DoubleSide,shininess:30});
+ const kf=new THREE.Mesh(new THREE.BoxGeometry(BW,bomL-4,BW),lm);kf.position.y=bomL/2;bm.add(kf);
+ const ay=new THREE.Mesh(new THREE.CylinderGeometry(BW*.7,.45,2,4,1,false,Math.PI/4),renk);ay.position.y=1;bm.add(ay);
+ const bs=new THREE.Mesh(new THREE.CylinderGeometry(.55,BW*.7,2.2,4,1,false,Math.PI/4),renk);bs.position.y=bomL-.9;bm.add(bs);addBox(1.2,1.4,1.8,renkD,0,bomL,0,bm);
+ for(const dz of[-.45,.45]){const mk=addCyl(.55,.55,.18,16,MAT.dark2,.3,bomL+.3,dz,bm);mk.rotation.x=Math.PI/2}
+ bm.rotation.z=.22;
+ // direk (derrick): bomun arkasında, arkaya yatık
+ const DL=Math.max(14,bomL*.28),dk=new THREE.Group();dk.position.set(-.6,2.6,0);dk.rotation.z=-.5;ust.add(dk);for(const dz of[-.55,.55])addBox(.22,DL,.22,renk,0,DL/2,dz,dk);
+ const dl=vincDoku(rH).clone();dl.needsUpdate=true;dl.repeat.set(1,DL/2.6);const dkk=new THREE.Mesh(new THREE.PlaneGeometry(1.1,DL),new THREE.MeshPhongMaterial({map:dl,transparent:true,alphaTest:.5,side:THREE.DoubleSide}));dkk.rotation.y=Math.PI/2;dkk.position.y=DL/2;dk.add(dkk);addBox(.6,.8,1.4,renkD,0,DL,0,dk);
+ const dTop=new THREE.Vector3(-.6+Math.sin(.5)*DL,2.6+Math.cos(.5)*DL,0);
+ const hm=new THREE.MeshBasicMaterial({color:0x1a1a1a});const hat=()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1,4),hm);m.userData.gecirgen=1;ust.add(m);return m};
+ const seg=(m,a,b)=>{const d=b.clone().sub(a);m.position.copy(a).add(b).multiplyScalar(.5);m.scale.set(1,Math.max(.05,d.length()),1);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())};
+ for(const dz of[-.5,.5])seg(hat(),dTop.clone().setZ(dz),new THREE.Vector3(4.8,3.6,dz*3));// arka gergi
+ const kh=[hat(),hat(),hat(),hat()];
+ const pend=()=>{const a=bm.rotation.z,hx=-2.4-Math.sin(a)*(bomL-.2),hy=2.4+Math.cos(a)*(bomL-.2);kh.forEach((m,i)=>{const dz=(i<2?-1:1)*(.3+(i%2)*.18);seg(m,dTop.clone().setZ(dz*.6),new THREE.Vector3(hx,hy,dz))})};pend();
+ // halat (dört düşüm) ve kanca bloğu
+ const ip=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1,4),new THREE.MeshBasicMaterial({color:0x111111}));cg.add(ip);for(const[x,z]of[[.22,.12],[-.22,.12],[0,-.2]]){const r=new THREE.Mesh(ip.geometry,ip.material);r.position.set(x,0,z);ip.add(r)}
+ const kanca=new THREE.Group();const kbM=P('#e0b21c',{shininess:50}),kyM=P('#d3261d',{shininess:50});addBox(.9,1.2,.55,kbM,0,.45,0,kanca);for(const sd of[-1,1])addBox(.06,1.0,.5,kyM,sd*.47,.45,0,kanca);for(const x of[-.22,0,.22]){const mk=addCyl(.28,.28,.1,12,MAT.dark2,x,.7,.3,kanca);mk.rotation.x=Math.PI/2}
+ addCyl(.08,.08,.3,8,MAT.steel,0,-.25,0,kanca);const hk=new THREE.Mesh(new THREE.TorusGeometry(.2,.06,6,14,Math.PI*1.4),MAT.steel);hk.position.set(0,-.5,0);hk.rotation.z=Math.PI*.8;kanca.add(hk);cg.add(kanca);
+ for(const o of[ip,kanca])o.traverse(q=>{q.userData.gecirgen=1});
+ return{cg,ust,bm,ip,kanca,L:bomL,pend}}
 function bomUcu(V){V=V||window.SAHA_VINC;V.cg.updateWorldMatrix(true,true);return V.bm.localToWorld(new THREE.Vector3(0,V.L+.4,0))}
 // noktayı (dünya) kanca altına alacak şekilde üst yapıyı döndürür ve bomu indirir/kaldırır; gerçek açılarla sınırlı
 function vincYonel(P,dt,V){V=V||window.SAHA_VINC;if(!V)return;V.cg.updateWorldMatrix(true,false);const L=V.cg.worldToLocal(P.clone());const th=Math.atan2(L.z,-L.x);const pr=Math.max(0,Math.hypot(L.x,L.z)-2.4);
- const luf=Math.asin(Math.min(.82,Math.max(.12,pr/V.L)));const k=dt?Math.min(1,dt*2.5):1;let d=th-V.ust.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));V.ust.rotation.y+=d*k;V.bm.rotation.z+=(luf-V.bm.rotation.z)*k}
-function halatCiz(a,b,V){V=V||window.SAHA_VINC;if(!V)return;V.cg.updateWorldMatrix(true,false);const la=V.cg.worldToLocal(a.clone()),lb=V.cg.worldToLocal(b.clone());const d=lb.clone().sub(la);const L=Math.max(.3,d.length());V.ip.position.copy(la).add(lb).multiplyScalar(.5);V.ip.scale.set(1,L,1);V.ip.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());V.kanca.position.copy(lb);V.kanca.position.y+=.35;V.kanca.rotation.set(0,V.ust.rotation.y,0)}
+ const luf=Math.asin(Math.min(.82,Math.max(.12,pr/V.L)));const k=dt?Math.min(1,dt*2.5):1;let d=th-V.ust.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));V.ust.rotation.y+=d*k;V.bm.rotation.z+=(luf-V.bm.rotation.z)*k;if(V.pend)V.pend()}
+function halatCiz(a,b,V){V=V||window.SAHA_VINC;if(!V)return;V.cg.updateWorldMatrix(true,false);const la=V.cg.worldToLocal(a.clone()),lb=V.cg.worldToLocal(b.clone());const d=lb.clone().sub(la);const L=Math.max(.3,d.length());V.ip.position.copy(la).add(lb).multiplyScalar(.5);V.ip.scale.set(1,L,1);V.ip.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());V.kanca.position.copy(lb);V.kanca.position.y+=.35;V.kanca.rotation.set(0,V.ust.rotation.y,0);if(V.pend)V.pend()}
 function sahaVincHal(V){V=V||window.SAHA_VINC;if(!V)return;askiGizle(V);const u=bomUcu(V);halatCiz(u,u.clone().add(new THREE.Vector3(0,-24,0)),V)}
 /* VİNÇ BAĞLAMASI (Emre, 28 Kasım 2026): yük tek halatla bir ucundan asılmaz. Kanca yükün ağırlık merkezinin (görünen gövdenin ortası) tam üstündedir;
    kancadan iki sapan kaldırma kirişinin (spreader) uçlarına, kirişin iki ucundan ikişer sapan yükün dört bağlama noktasına iner (dört sapan).
@@ -1143,11 +1182,11 @@ const TODCFG={
  sabah:{sun:[.55,.28,-.55],hor:'#f1cfbf',top:'#4f86c4',sc:0xffe2d2,si:.9,hs:0xd6e4ff,hg:0x6b5a3a,hi:.6,fog:'#ead3c5',fn:160,ff:1200,water:0x2a6a86,cl:.7,night:0},
  ogle:{sun:[-.25,.85,.3],hor:'#cfe2f1',top:'#2c6db8',sc:0xfffaf0,si:.95,hs:0xd8e8ff,hg:0x5d5a48,hi:.58,fog:'#cfe0ee',fn:240,ff:1500,water:0x1f6a8a,cl:.85,night:0},
  aksam:{sun:[-.62,.36,.42],hor:'#e9c9a1',top:'#2f66a3',sc:0xffe2b8,si:1.05,hs:0xcfe0ff,hg:0x6b5a3a,hi:.62,fog:'#e9c9a1',fn:180,ff:1300,water:0x1f5f7a,cl:.75,night:0},
- gece:{sun:[.35,.55,.4],hor:'#26324c',top:'#070d1c',sc:0xb8c6ee,si:.42,hs:0x6a7896,hg:0x24262b,hi:.55,fog:'#1b2234',fn:90,ff:700,water:0x0b1d2c,cl:.12,night:1}};
+ gece:{sun:[.35,.55,.4],hor:'#26324c',top:'#070d1c',sc:0xb8c6ee,si:.22,hs:0x56627e,hg:0x1a1c20,hi:.34,fog:'#1b2234',fn:90,ff:700,water:0x0b1d2c,cl:.12,night:1}};
 let CUR_TOD='aksam';
 function setTOD(k){CUR_TOD=k;const c=TODCFG[k];SUN.set(...c.sun).normalize();HOR.set(c.hor);TOP.set(c.top);sun.color.setHex(c.sc);sun.intensity=c.si*1.35;hemi.color.setHex(c.hs);hemi.groundColor.setHex(c.hg);hemi.intensity=c.hi*.85;
  scene.fog.color.set(c.fog);scene.fog.near=c.fn;scene.fog.far=c.ff;if(RG().snow){sun.intensity*=.7;hemi.intensity*=.85;scene.fog.color.lerp(new THREE.Color(k==='gece'?'#1c2433':'#d9dfe6'),.6);scene.fog.near=c.fn*.5;scene.fog.far=c.ff*.5}if(world.water)world.water.material.color.setHex(c.water);if(world.sky)world.sky.material.uniforms.night.value=c.night;for(const s of world.clouds)s.material.opacity=c.cl;
- if(truck){truck.spot.visible=k==='gece';truck.glows.forEach(g=>g.scale.setScalar(k==='gece'?3.2:1.6))}updEnv();renderer.toneMappingExposure=k==='gece'?1.35:GFX_EXP()}
+ if(truck){truck.spot.visible=k==='gece';truck.glows.forEach(g=>g.scale.setScalar(k==='gece'?3.2:1.6))}updEnv();renderer.toneMappingExposure=k==='gece'?1.28:GFX_EXP()}
 
 // ================= ARAÇLAR =================
 function wheel(r,w,x,y,z,parent,arr){const g=new THREE.Group();g.rotation.order='YXZ';g.position.set(x,y,z);const ty=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,20),MAT.tyre);ty.rotation.z=Math.PI/2;ty.castShadow=true;g.add(ty);const rim=new THREE.Mesh(new THREE.CylinderGeometry(r*.58,r*.58,w+.03,12),MAT.rim);rim.rotation.z=Math.PI/2;g.add(rim);const nut=new THREE.Mesh(new THREE.BoxGeometry(w+.05,r*.25,r*.25),MAT.dark2);g.add(nut);parent.add(g);arr&&arr.push({g,r});return g}
@@ -1884,6 +1923,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/firma.js"></script>
 <script src="js/etut.js?v=2"></script>
 <script src="js/santiye.js?v=2"></script>
+<script src="js/saha.js"></script>
 <script src="js/cep.js"></script>
 <script src="js/dunya.js?v=5"></script>
 <script src="js/otoyol.js"></script>
@@ -1896,6 +1936,9 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/kenar.js"></script>
 <script src="js/grafik.js"></script>
 <script src="js/gemi.js"></script>
+<script src="js/tir.js"></script>
+<script src="js/yol.js"></script>
+<script src="js/hava.js"></script>
 <script src="js/kisa.js?v=2"></script>
 <script src="js/kati.js"></script>
 <script src="js/bildirim.js"></script>
