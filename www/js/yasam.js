@@ -83,6 +83,7 @@ function koylu(par,x,z,ry,k){const g=new THREE.Group();g.position.set(x,0,z);g.r
  addBox(.2,.12,.5,pn,-.12,.48,-.18,g);addBox(.2,.12,.5,pn,.12,.48,-.18,g);addBox(.17,.45,.17,pn,-.12,.23,-.42,g);addBox(.17,.45,.17,pn,.12,.23,-.42,g);
  addBox(.48,.62,.28,gm,0,.86,.02,g);addBox(.5,.5,.3,P('#4b3a2c'),0,.92,.02,g).scale.set(1,.92,1);addBox(.14,.5,.14,gm,-.3,.86,-.1,g).rotation.x=.7;addBox(.14,.5,.14,gm,.3,.86,-.1,g).rotation.x=.7;
  addCyl(.13,.14,.22,10,ten,0,1.32,0,g);addCyl(.17,.17,.06,12,ks,0,1.46,0,g);addBox(.2,.03,.12,ks,0,1.45,-.14,g);addBox(.12,.03,.03,P('#3a2a20'),0,1.27,-.13,g);return g}
+window.YASAM_KOYLU=(par,x,z,ry,k)=>koylu(par,x,z,ry||0,k==null?Math.floor(Math.random()*6):k);
 function tabure(par,x,z){addCyl(.17,.19,.42,8,P('#8a5a32',{shininess:8}),x,.21,z,par)}
 function masa(par,x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry||0;par.add(g);addBox(.7,.04,.7,P('#9a7a52',{shininess:12}),0,.66,0,g);addCyl(.04,.05,.64,6,MAT.dark,0,.32,0,g);addBox(.4,.03,.4,MAT.dark,0,.02,0,g);return g}
 function bardak(par,x,y,z){addCyl(.025,.02,.08,8,new THREE.MeshPhongMaterial({color:0x8a2a10,transparent:true,opacity:.85,shininess:90}),x,y+.04,z,par);addCyl(.035,.035,.006,10,MAT.white,x,y+.003,z,par)}

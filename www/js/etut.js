@@ -115,10 +115,11 @@ function kur(){EN=[];const g=new THREE.Group();scene.add(g);WOBJ.push(g);const R
   else if(o.tip==='toprak'){const mk=()=>{const t=new THREE.Group();g.add(t);const m=P('#7a6248',{shininess:2});for(let k=-1;k<=1;k++){const q=sideAt(clamp(o.i+k*2,1,NS-2),ic*5.0);if(yolMes(q.x,q.z,o.i)<4)continue;const r=new THREE.Mesh(new THREE.DodecahedronGeometry(1.3,0),m);r.scale.set(1.4,.6,1.8);r.position.set(q.x,getH(q.x,q.z)+.3,q.z);t.add(r)}return t};o.bad=mk();o.ok=null}
   else if(o.tip==='bom'||o.tip==='yanal'){o.bad=null;o.ok=null}
   else if(o.tip==='og'){const c=P('#b8b6ae',{shininess:6});o.bad=direk(g,sideAt(o.i,ic*5),9,c,1);o.ok=direk(g,sideAt(o.i,ic*10.5),9,c,1)}
-  if(o.bad)o.bad.userData.etutKotu=1}
+  if(o.bad){o.bad.userData.etutKotu=1;o.bad.userData.gecirgen=1}}
  gecirgenYap();gorsel();dekor(g)}
-function gecirgenYap(){}// etüt engelleri de katı: yalnız havadaki teller (yükseklik kuralıyla) ve kanadın taşan ucu (etüt hasar kuralıyla) ayrı işlenir
-function gorsel(){const H=hazir();const free=typeof mode!=='undefined'&&mode!=='career';for(const o of EN){const f=free||H.has(o.id)||(G&&G.etutSec&&G.etutSec.has(o.id)&&G.docs)||o.acil;if(o.bad)o.bad.visible=!f;if(o.ok)o.ok.visible=!!f||o.bad===null}}
+function gecirgenYap(){}/* etüt engeli duvar değildir (Emre, 6 Ara 2026: Trakya virajında ankraj kafesi kayalara takılıp kaldı): hiçbiri katı değil, tır asla kilitlenmez.
+   Etkisi yalnız etüt kuralıyla: ağır yükte geçerken hasar, turuncu/kırmızıda durdurup acil ekip düğmesi. Ağır yük dışındaki seferlerde yol temizdir (düzenlenmiş hâli görünür). */
+function gorsel(){const H=hazir();const free=(typeof mode!=='undefined'&&mode!=='career')||!agirIs();for(const o of EN){const f=free||H.has(o.id)||(G&&G.etutSec&&G.etutSec.has(o.id)&&G.docs)||o.acil;if(o.bad)o.bad.visible=!f;if(o.ok)o.ok.visible=!!f||o.bad===null}}
 
 // ---------- saha yolu ve yayla dekoru ----------
 function pilon(g,x,z,ang,h){const t=new THREE.Group();t.position.set(x,getH(x,z),z);t.rotation.y=ang;g.add(t);const m=P('#9aa0a4',{shininess:20});
@@ -181,7 +182,7 @@ addEventListener('load',()=>{
  const _ok=$('docsOk').onclick;$('docsOk').onclick=function(){try{if(agirIs()&&G.etutSec&&!G.freeDocs){const H=hazir();let s=0;const yeni=[];G.etutSec.forEach(id=>{const o=EN.find(x=>x.id===id);if(o&&!H.has(id)){s+=pay(o);yeni.push(id)}});
    if(s){G.ext.push(['k_etut',-s]);SAVE.etut=SAVE.etut||{};SAVE.etut[REG]=[...H,...yeni];save()}gorsel()}}catch(e){console.log(e)}return _ok.apply(this,arguments)};
  // sürüş: düzenlenmemiş engel
- const _st=EXT.step;EXT.step=function(dt,run){const r=_st?_st(dt,run):undefined;try{if(!run||phase!=='drive'||!agirIs()||!EN.length)return r;const v=truck.v,ti=roadIdx(v);
+ let _gj;const _st=EXT.step;EXT.step=function(dt,run){const r=_st?_st(dt,run):undefined;try{const gj=G&&G.job;if(gj!==_gj){_gj=gj;gorsel()}if(!run||phase!=='drive'||!agirIs()||!EN.length)return r;const v=truck.v,ti=roadIdx(v);
   for(const o of EN){if(!acik(o))continue;const t=TUR[o.tip];
    if(t.dur){if(ti>=o.i-6&&ti<=o.i&&!o.acil){if(v.speed>0)v.speed=0;if(G.deadline)G.deadline+=dt;if(!o.vur){o.vur=1;titre(1);toast((gizli(o)?T('t_bilinmeyen'):'')+T('t_dur').replace('{e}',T('e_'+o.tip)),'#ff8a3c',3.2);}
      if(!(actFn&&actFn.etut)){const p=acilBedel(t);const fn=()=>{setAct(null);if(p>0)G.ext.push(['k_etutAcil',-p]);toast(T('t_acilGel'),'#ffe08a',2.4);blip(300,420,.3);setTimeout(()=>{o.acil=1;gorsel();toast(T('t_acilOk'),'#8ff0a4',2.4);blip(523,784,.3)},4500)};fn.etut=1;setAct(p>0?T('a_acil').replace('{p}',fmt(p)):T('a_acil0'),fn)}}}

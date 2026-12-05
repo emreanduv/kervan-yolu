@@ -145,6 +145,8 @@ function makeTraktor(g,W,V,glass){
   const lg=new THREE.BoxGeometry(.24,.06,.1),lm=new THREE.MeshStandardMaterial({color:0x17181a,roughness:.95});
   for(const s of[1,-1]){const w=wheel(.78,.46,s*.95,.78,.65,g,W);for(let i=0;i<18;i++){const a=i/18*Math.PI*2;for(const h of[1,-1]){const t=new THREE.Mesh(lg,lm);t.position.set(h*.11,Math.cos(a)*.775,Math.sin(a)*.775);t.rotation.set(a,h*.45,0,'XYZ');w.add(t)}}}
   wheel(.40,.2,.72,.40,-1.45,g,W);V.FW.push(W[W.length-1]);wheel(.40,.2,-.72,.40,-1.45,g,W);V.FW.push(W[W.length-1]);
+  /* sürücü: açık kabinde köylü amca, eller direksiyonda (Emre, 6 Aralık 2026: 'hayalet sürüş') */
+  try{if(window.YASAM_KOYLU){const d=YASAM_KOYLU(g,0,.62,0);d.position.y=.9;d.userData.surucu=1}}catch(e){}
   }
 makeVeh=makeVeh2;
 // tekerlek: yuvarlatılmış lastik (lathe) + jant kapağı dokusu (5 kollu), geometri önbellekli
