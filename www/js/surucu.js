@@ -45,9 +45,10 @@ function kivrim(i,yon,m){/* önümüzdeki m metrede en büyük eğrilik (1/yarı
  for(let k=0;k<n;k+=adim){const a=i+yon*k,b=a+yon*adim,c=b+yon*adim;if(c<1||c>NS-2||a<1||a>NS-2)break;const p=RS[a],q=RS[b],r=RS[c];
   const h1=Math.atan2(q.x-p.x,q.z-p.z),h2=Math.atan2(r.x-q.x,r.z-q.z);let d=h2-h1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;const L=Math.hypot(r.x-p.x,r.z-p.z)/2;if(L>0)en=Math.max(en,Math.abs(d)/L)}return en}
 const _ps=new WeakMap();
-function oncu(v,dt){/* aynı şeritte öndeki araç (trafik, eskort, polis): uzaklık ve hızı; hız konum farkından */const fx=-Math.sin(v.h),fz=-Math.cos(v.h);let en=null;
+function oncu(v,dt){/* aynı şeritte öndeki araç (trafik, eskort, polis): uzaklık ve hızı; hız konum farkından */const fx=-Math.sin(v.h),fz=-Math.cos(v.h);let en=null;/* yol çerçevesinde yan konum: virajda bankete çekilip duran karşı araç önümüzde sanılıyor, ikimiz de birbirimizi bekliyorduk (Emre, Trakya nasel, 5 Ara 2026) */
+ const ri=roadIdx(v),yon=yolYonu(v,ri),ra=RS[Math.max(0,ri-1)],rb=RS[Math.min(NS-1,ri+1)];let rtx=rb.x-ra.x,rtz=rb.z-ra.z;const rl=Math.hypot(rtx,rtz)||1;rtx/=rl;rtz/=rl;const tOff=(v.x-RS[ri].x)*(-rtz)+(v.z-RS[ri].z)*rtx;
  const L=[];if(typeof TRAF!=='undefined')for(const c of TRAF)if(c.on&&c.g&&c.g.visible)L.push(c);for(const e of[typeof ESC!=='undefined'&&ESC,typeof ESC2!=='undefined'&&ESC2,typeof POL!=='undefined'&&POL])if(e&&e.g&&e.g.visible&&e.g.parent)L.push(e);
- for(const c of L){const gp=c.g.position;const o=_ps.get(c);let hz=c.cur!=null?c.cur:c.spd;if(o&&dt>0){const h=Math.hypot(gp.x-o.x,gp.z-o.z)/dt;if(hz==null||!(hz>=0))hz=h;else hz=Math.min(hz,h+.5)}_ps.set(c,{x:gp.x,z:gp.z});
+ for(const c of L){const gp=c.g.position;if(c.off!=null&&c.dir!=null&&TRAF.includes(c)){if(c.dir!==yon&&!c.ayni)continue;if(Math.abs(c.off-tOff)>2.6)continue}const o=_ps.get(c);let hz=c.cur!=null?c.cur:c.spd;if(o&&dt>0){const h=Math.hypot(gp.x-o.x,gp.z-o.z)/dt;if(hz==null||!(hz>=0))hz=h;else hz=Math.min(hz,h+.5)}_ps.set(c,{x:gp.x,z:gp.z});
   const dx=gp.x-v.x,dz=gp.z-v.z;const al=dx*fx+dz*fz,yan=Math.abs(dx*fz-dz*fx);if(al>3&&al<80&&yan<2.2){const ln=c.len||5;const d=al-ln/2-(window.ACIL&&ACIL.aktif()?2.3:4.5);if(!en||d<en.d)en={d,v:Math.max(0,hz||0)}}}return en}
 function hedefHiz(v,i,yon){let t=A.sabit;const lim=(G.job&&G.job.type==='acil'&&window.ACIL&&ACIL.lat)?ACIL.lat():LAT[G.job&&G.job.type]||3.6;
  const bak=Math.max(60,v.speed*v.speed/2.4+40);const kap=kivrim(i,yon,bak);if(kap>1e-4)t=Math.min(t,Math.sqrt(lim*.78/kap));
@@ -72,4 +73,5 @@ let tanitildi=false;const _pv=placeVehicles;placeVehicles=function(dt){_pv(dt);c
  if(on){ciz();if(!tanitildi&&SAVE&&SAVE.tips&&!SAVE.tips.adas&&G.t>6){tanitildi=true;SAVE.tips.adas=1;save();toast(T('ad_ipucu'),'#bfe4ff',6)}}};
 const _rg=resetGame;resetGame=function(m,n){A.sabit=0;_rg(m,n);yukle();ciz()};
 window.ADAS=A;
+window.ADAS_ONCU=oncu;window.ADAS_HEDEF=hedefHiz;
 })();

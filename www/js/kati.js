@@ -12,7 +12,7 @@ const _br=buildRegion;buildRegion=function(r){_br(r);try{window._oturtN=zemineOt
 // Kamera örtüsü: kamerayla tır arasına giren yapı (kanopi, çatı, tabela, ağaç) yarı saydam olur, tır hiç kaybolmaz.
 // Her bölgede sahneden aday ağlar toplanır (arazi/yol/gök gibi dev ağlar ve araçlar hariç); saniyede ~10 kez ışın atılır.
 const ORTU=[];const _rc=new THREE.Raycaster();const _sol=new Map();let _oT=0;
-function ortuKur(){ORTU.length=0;ORTU_B.length=0;_sol.forEach((m,o)=>{o.material=m});_sol.clear();const B=new THREE.Box3(),S=new THREE.Vector3();
+function ortuKur(){try{for(const c of TRAF)c.g.userData.dinamik=1;for(const e of[ESC,ESC2,POL])if(e&&e.g)e.g.userData.dinamik=1}catch(e){}ORTU.length=0;ORTU_B.length=0;_sol.forEach((m,o)=>{o.material=m});_sol.clear();const B=new THREE.Box3(),S=new THREE.Vector3();
  scene.updateMatrixWorld(true);scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry)return;for(let q=o;q;q=q.parent){const u=q.userData||{};if(u.dinamik||(typeof truck!=='undefined'&&truck&&q===truck.g)||(typeof trailer!=='undefined'&&trailer&&q===trailer.g))return}
   if(o.material&&(Array.isArray(o.material)||o.material.transparent&&o.material.opacity<.99))return;/* yalnız gerçekten saydam olan dışarıda; 'transparent' işaretli ama tam opak tabela (gümrük) içeride */if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();B.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);B.getSize(S);if(Math.max(S.x,S.z)>70||S.y<.8&&Math.max(S.x,S.z)>30)return;ORTU.push(o);ORTU_B.push(B.clone())})}
 const ORTU_B=[];

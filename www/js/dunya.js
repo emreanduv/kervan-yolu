@@ -186,7 +186,9 @@ window.yakinIdxG=(x,z)=>yakinIdx(x,z);
    Bariyer katıdır (collides → bariyerVar): tır refüje giremez. Karşı yöndeki trafik karşı yolda akar, tırla karşılaşmaz. */
 function yanOf(x,z){const n=yakin(x,z);if(n.rd>60)return 99;const i=n.k,a=RS[Math.max(0,i-1)],b=RS[Math.min(NS-1,i+1)];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;return (x-RS[i].x)*(-tz)+(z-RS[i].z)*tx}
 window.yanOf=yanOf;
-window.bariyerVar=function(v,nx,nz){if(!RG().cift)return false;const o=yanOf(nx,nz);if(!(o<-4.7&&o>-7.8))return false;return yanOf(v.x,v.z)>-4.7};
+window.bariyerVar=function(v,nx,nz){if(!RG().cift)return false;if(yanOf(v.x,v.z)<=-4.7)return false;
+ /* yalnız merkez değil, çekicinin ön köşeleri de (açılı sürüldüğünde ön köşe ve arkasından dorse refüjü geçiyordu). Yalnız refüje doğru DERİNLEŞEN hareket durur; uzaklaşan serbest (takılma yok) */
+ const fx=-Math.sin(v.h),fz=-Math.cos(v.h),rx=-fz,rz=fx;for(const[a,b]of[[0,0],[3.2,1.25],[3.2,-1.25],[1.5,1.25],[1.5,-1.25]]){const on=yanOf(nx+fx*a+rx*b,nz+fz*a+rz*b),oo=yanOf(v.x+fx*a+rx*b,v.z+fz*a+rz*b);if(on<-4.7&&on>-7.8&&on<oo-1e-4)return true}return false};
 function serit(o0,o1,y0,y1,mat,uvL){const p=[],u=[],ix=[];let acc=0;for(let i=0;i<NS;i++){const a=sideAt(i,o0),b=sideAt(i,o1);if(i)acc+=RS[i].distanceTo(RS[i-1]);p.push(a.x,RY[i]+y0,a.z,b.x,RY[i]+y1,b.z);u.push(0,acc/uvL,1,acc/uvL);if(i<NS-1){const k=i*2;ix.push(k,k+2,k+1,k+1,k+2,k+3)}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.userData.cift=1;m.userData.gecirgen=1;scene.add(m);return m}
 window.ciftYolKur=function(roadMat){serit(-7.6,-17.2,.2,.2,roadMat,14);const med=P('#7d8a5a');serit(-4.6,-7.6,.12,.12,med,14);

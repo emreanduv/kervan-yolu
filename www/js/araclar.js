@@ -23,7 +23,7 @@ function plakaTak(g,zf,zr,y,yr){const t=plaka();for(const [z,yy,ry] of[[zf,y,Mat
 
 // ön/arka cam: profil kenarına paralel, dışa 2 cm itilmiş düzlem
 function camP(g,a,b,w,mat,out){const dz=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dz,dy);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,L),mat);const nz=-dy/L*(out||1),ny=dz/L*(out||1);/* gövde profilinin kenar yuvarlatması (.06) camı örtmesin: cam onun dışına konur */m.position.set(0,(a[1]+b[1])/2+ny*.075,(a[0]+b[0])/2+nz*.075);m.rotation.x=-Math.atan2(dy,dz)+Math.PI/2*(out||1)*0;m.lookAt(m.position.x,m.position.y+ny,m.position.z+nz);g.add(m);m.material.side=THREE.DoubleSide;return m}
-function makeVeh2(type){const g=new THREE.Group();g.rotation.order='YXZ';const W=[];const col=type==='taksi'?'#f2c200':PALET[Math.floor(Math.random()*PALET.length)];const pm=P(col,{shininess:95,specular:0x777777});
+function makeVeh2(type){const g=new THREE.Group();g.userData.dinamik=1;g.rotation.order='YXZ';const W=[];const col=type==='taksi'?'#f2c200':PALET[Math.floor(Math.random()*PALET.length)];const pm=P(col,{shininess:95,specular:0x777777});
  const V={g,W,type,len:4.4,wid:1.8,spd0:19,spd:19,i:0,dir:1,off:0,on:false,brake:false,honk:0,crashT:0,FW:[],pitch:0};const paint=m=>{m.userData.paint=true;return m};const glass=GLS||(GLS=new THREE.MeshStandardMaterial({color:0x18222a,roughness:.12,metalness:.35,envMapIntensity:.55}));
  TAKSI_P=type==='taksi'?1:0;let sub=type==='taksi'?'sedan':type;if(type==='oto'){const r=Math.random();sub=r<.45?'sedan':r<.8?'hatch':'suv'}
  if(sub==='sedan'){const w=1.78;
@@ -257,3 +257,7 @@ function acilArac(type,V,g,W,glass,paint){const tr=L==='tr';
   isiklar(V,g,-2.3,2.28,.66,.98,1.15);for(const h of[...V.H,...V.T])g.remove(h);V.H=FH;V.T=FT;plakaTak(g,-2.38,2.37,.7,.8);aynalar(g,.92,1.2,-1.0,sy);V.len=4.35;V.wid=1.85;V.spd0=V.spd=20}
 }
 })();
+
+/* Hareketli her araç dinamiktir (Emre, 5 Aralık 2026: bankete çekilen aracın gövdesi kamera örtüsünde gizleniyor, yalnız lastikleri kalıyordu;
+   kamera örtüsü ve katı dünya ızgarası araçları kurulduğu yerde duran yapı sanıyordu). Trafik, eskort ve polis kurulunca işaretlenir. */
+if(typeof setupTraffic==='function'){const _st2=setupTraffic;setupTraffic=function(){const r=_st2.apply(this,arguments);try{for(const c of TRAF)c.g.userData.dinamik=1;for(const e of[ESC,ESC2,POL])if(e&&e.g)e.g.userData.dinamik=1}catch(e){}return r}}
