@@ -28,7 +28,7 @@ function kaide(g,W,D,lo,hi,x0,z0){const kh=(hi+.3)-(lo-.8);const k=new THREE.Mes
 function asfalt(g,w,d,x,z){const a=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({color:0x505255,roughness:.93}));a.rotation.x=-Math.PI/2;a.position.set(x,.05,z);g.add(a);a.updateWorldMatrix(true,false);zemineSer(a,.18);a.userData.gecirgen=1;return a}
 
 /* yol üstü lokanta: tek katlı, büyük çatı panosu, önünde çardaklı oturma, bacada tandır dumanı, 2 otomobil */
-function lokanta(p,ad,yemek,renk){const W=16,D=11,ang=p.ang;const g=new THREE.Group();const o=otur(p.x,p.z,ang,W,D);g.position.set(p.x,o.hi+.3,p.z);g.rotation.y=ang;scene.add(g);KUR.push(g);
+function lokanta(p,ad,yemek,renk,dede){const W=16,D=11,ang=p.ang;const g=new THREE.Group();const o=otur(p.x,p.z,ang,W,D);g.position.set(p.x,o.hi+.3,p.z);g.rotation.y=ang;scene.add(g);KUR.push(g);
  kaide(g,W,D,o.lo,o.hi);const dv=P('#f1e9d8',{shininess:15});const bn=rbox(W,3.6,D,.2,dv,0,1.8+.3,0,g);bn.userData.bina=1;
  addBox(W+1.4,.35,D+1.4,P('#7a3b26',{shininess:20}),0,4.25,0,g);/* kiremit çatı (alçak kırma) */const ct=new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(W,D)*.56,2.2,4),P('#a9472f',{shininess:15}));ct.rotation.y=Math.PI/4;ct.scale.set(W/Math.hypot(W,D)*1.45,1,D/Math.hypot(W,D)*1.45);ct.position.y=5.5;g.add(ct);
  /* yola bakan cephe -x yönü değil: sideAt açısında yerel -z yol tarafı */const on=-D/2-.02;addBox(W*.8,2.2,.06,MAT.glass,0,1.9,on,g);addBox(1.6,2.5,.08,MAT.dark,W*.3,1.55,on-.01,g);
@@ -38,7 +38,34 @@ function lokanta(p,ad,yemek,renk){const W=16,D=11,ang=p.ang;const g=new THREE.Gr
  /* tandır bacası */addBox(.6,2.6,.6,P('#8d8478'),W/2-1.5,5.7,D/2-2,g);
  asfalt(g,W+14,14,0,on-8.5);
  for(const[x,c]of[[-4,'#c9cdd2'],[3.5,'#7a1f24']]){const V=makeVeh('oto');V.g.position.set(x,0,on-11);V.g.rotation.y=Math.PI/2;g.add(V.g);V.g.traverse(m=>{if(m.material&&m.material.color&&m.userData.paint)m.material.color.set(c)})}
- worker(g,2,on-3.6,Math.PI);return g}
+ worker(g,2,on-3.6,Math.PI);if(dede){esnafDede(g,-W*.3,on-1.3,0);vefaTabela(g,-W*.3-2.2,on-1.6)}return g}
+
+/* ESNAF DEDE (evren ortak karakteri, Emre onayı 5 Ara 2026; evren/EVREN.md 3. bölüm): mahallenin hafızası, asırlık esnafın ustası.
+   Beyaz gömlek, koyu yelek, beyaz önlük, ak saç ve ak bıyık, elinde çay tepsisi. Hükmetmez, ikram eder. Her oyunda aynı görünüş. */
+function esnafDede(par,x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry||0;par.add(g);
+ const pn=P('#3b3f46'),gom=P('#f4f1ea',{shininess:10}),yel=P('#4a3426',{shininess:12}),onl=P('#fbfbf8',{shininess:6}),ten=P('#c99a74'),ak=P('#eeeeea',{shininess:4});
+ addBox(.2,.84,.2,pn,-.12,.42,0,g);addBox(.2,.84,.2,pn,.12,.42,0,g);addBox(.22,.08,.3,P('#2a2420'),-.12,.04,-.04,g);addBox(.22,.08,.3,P('#2a2420'),.12,.04,-.04,g);
+ addBox(.54,.68,.3,gom,0,1.18,0,g);addBox(.56,.5,.32,yel,0,1.26,0,g);/* önlük: bel altından dize */addBox(.5,.62,.03,onl,0,.88,-.17,g);addBox(.56,.05,.33,onl,0,1.06,0,g);
+ /* sol kol aşağıda, sağ kol öne uzanır: tepsi */addBox(.15,.6,.15,gom,-.36,1.16,0,g);const kol=addBox(.15,.55,.15,gom,.36,1.2,-.16,g);kol.rotation.x=1.2;
+ const tp=addCyl(.2,.2,.02,16,P('#c9c2b0',{shininess:80}),.36,1.08,-.42,g);
+ for(const[dx,dz]of[[-.07,-.05],[.07,-.03],[0,.08]]){addCyl(.025,.02,.08,8,new THREE.MeshPhongMaterial({color:0x8a2a10,transparent:true,opacity:.88,shininess:90}),.36+dx,1.13,-.42+dz,g)}
+ /* baş: ak saç kenarlarda, ak bıyık, gözlük yok; tepede seyrek */addCyl(.14,.15,.26,12,ten,0,1.68,0,g);addCyl(.15,.155,.1,12,ak,0,1.78,.02,g);addCyl(.12,.13,.03,12,ten,0,1.83,0,g);
+ addBox(.18,.035,.04,ak,0,1.63,-.145,g);addBox(.04,.05,.04,ak,-.08,1.61,-.145,g);addBox(.04,.05,.04,ak,.08,1.61,-.145,g);
+ g.userData.esnafDede=1;return g}
+/* "Şehit aileleri ve gazilere çay bizden" (evren Fikir defteri, Vefa; Emre 3 Ara 2026): kapı önünde ayaklı kara tahta, abartısız */
+function vefaTabela(par,x,z){const t=ctex(512,384,(q,w,h)=>{q.fillStyle='#22302a';q.fillRect(0,0,w,h);q.strokeStyle='#8a6a42';q.lineWidth=18;q.strokeRect(9,9,w-18,h-18);
+  q.fillStyle='#f4f1e6';q.textAlign='center';q.textBaseline='middle';const s=tr()?['ŞEHİT AİLELERİ','VE GAZİLERE','ÇAY BİZDEN']:['TEA IS ON US','FOR MARTYRS\' FAMILIES','AND VETERANS'];
+  q.font='700 56px "Barlow Condensed",sans-serif';s.forEach((l,k)=>q.fillText(l,w/2,105+k*90))});
+ const m=pano(par,t,1.1,.82,x,1.15,z-.02,Math.PI);const ah=P('#8a6a42');addBox(1.2,.92,.05,ah,x,1.15,z+.02,par);for(const dx of[-.5,.5])addBox(.06,1.6,.06,ah,x+dx,.8,z+.08,par);return m}
+
+/* yol boyunca Esnaf Dede'nin önünden geçerken bir kez sözü (TDK atasözleri; uydurma söz yok) */
+const SOZ=[['Bir fincan kahvenin kırk yıl hatırı vardır.','A single cup of coffee is remembered for forty years.'],['Kervan yolda düzülür.','The caravan sorts itself out on the road.'],
+ ['Damlaya damlaya göl olur.','Drop by drop, a lake is formed.'],['Bin bilsen de bir bilene danış.','Know a thousand things, still ask one who knows.'],
+ ['Emek olmadan yemek olmaz.','No bread without labour.'],['Sabrın sonu selamettir.','Patience ends in safety.'],['Komşu komşunun külüne muhtaçtır.','Neighbours need even each other\'s ashes.']];
+let DEDE=null;
+function dedeAdim(ti){if(!DEDE||DEDE.oldu)return;const ds=ROADLEN/(NS-1);if(Math.abs(ti-DEDE.i)*ds>70)return;const e=document.getElementById('toast');if(e&&+e.style.opacity>0)return;
+ DEDE.oldu=1;const z=SOZ[DEDE.k%SOZ.length];if(typeof toast==='function')toast((tr()?'Esnaf Dede: «':'Esnaf Dede: «')+z[tr()?0:1]+'»','#f2d21b',3.4)}
+if(typeof window.parcaAdim==='function'){const _pa=window.parcaAdim;window.parcaAdim=function(ti){_pa(ti);dedeAdim(ti)}}
 
 /* araç muayene istasyonu: uzun hol, üç şerit (kepenkli kapılar), kanopi, bekleme yeri */
 function muayene(p){const W=34,D=16,ang=p.ang;const g=new THREE.Group();const o=otur(p.x,p.z,ang,W,D);g.position.set(p.x,o.hi+.3,p.z);g.rotation.y=ang;scene.add(g);KUR.push(g);
@@ -61,12 +88,14 @@ function yerBul(bas,son,uzak,W,D,dolu){const ds=ROADLEN/(NS-1),adim=Math.max(2,M
    if((world.turbines||[]).some(t=>Math.hypot(t.x-p.x,t.z-p.z)<70))continue;if((window.CAMILER||[]).some(c=>Math.hypot(c.x-p.x,c.z-p.z)<c.S+W))continue;
    if((window.EVLER||[]).some(e=>Math.hypot(e[0]-p.x,e[1]-p.z)<Math.max(W,D)*.75+6))continue;
    /* bina yola bakar: sideAt açısında yerel -z yol tarafı olsun diye yön */const q=sideAt(i,sg*(uzak+1));const a=Math.atan2(q.x-p.x,q.z-p.z);dolu.push(i);return{x:p.x,z:p.z,ang:a,i,sg}}}return null}
-function kur(){for(const g of KUR)scene.remove(g);KUR=[];if(typeof RS==='undefined'||!RS||!NS)return;const b=bol(),dolu=[];
+function kur(){for(const g of KUR)scene.remove(g);KUR=[];DEDE=null;if(typeof RS==='undefined'||!RS||!NS)return;const b=bol(),dolu=[];
  const yemek=b[2][tr()?0:1];
- const p1=yerBul(.12,.45,26,16,11,dolu);if(p1)lokanta(p1,b[1]==='AKÇALLI MENEMEN'?'KÖFTECİ SUFYA':'AKÇALLI MENEMEN',b[1]==='AKÇALLI MENEMEN'?(tr()?'Köfte · Piyaz · Ayran':'Kofte · Bean Salad · Ayran'):(tr()?'Menemen · Kahvaltı · Çay':'Menemen · Breakfast · Tea'),b[1]==='AKÇALLI MENEMEN'?LOKC['KÖFTECİ SUFYA']:LOKC['AKÇALLI MENEMEN']);
- const p2=yerBul(.55,.88,26,16,11,dolu);if(p2)lokanta(p2,b[1],yemek,LOKC[b[1]]||'#1d5aa6');
+ const p1=yerBul(.12,.45,26,16,11,dolu);const p2=yerBul(.55,.88,26,16,11,dolu);/* Esnaf Dede bölgenin kendi lokantasında; o yer yoksa ilk lokantada */
+ if(p1)lokanta(p1,b[1]==='AKÇALLI MENEMEN'?'KÖFTECİ SUFYA':'AKÇALLI MENEMEN',b[1]==='AKÇALLI MENEMEN'?(tr()?'Köfte · Piyaz · Ayran':'Kofte · Bean Salad · Ayran'):(tr()?'Menemen · Kahvaltı · Çay':'Menemen · Breakfast · Tea'),b[1]==='AKÇALLI MENEMEN'?LOKC['KÖFTECİ SUFYA']:LOKC['AKÇALLI MENEMEN'],!p2);
+ if(p2)lokanta(p2,b[1],yemek,LOKC[b[1]]||'#1d5aa6',true);
+ const pd=p2||p1;DEDE=pd?{i:pd.i,k:Object.keys(BOLGE).indexOf(REG)+1,oldu:0}:null;
  const p3=yerBul(.08,.9,32,34,16,dolu);if(p3)muayene(p3);
- window.TESIS.son={lokanta:[p1,p2].filter(Boolean).length,muayene:p3?1:0}}
-window.TESIS={marka,kur,liste:()=>KUR};
+ window.TESIS.son={lokanta:[p1,p2].filter(Boolean).length,muayene:p3?1:0,esnafDede:(p2||p1)?1:0}}
+window.TESIS={marka,kur,liste:()=>KUR,dede:()=>DEDE};
 const _br=buildRegion;buildRegion=function(r){window.EVLER=[];_br(r);try{kur()}catch(e){console.log('tesis',e)}};
 })();
