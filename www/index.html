@@ -639,12 +639,15 @@ function portSetup(){if(PORTOPS.arm){PORTOPS.armA=0;PORTOPS.arm.rotation.z=0}if(
  const t=G.job.type;G.lifter=false;G.lifterAdp=false;CARGO.kanat&&CARGO.kanat.adapter&&(CARGO.kanat.adapter.visible=false);
  const lim=mode==='career'&&t!=='donus';G.pst=lim?(IMPORT.includes(t)?'tahliye':t==='konteyner'?'gumruk':'kapiBekle'):'serbest';
  G.costs=mode==='career'?jobCosts(G.job):[];G.drv=0;G.molaT=null;G.molaOk=false;G.molaHint=0;G.takoW=0;G.takoF=0;G.windOk=false;G.wT=null;$('fade').classList.remove('on');G.docs=!lim;G.gumruk=!(lim&&(IMPORT.includes(t)||t==='konteyner'));G.freeDocs=false;G.gateOk=false;
+ if(window.GEMI)GEMI.yukle(IMPORT.includes(t)||t==='konteyner'?t:'kanat');
  fuelInit();G.fuelW2=0;if(G.pst==='tahliye')tahliyeStart()}
 function tahliyeStart(){// rıhtımdaki liman vinci yükü gemiden dorseye indirir (sinematik)
  const v=truck.v;G.th={t:0,x0:v.x,z0:v.z,h0:v.h};v.x=-68;v.z=-26;v.h=0;v.speed=0;trailer.th=0;placeVehicles(0);
- trailer.cargo.position.set(-14,18,0);G.thCam=true;phase='tahliye';setObj(T('o_tahliye'));setAct(null);toast(T('t_tahliye'),'#bfe4ff',3.2);blip(180,240,.8)}
+ G.th.d=null;{const t=G.job.type;if(window.GEMI)GEMI.yukle(t);const B=window.GEMI&&GEMI.slot(t),o=CARGO[t];if(B&&o){trailer.cargo.position.set(0,0,0);trailer.g.updateWorldMatrix(true,true);const E=new THREE.Box3();o.traverseVisible(m=>{if(m.isMesh)E.union(new THREE.Box3().setFromObject(m))});
+  G.th.hb=B.max.y-B.min.y;G.th.d=new THREE.Vector3((B.min.x+B.max.x-E.min.x-E.max.x)/2,B.min.y-E.min.y+.05,(B.min.z+B.max.z-E.min.z-E.max.z)/2);GEMI.al(t)}}
+ if(G.th.d){const par=trailer.cargo.parent;par.updateWorldMatrix(true,false);trailer.cargo.position.copy(par.worldToLocal(par.localToWorld(new THREE.Vector3()).add(G.th.d)))}else trailer.cargo.position.set(-14,18,0);G.thCam=true;phase='tahliye';setObj(T('o_tahliye'));setAct(null);toast(T('t_tahliye'),'#bfe4ff',3.2);blip(180,240,.8)}
 function tahliyeStep(dt){const s=G.th;s.t+=dt;const LV=PORTOPS.lv;const par=trailer.cargo.parent;
- if(!s.E){trailer.cargo.position.set(0,0,0);par.updateWorldMatrix(true,false);s.E=par.localToWorld(new THREE.Vector3(0,0,0));s.S=par.localToWorld(new THREE.Vector3(-14,18,0));s.H=Math.max(s.S.y,s.E.y)+3;
+ if(!s.E){trailer.cargo.position.set(0,0,0);par.updateWorldMatrix(true,false);s.E=par.localToWorld(new THREE.Vector3(0,0,0));s.S=s.d?s.E.clone().add(s.d):par.localToWorld(new THREE.Vector3(-14,18,0));s.H=Math.max(s.S.y,s.E.y)+3+(s.d?s.hb||0:0);/* gemiden: yük, güvertedeki komşularının üstünden geçecek kadar yükselir */
   const c=LV?LV.cg.position:new THREE.Vector3(-70.5,YARD_Y,-40);s.c=c.clone();s.a0=Math.atan2(s.S.z-c.z,s.S.x-c.x);s.a1=Math.atan2(s.E.z-c.z,s.E.x-c.x);s.r0=Math.hypot(s.S.x-c.x,s.S.z-c.z);s.r1=Math.hypot(s.E.x-c.x,s.E.z-c.z)}
  const k=Math.min(1,s.t/6.2),e=t=>t<0?0:t>1?1:t*t*(3-2*t);const a=e(k/.2),b=e((k-.2)/.55),c2=e((k-.75)/.25);
  let da=s.a1-s.a0;da=Math.atan2(Math.sin(da),Math.cos(da));const an=s.a0+da*b,r=s.r0+(s.r1-s.r0)*b;
@@ -1018,10 +1021,8 @@ function buildPort(){forkParkCiz();
  const sc=document.createElement('canvas');sc.width=512;sc.height=128;drawPano(sc.getContext('2d'),512,128,["MR. ANDUV! LOJİSTİK","#1a2b20","#f2b632"]);const sg=new THREE.Mesh(new THREE.PlaneGeometry(12,3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc)}));sg.position.set(-15.25,9,0);sg.rotation.y=-Math.PI/2;wh.add(sg);
  const cc=['#b5382c','#2f6db5','#3d8a4a','#c9822b','#6b6f75','#8b3b8f'];const ctx=cc.map(contTex);
  for(let r=0;r<4;r++)for(let s=0;s<5;s++){const hgt=1+((hash2(r,s)*3)|0);for(let k=0;k<hgt;k++){const m=new THREE.MeshPhongMaterial({map:ctx[(r*5+s+k)%6],shininess:30});addBox(2.44,2.59,6.06,m,-48+r*2.8,YARD_Y+1.3+k*2.6,-34+s*7)}}
- const ship=new THREE.Group();ship.position.set(-96,-1.4,0);scene.add(ship);
- addBox(22,9,120,P('#1d3b5c',{shininess:40}),0,1,0,ship);addBox(22.2,2.2,120.2,P('#8c2a22'),0,-2.6,0,ship);
- addBox(16,10,12,MAT.white,0,10.5,46,ship);addBox(17,1.5,3,P('#2a2f33'),0,14,40.5,ship);addCyl(1.4,1.6,6,12,P('#c7362b'),0,18,48,ship);
- for(let r=0;r<3;r++)for(let s=0;s<6;s++)for(let k=0;k<2;k++){const m=new THREE.MeshPhongMaterial({map:ctx[(r+s*2+k)%6],shininess:30});addBox(2.44,2.59,6.06,m,-6+r*6,6.8+k*2.6,-40+s*12,ship)}
+ // gemi: güverte vinçli genel yük gemisi, yük güvertede (js/gemi.js; Emre'nin Boğaz'da çektiği kanat ve kule gemileri)
+ if(window.GEMI)GEMI.kur();
  // mobil liman vinci (rüzgâr türbini parçaları gemiden böyle indirilir): portal yok, yük kaldırılır, vinç döner, dorseye indirilir
  {const cm=P('#c7362b',{shininess:50}),cd=P('#8f241c',{shininess:30});const LV=vincYap(scene,cm,cd,64);LV.cg.position.set(-70.5,YARD_Y,-40);LV.cg.rotation.y=0;LV.bm.rotation.z=.5;obsC(-70.5,-40,5);PORTOPS.lv=LV;sahaVincHal(LV)}
  // depot teslim alanı işareti (dönüş seferleri)
@@ -1894,6 +1895,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/tesis.js?v=4"></script>
 <script src="js/kenar.js"></script>
 <script src="js/grafik.js"></script>
+<script src="js/gemi.js"></script>
 <script src="js/kisa.js?v=2"></script>
 <script src="js/kati.js"></script>
 <script src="js/bildirim.js"></script>

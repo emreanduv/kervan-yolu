@@ -13,6 +13,13 @@ ORT="""window.__yuzey=(root,haric)=>{const out=[];const B=new THREE.Box3(),v=new
 TAH="""((tip)=>{for(const k in CARGO)CARGO[k].visible=false;CARGO[tip].visible=true;tahliyeStart();const bad=[];let n=0;while(phase==='tahliye'&&n<400){tahliyeStep(.05);n++;const h=__yuzey(trailer.cargo,o=>false);if(h.length)bad.push([n,h[0]])}return [n,bad.length,bad.slice(0,3)]})"""
 MON="""((tip,ind)=>{const S=SANTIYE;let bitti=0;S.montajBasla(tip,()=>{bitti=1},ind);const M=S.MT();if(!M)return 'MT yok';M.oto=true;const K=S.KULE();const ist=S.ISTIF().slice();const bad=[];let n=0;
   while(S.MT()&&n<600){S.mtAdim(.05);n++;const m=S.MT();if(!m)break;const h=__yuzey(m.parca,o=>__altinda(o,K.g)||(tip==='ankraj'&&!ind&&__altinda(o,K.tg))||ist.some(x=>__altinda(o,x)));if(h.length)bad.push([n,h[0]])}phase='drive';return [n,bad.length,bad.slice(0,3)]})"""
+# Gemi (js/gemi.js): tahliyede yük gemideki kendi yerinden kalkar; yolda güvertedeki öbür yüklere, çerçevelere ve güverte vinçlerine değmez.
+GEMI_T="""((tip)=>{if(!window.GEMI)return ['gemi yok',0];for(const k in CARGO)CARGO[k].visible=false;CARGO[tip].visible=true;G.job.type=tip;tahliyeStart();const ilk=!!G.th.d;
+  const kut=o=>{const B=new THREE.Box3();o.updateWorldMatrix(true,true);o.traverseVisible(m=>{if(m.isMesh&&!m.userData.aski)B.union(new THREE.Box3().setFromObject(m))});return B};
+  const engel=[];GEMI.grup().updateWorldMatrix(true,true);GEMI.grup().traverseVisible(m=>{if(!m.isMesh)return;for(let q=m;q;q=q.parent)if(q.userData&&q.userData.slot)return;engel.push(new THREE.Box3().setFromObject(m).expandByScalar(-.05))});
+  let bad=0,ilkBad='';let n=0;while(phase==='tahliye'&&n<400){tahliyeStep(.05);n++;const Y=new THREE.Box3();trailer.cargo.updateWorldMatrix(true,true);CARGO[tip].traverseVisible(m=>{if(m.isMesh)Y.union(new THREE.Box3().setFromObject(m))});
+   const hit=engel.find(b=>b.intersectsBox(Y));if(hit){bad++;if(!ilkBad)ilkBad=n+':'+hit.min.toArray().map(v=>v.toFixed(0))}}
+  return [ilk?'gemiden':'eski yol',bad,ilkBad]})"""
 kotu=0
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader']);pg=b.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
@@ -22,6 +29,7 @@ with sync_playwright() as p:
         for t in ['kule','kanat','nasel','hub','konteyner']:
             if not pg.evaluate(f"!!CARGO['{t}']"):continue
             res=pg.evaluate(TAH+f"('{t}')");print(r,'tahliye',t,res);kotu+=res[1]
+            g=pg.evaluate(GEMI_T+f"('{t}')");print(r,'gemi',t,g);kotu+=g[1]
         for t in ['kule','kanat','nasel','hub','ankraj']:
             for ind in [True,False]:
                 pg.evaluate(f"for(const k in CARGO)CARGO[k].visible=false;if(CARGO['{t}'])CARGO['{t}'].visible=true;truck.v.x=SITE.x;truck.v.z=SITE.z;truck.v.h=Math.atan2(RS[NS-12].x-SITE.x,RS[NS-12].z-SITE.z);placeVehicles(0)")
