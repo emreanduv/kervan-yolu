@@ -20,7 +20,7 @@ const BAG_U=[[0,40],[0,-60],[0,-120],[25,-175],[80,-200],[140,-182],[172,-130],[
 /* Bolu (iki ayaklı, Ankara–İstanbul Otoyolu): Derince Limanı'ndan çıkan bağlantı yolu ilk 560 m'de kuzeye çıkar (atılır), D-100 İzmit körfezi kıyısında doğuya gider, deniz sağda (Hatay düzeni); ayak 2 Çerkeş'ten Dikenli Köyü üstündeki sırta (Çerkeş RES) tırmanır */
 const AYAR={bolu:{parca:['bolu1','bolu2']},bolu1:{kes:14,yon:0,bas:[180,150],bag:BAG_U},bolu2:{duz:160},sivas:{parca:['sivas1','sivas2']},sivas1:{kes:20},sivas2:{duz:160},karadeniz:{parca:['karadeniz1','karadeniz2']},karadeniz1:{kes:50,on:120},karadeniz2:{duz:160},kapadokya:{parca:['kapadokya1','kapadokya2']},kapadokya1:{kes:2,yon:0,bas:[180,150],bag:BAG_U},kapadokya2:{duz:160},marmara:{kes:44,yon:0,bas:[180,150],bag:BAG_U},ege:{kes:20},hatay:{yon:0,bas:[180,150],bag:BAG_U},canakkale:{kes:12},trakya:{kes:4,son:6,duz:160}};
 /* veri dosyaları: veri/rota-<ad>.js (ROTA_<AD>), dem-<ad>.js (DEM_<AD>), bina-<ad>.js (BINA_<AD>), res-<ad>.js (RES_<AD>) */
-const KAYNAK=new Proxy({},{get:(_,ad)=>()=>{const U=String(ad).toUpperCase();return Object.assign({yol:window['ROTA_'+U],dem:window['DEM_'+U],bina:window['BINA_'+U],res:window['RES_'+U]},AYAR[ad]||{})}});
+const KAYNAK=new Proxy({},{get:(_,ad)=>()=>{const U=String(ad).toUpperCase();return Object.assign({yol:window['ROTA_'+U],dem:window['DEM_'+U],bina:window['BINA_'+U],res:window['RES_'+U],poi:window['POI_'+U]},AYAR[ad]||{})}});
 const ON=400,EGIM=0.08;const onbellek={};
 function coz(ad){if(onbellek[ad])return onbellek[ad];const k=KAYNAK[ad]&&KAYNAK[ad]();if(!k)return null;if(k.parca)return onbellek[ad]=birlestir(ad,k);if(!k.yol)return null;return onbellek[ad]=tek(k)}
 function tek(k){
@@ -43,7 +43,7 @@ function tek(k){
   const rows=D.v.split('|');for(let r=0;r<rows.length&&r<nz;r++){const v=rows[r].split(',');for(let q=0;q<v.length&&q<nx;q++)if(v[q]!=='')g[r*nx+q]=+v[q]}
   demF=(x,z)=>{const p=geri(x,z);let fx=(p[0]-D.x0)/D.C,fz=(p[1]-D.z0)/D.C;if(fx<0||fz<0||fx>=nx-1||fz>=nz-1)return NaN;const i=fx|0,jj=fz|0;fx-=i;fz-=jj;
    const A=g[jj*nx+i],B=g[jj*nx+i+1],C=g[(jj+1)*nx+i],DD=g[(jj+1)*nx+i+1];const w=[(1-fx)*(1-fz),fx*(1-fz),(1-fx)*fz,fx*fz],v=[A,B,C,DD];let t=0,ws=0;for(let q=0;q<4;q++)if(v[q]===v[q]){t+=v[q]*w[q];ws+=w[q]}return ws>.2?t/ws:NaN}}
- return {x:X,z:Z,h:H,s:S,L,dem:demF,ileri,geri,bag:k.bag||null,bina:k.bina||null,res:k.res||null}}
+ return {x:X,z:Z,h:H,s:S,L,dem:demF,ileri,geri,bag:k.bag||null,bina:k.bina||null,res:k.res||null,poi:k.poi||null}}
 /* İki ayaklı sefer (liman rüzgâr sahasından uzak): ayak 1 limandan çıkan ilk gerçek kilometreler, ayak 2 rüzgâr sahasına giden son gerçek kilometreler.
    Aradaki otoyol oynanmaz (otoyol.js aktarma ekranı; gerçek uzaklık, süre ve yakıt sayılır). Oyunda iki ayak BAGL metrelik otoyol bağlantısıyla (gişe) birleşir:
    ayak 2, ayak 1'in bittiği yönde devam edecek şekilde döndürülür. Yükseklikler kaydırılır (yerel biçim gerçek, mutlak kot değil): ayak 2'nin en alçak noktası ayak 1'in sonuyla
@@ -62,7 +62,7 @@ function birlestir(ad,k){const P1=KAYNAK[k.parca[0]](),r1=tek(P1);const n1=r1.x.
  const D=[r1.dem,r2.dem],OF=[0,off];const demF=(x,z)=>{const pi=hangi(x,z);let h=D[pi]?D[pi](x,z):NaN;if(h===h)return h+OF[pi];const q=1-pi;h=D[q]?D[q](x,z):NaN;return h===h?h+OF[q]:NaN};
  const L1=r1.L,a0=[ex,ez],a1=[ex+dx*BAGL,ez+dz*BAGL];
  return {x:X,z:Z,h:H,s:S,L,dem:demF,ileri:r1.ileri,geri:r1.geri,bag:r1.bag,bina:null,res:null,
-  parca:[{ileri:r1.ileri,bina:r1.bina,res:r1.res,s0:0,s1:L1},{ileri:r2.ileri,bina:r2.bina,res:r2.res,s0:L1+BAGL,s1:L}],
+  parca:[{ileri:r1.ileri,bina:r1.bina,res:r1.res,poi:r1.poi,s0:0,s1:L1},{ileri:r2.ileri,bina:r2.bina,res:r2.res,poi:r2.poi,s0:L1+BAGL,s1:L}],
   ara:{s0:L1,s1:L1+BAGL,a:a0,b:a1,dx,dz,off,fark,BAGL,h:r1.h[n1-1]},otoyol:window['OTOYOL_'+String(ad).toUpperCase()]||null}}
 function profil(ad,ss){const r=coz(ad);const n=ss.length,out=new Float32Array(n);let k=0;
  for(let i=0;i<n;i++){const s=ss[i];while(k<r.s.length-2&&r.s[k+1]<s)k++;const t=Math.min(1,Math.max(0,(s-r.s[k])/((r.s[k+1]-r.s[k])||1)));out[i]=r.h[k]+(r.h[k+1]-r.h[k])*t}
