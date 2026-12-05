@@ -822,7 +822,8 @@ function limTex(n){return ctex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.beginPath(
 function buildTrafficSigns(){CAMS.length=0;const post=(i,off,mat,w,h,y)=>{const p=sideAt(i,off);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);addBox(.12,y,.12,MAT.steel,0,y/2,0,g);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.y=y+h/2-.1;g.add(m);obsC(p.x,p.z,.5);return g};
  let prev=null;for(let i=2;i<NS-2;i++){const l=baseLimit(i);if(l!==prev){if(prev!==null||i<5){const n=l;post(Math.max(3,i),6.4,new THREE.MeshBasicMaterial({map:limTex(n),transparent:true,side:THREE.DoubleSide}),1.2,1.2,2.4)}prev=l}}
  // EDS (elektronik denetleme) kameraları: tabela + direk
- for(const f of[.33,.68]){let i=Math.round(NS*f);if(otoyolda(i,60))i=AKT.b+80;if(VZ&&i>VZ.v0-20&&i<VZ.wi+10)i=VZ.wi+20;if(CZ&&Math.abs(i-CZ.ci)<20)i=CZ.ci+30;CAMS.push(i);
+ /* firketeli dağ yolunda (bölge edsDuz) EDS kamerası düz kesime alınır: firketede direk, kanadın savrulduğu yere düşer; ±400 örnek içinde en düz yer */const duzluk=i=>{let k=0;for(let q=-40;q<=40;q+=8){const a=RS[Math.max(0,i+q-12)],b=RS[Math.max(0,Math.min(NS-1,i+q))],c=RS[Math.min(NS-1,i+q+12)];k=Math.max(k,Math.abs(angDiff(Math.atan2(c.x-b.x,c.z-b.z),Math.atan2(b.x-a.x,b.z-a.z))))}return k};
+ for(const f of[.33,.68]){let i=Math.round(NS*f);if(RG().edsDuz){let en=i,ek=duzluk(i);for(let q=20;q<=400&&ek>.06;q+=20)for(const j of[i+q,i-q]){if(j<80||j>NS-80)continue;const kk=duzluk(j);if(kk<ek){ek=kk;en=j}}i=en}if(otoyolda(i,60))i=AKT.b+80;if(VZ&&i>VZ.v0-20&&i<VZ.wi+10)i=VZ.wi+20;if(CZ&&Math.abs(i-CZ.ci)<20)i=CZ.ci+30;CAMS.push(i);
   post(i-40,6.4,new THREE.MeshBasicMaterial({map:signTex(L==='tr'?'EDS · Hız kontrolü':'Speed camera'),side:THREE.DoubleSide}),3.2,1.2,2.6);
   const p=sideAt(i,6.8);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);addCyl(.12,.16,6,8,MAT.steel,0,3,0,g);addBox(1.6,.12,.12,MAT.steel,-.7,5.9,0,g);addBox(.55,.45,.8,P('#e8e8e4',{shininess:60}),-1.4,5.7,0,g);addBox(.3,.3,.06,MAT.glass,-1.4,5.7,-.42,g);obsC(p.x,p.z,.6)}}
 const CAMS=[];
@@ -1516,20 +1517,18 @@ function yolZarfiTemizle(){const B=new THREE.Box3(),S=new THREE.Vector3();let sa
 /* Kanat süpürmesi (Takılma yok kuralı, 28 Kasım 2026): virajda 56 m dingil arası ve 17 m arka çıkıntısıyla kanat dorsesi şeridin iç yanına taşar;
  taşan yerdeki küçük yol nesnesi (levha, EDS tabelası, direk) dorseyi durdurup kalıcı kilitliyordu (çarp, geri tep, yine çarp). Her iki şeritte, iki yönde
  çekiciden dorse sonuna giden kiriş (çekici şeritte, boji 27 örnek geride, 17 m çıkıntı) 2,2 m yarı genişlikle taranır; içine giren (16 m'den küçük: levha, direk, kaya kümesi, etütte kenara alınmış şev; etüt engeli, geçirgenler ve Ege köyünün dar sokağı hariç) yoldan dışa doğru kirişten çıkana dek itilir. Bilerek konmuş engeller etüt kuralıyla kalır. */
-/* tarama yarı genişliği: kanat veteri 4,5 m (yarısı 2,25) + firketede çekicinin şeritten açılması (dağ yolunda 1,5 m'ye kadar) */const KS_YARI=3.8;
 function kanatSupur(birim){const ds=ROADLEN/(NS-1),nB=Math.max(10,Math.round(56.5/ds)),K=[];
- for(const s of[1,-1])for(let k=0;k<NS;k+=2){const j=k-s*nB;if(j<0||j>=NS)continue;const h=sideAt(k,s*LANE),b=sideAt(j,s*LANE);const ux=b.x-h.x,uz=b.z-h.z,L=Math.hypot(ux,uz)||1;const yon=i=>{const a=RS[Math.max(0,i-2)],c=RS[Math.min(NS-1,i+2)];return Math.atan2(c.x-a.x,c.z-a.z)};/* firketede (çekici ile dorse ucu arasında yön farkı büyük) arka çıkıntı dışa savrulur: tarama genişler */const w=KS_YARI+17*Math.abs(Math.sin(angDiff(yon(k),yon(j))));K.push({k,w,x0:h.x,z0:h.z,x1:b.x+ux/L*17,z1:b.z+uz/L*17})}
+ for(const s of[1,-1])for(let k=0;k<NS;k+=2){const j=k-s*nB;if(j<0||j>=NS)continue;const h=sideAt(k,s*LANE),b=sideAt(j,s*LANE);const ux=b.x-h.x,uz=b.z-h.z,L=Math.hypot(ux,uz)||1;K.push({k,x0:h.x,z0:h.z,x1:b.x+ux/L*17,z1:b.z+uz/L*17})}
  const bin=new Map(),C=40;for(const c of K){const m=Math.floor(((c.x0+c.x1)/2)/C)*100003+Math.floor(((c.z0+c.z1)/2)/C);(bin.get(m)||bin.set(m,[]).get(m)).push(c)}
  const sd2=(px,pz,c)=>{const vx=c.x1-c.x0,vz=c.z1-c.z0,t=clamp(((px-c.x0)*vx+(pz-c.z0)*vz)/(vx*vx+vz*vz||1),0,1),dx=px-c.x0-vx*t,dz=pz-c.z0-vz*t;return dx*dx+dz*dz};
  const B=new THREE.Box3(),S=new THREE.Vector3(),M=new THREE.Vector3();let n=0;
  /* 16 m'den büyük birimin içindeki küçük gruplar da (ör. etütte kenara alınmış kaya kümesi) ayrı ayrı bakılır */const L=[];const ekle=(g,d)=>{const u=g.userData||{};if(u.dinamik||u.gecirgen||u.etutKotu||u.yolYapisi)return;B.setFromObject(g);if(B.isEmpty())return;B.getSize(S);if(Math.max(S.x,S.z)<=16){L.push(g);return}if(d<3)for(const c of g.children)if(c.isGroup)ekle(c,d+1)};for(const g of birim)ekle(g,0);birim=L;
- const ic=(x,z,r)=>{const cx=Math.floor(x/C),cz=Math.floor(z/C);for(let a=cx-1;a<=cx+1;a++)for(let b=cz-1;b<=cz+1;b++)for(const c of bin.get(a*100003+b)||[])if(sd2(x,z,c)<(c.w+r)**2)return true;return false};
+ const ic=(x,z,r)=>{const cx=Math.floor(x/C),cz=Math.floor(z/C);for(let a=cx-1;a<=cx+1;a++)for(let b=cz-1;b<=cz+1;b++)for(const c of bin.get(a*100003+b)||[])if(sd2(x,z,c)<(2.2+r)**2)return true;return false};
  for(const g of birim){if(!g.parent)continue;B.setFromObject(g);if(B.isEmpty())continue;B.getSize(S);if(Math.max(S.x,S.z)>16)continue;B.getCenter(M);const r=Math.hypot(S.x,S.z)/2;
   let bi=yakinRS(M.x,M.z);/* Ege köyünün dar sokağı bilerek dar (kanat kaldırıcı ister) */if(typeof VZ!=='undefined'&&VZ&&bi>VZ.v0-30&&bi<VZ.v1+30)continue;const ry=RY[bi];if(B.max.y<ry+.9||B.min.y>ry+9)continue;if(!ic(M.x,M.z,r))continue;
   const a=RS[bi],t=sideAt(bi,1);let nx=t.x-a.x,nz=t.z-a.z;const sg=((M.x-a.x)*nx+(M.z-a.z)*nz)>=0?1:-1;nx*=sg;nz*=sg;
   let q=0;for(;q<30;q++){if(!ic(M.x+nx*q,M.z+nz*q,r))break}if(q>=30||q===0){if(q)window._supurKalan=(window._supurKalan||0)+1;continue}
-  g.position.x+=nx*q;g.position.z+=nz*q;const y0=getH(M.x,M.z),y1=getH(M.x+nx*q,M.z+nz*q);g.position.y+=y1-y0;g.updateMatrixWorld(true);n++;
-  /* nesneyle kurulan çarpışma çemberi (obsC) de nesneyle birlikte taşınır; yoksa yerinde görünmez bir engel kalır */for(const o of OBS)if(o.c&&Math.hypot(o.x-M.x,o.z-M.z)<r+.5){o.x+=nx*q;o.z+=nz*q}}
+  g.position.x+=nx*q;g.position.z+=nz*q;const y0=getH(M.x,M.z),y1=getH(M.x+nx*q,M.z+nz*q);g.position.y+=y1-y0;g.updateMatrixWorld(true);n++}
  window._supurN=n;return n}
 function yakinRS(x,z){let bi=1,bd=1e18;for(let i=1;i<NS-1;i+=1){const d=(RS[i].x-x)**2+(RS[i].z-z)**2;if(d<bd){bd=d;bi=i}}return bi}
 // ---- HAVA HATLARI: yolun üstünden geçen her tel, şeridin en yüksek noktasına göre ölçülür (yolTelAlt), araç tepesi tele değerse temas ----

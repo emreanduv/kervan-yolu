@@ -18,7 +18,7 @@ Object.assign(REGIONS,{
  /* 1.3: Ankara–İstanbul Otoyolu. Derince Limanı (Kocaeli) → D-100 → Anadolu Otoyolu (Sakarya, Düzce, Bolu Dağı) → Gerede → D-100 → Çerkeş RES (Çankırı; Dikenli Köyü üstündeki sırt, 1.900 m) */
  bolu:{rota:'bolu',name:{tr:'Ankara–İstanbul Otoyolu',en:'Ankara–Istanbul Motorway'},from:{tr:'Derince Limanı',en:'Derince Port'},to:{tr:'Çerkeş Sırtı',en:'Çerkeş Ridge'},
   rp:[[0,40],[0,-80],[60,-210],[170,-290],[300,-330],[400,-430],[430,-570],[380,-700],[430,-830],[540,-890],[620,-1010],[600,-1150],[660,-1280],[700,-1420]],
-  amp:110,rid:20,climb:.07,coastW:18,sea:0x235a74,fee:1.24,snow:1,snowLine:150,molaF:.2,kantarF:.1,cols:{g1:'#6f8a4a',g2:'#3f5f2e',dry:'#9c9360',rock:'#7b7670'}}});
+  amp:110,rid:20,climb:.07,coastW:18,sea:0x235a74,fee:1.24,snow:1,snowLine:150,molaF:.2,kantarF:.1,edsDuz:1,cols:{g1:'#6f8a4a',g2:'#3f5f2e',dry:'#9c9360',rock:'#7b7670'}}});
 REG_KEYS.push('canakkale','hatay','karadeniz','kapadokya','bolu');
 Object.assign(RES,{canakkale:{tr:'Biga RES',en:'Biga Wind Farm'},hatay:{tr:'Belen RES',en:'Belen Wind Farm'},karadeniz:{tr:'Çaykara RES',en:'Çaykara Wind Farm'},kapadokya:{tr:'Niğde-Kayseri RES',en:'Niğde-Kayseri Wind Farm'},bolu:{tr:'Çerkeş RES',en:'Çerkeş Wind Farm'}});
 Object.assign(INV,{canakkale:['Daşiç Enerji','Konsa Enerji'],hatay:['Rişgü Enerji','Nafi Enerji'],karadeniz:['Yonkal Enerji','Danor Enerji'],kapadokya:['Jisanerya','Göçesen Enerji'],bolu:['Gizcan Enerji','Lurzo Enerji']});
