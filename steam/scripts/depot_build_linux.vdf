@@ -1,0 +1,12 @@
+// Kervan Yolu — linux deposu. İçerik: content/linux/ (masaustu.yml çıktısı açılmış hâlde).
+"DepotBuild"
+{
+	"DepotID"	"DEPO_LINUX"
+	"FileMapping"
+	{
+		"LocalPath"	"linux\*"
+		"DepotPath"	"."
+		"recursive"	"1"
+	}
+	"FileExclusion"	"*.pdb"
+}

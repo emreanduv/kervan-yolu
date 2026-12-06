@@ -1,0 +1,18 @@
+// Kervan Yolu — SteamPipe uygulama derlemesi.
+// APPID / DEPO_* değerleri Emre Steamworks'te uygulamayı açınca yazılır (desktop/steam.json ile aynı App ID).
+// İlk çalıştırma: "Preview" "1" (hiçbir şey yüklenmez, yalnız günlük ve manifest).
+"AppBuild"
+{
+	"AppID"	"APPID"
+	"Desc"	"Kervan Yolu masaüstü (Windows, macOS, Linux)"
+	"Preview"	"1"
+	"SetLive"	"beta-test"
+	"ContentRoot"	"..\content\"
+	"BuildOutput"	"..\output\"
+	"Depots"
+	{
+		"DEPO_WIN"	"depot_build_win.vdf"
+		"DEPO_MAC"	"depot_build_mac.vdf"
+		"DEPO_LINUX"	"depot_build_linux.vdf"
+	}
+}

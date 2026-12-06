@@ -1,0 +1,12 @@
+// Kervan Yolu — macos deposu. İçerik: content/macos/ (masaustu.yml çıktısı açılmış hâlde).
+"DepotBuild"
+{
+	"DepotID"	"DEPO_MAC"
+	"FileMapping"
+	{
+		"LocalPath"	"macos\*"
+		"DepotPath"	"."
+		"recursive"	"1"
+	}
+	"FileExclusion"	"*.pdb"
+}

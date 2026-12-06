@@ -1,0 +1,12 @@
+// Kervan Yolu — windows deposu. İçerik: content/windows/ (masaustu.yml çıktısı açılmış hâlde).
+"DepotBuild"
+{
+	"DepotID"	"DEPO_WIN"
+	"FileMapping"
+	{
+		"LocalPath"	"windows\*"
+		"DepotPath"	"."
+		"recursive"	"1"
+	}
+	"FileExclusion"	"*.pdb"
+}
