@@ -35,6 +35,11 @@ namespace KervanYolu
         Ses ses;
         RectTransform hizPanel, surePanel, toastRT, gorevRT, menuRT, ipucuRT; bool sonDik;
         const float BaslangicS = 66f;
+        // sürüş destekleri (web 1.3.1 ile aynı): şerit takip, hız sabitleyici, hız sınırlayıcı; varış halkasında kendiliğinden durur
+        bool adasSerit, adasSabit, adasLimit; float sabitHiz = 50f / 3.6f;
+        Button bSerit, bSabit, bLimit;
+        // sefer güvencesi: Ana menü iki dokunuşla onaylanır, menüde "Sefere dön"
+        bool seferVar, menuOnay; float menuOnayT; Text molaMenuT; GameObject menuSefereDon;
 
         void Start()
         {
@@ -159,6 +164,54 @@ namespace KervanYolu
             fren = tir.Hiz > sinir + 1.2f ? 0.6f : 0;
         }
 
+        /* Şerit takip: tırı kendi şeridinin ortasında tutar (elle direksiyona dokununca bırakır); son 30 m'de burnu varış halkasına çevirir.
+           Hız sabitleyici: seçilen hızı tutar, fren pedalına basınca kapanır (gerçek araçtaki gibi). Sınırlayıcı: yolun hız sınırını aşmaz.
+           Varış: şerit takip ya da sabitleyici açıksa halkaya yaklaşırken yumuşak yavaşlar, halkanın ortasında durur, teslim gelir. */
+        void Destek()
+        {
+            float s = dunya.Yol.S[Mathf.Clamp(tir.YolIpucu, 0, dunya.Yol.N - 1)];
+            float dh = Yol.Duz(tir.Poz - tes.Hedef).magnitude;
+            if (adasSerit && Mathf.Abs(yon) < 0.05f)
+            {
+                float ileri = 14f + Mathf.Abs(tir.Hiz) * 1.2f;
+                Vector3 h = dh < 30f ? tes.Hedef : dunya.Yol.SeritNokta(Mathf.Min(dunya.Yol.L, s + ileri), 1);
+                Vector3 d = Yol.Duz(h - tir.Poz);
+                if (d.sqrMagnitude > 1f)
+                {
+                    float fark = Mathf.DeltaAngle(tir.Yon * Mathf.Rad2Deg, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg) * Mathf.Deg2Rad;
+                    yon = Mathf.Clamp(fark * 3.2f, -1, 1);
+                }
+            }
+            if (adasSabit && fren > 0.05f) { adasSabit = false; DestekBoya(); Toast(Dil.Al("sabit_kapandi"), UI.Soluk, 1.6f); }
+            float hv = float.MaxValue;
+            if (adasSabit) hv = sabitHiz;
+            if (adasLimit || adasSabit) hv = Mathf.Min(hv, dunya.HizSiniri(tir.YolIpucu) / 3.6f);
+            bool varis = (adasSabit || adasSerit) && dh < 160f;
+            if (varis) hv = Mathf.Min(hv, dh > 14f ? Mathf.Max(1.5f, Mathf.Sqrt(2f * Mathf.Max(0, dh - 9f))) : Mathf.Max(0, Mathf.Min(1.5f, (dh - 2.5f) * 0.45f)));
+            if (hv == float.MaxValue) return;
+            if (adasSabit || varis)
+            {
+                if (gaz < 0.5f || varis) gaz = tir.Hiz < hv - 0.4f ? 1 : 0;
+                if (tir.Hiz > hv + 0.8f) fren = Mathf.Max(fren, Mathf.Clamp((tir.Hiz - hv) * 0.35f, 0.2f, 1f));
+            }
+            else if (tir.Hiz > hv) gaz = 0; // yalnız sınırlayıcı
+        }
+
+        void DestekBoya()
+        {
+            Color ac = Malzeme.Hex("#2f7a45"), kp = new Color(0.06f, 0.1f, 0.075f, 0.82f);
+            if (bSerit) { bSerit.image.color = adasSerit ? ac : kp; }
+            if (bSabit) { bSabit.image.color = adasSabit ? ac : kp; bSabit.GetComponentInChildren<Text>().text = Dil.Al("sabit") + (adasSabit ? $"  {Mathf.RoundToInt(sabitHiz * 3.6f)}" : ""); }
+            if (bLimit) { bLimit.image.color = adasLimit ? ac : kp; }
+        }
+
+        void SabitDokun()
+        {
+            if (adasSabit) { adasSabit = false; }
+            else { adasSabit = true; sabitHiz = Mathf.Max(30f, Mathf.Round(tir.Hiz * 3.6f / 10f) * 10f) / 3.6f; if (tir.Hiz < 2f) sabitHiz = 50f / 3.6f; }
+            DestekBoya();
+        }
+
         bool Basildi(Key k) { var kb = Keyboard.current; return kb != null && kb[k].wasPressedThisFrame; }
 
         // ---------------- döngü ----------------
@@ -194,6 +247,7 @@ namespace KervanYolu
 
         void Surus(float dt)
         {
+            Destek();
             tir.Adim(dt, gaz, fren, yon, elFreni);
             tir.Stop(fren > 0.05f && tir.Hiz > 0.2f || elFreni);
             float s = dunya.Yol.S[Mathf.Clamp(tir.YolIpucu, 0, dunya.Yol.N - 1)];
@@ -251,6 +305,8 @@ namespace KervanYolu
             ekranMola.SetActive(d == Durum.Mola);
             ekranYardim.SetActive(d == Durum.Yardim);
             ekranTeslim.SetActive(d == Durum.Teslim);
+            if (menuSefereDon) menuSefereDon.SetActive(d == Durum.Menu && seferVar);
+            if (d != Durum.Mola && molaMenuT) { menuOnay = false; molaMenuT.text = Dil.Al("ana_menu"); molaMenuT.fontSize = 28; }
         }
 
         void Basla()
@@ -261,6 +317,7 @@ namespace KervanYolu
             sure = 0; mesafe = 0; cezaHiz = 0; carpma = 0; sonPoz = tir.Poz; varisUyarisi = false; sonSinir = -1;
             kamYaw = tir.Yon; kam.transform.position = tir.Poz - tir.Ileri * 20 + Vector3.up * 10;
             ipucuAdim = PlayerPrefs.GetInt("ky_ipucu", 0);
+            seferVar = false;
             Goster(Durum.Surus);
         }
 
@@ -278,7 +335,7 @@ namespace KervanYolu
             string t = $"{Dil.Al("sure")}: {Sure(sure)}\n{Dil.Al("mesafe")}: {mesafe / 1000f:0.0} km\n{Dil.Al("ortalama")}: {(sure > 1 ? mesafe / sure * 3.6f : 0):0} {Dil.Al("kmsa")}";
             if (!serbest) t += $"\n{Dil.Al("ceza")}: {cezaHiz}   {Dil.Al("carpma")}: {carpma}";
             teslimT.text = t;
-            tir.Hiz = 0;
+            tir.Hiz = 0; seferVar = false;
             Goster(Durum.Teslim);
         }
 
@@ -458,6 +515,8 @@ namespace KervanYolu
             var kart = UI.Panel(t, "bölge", new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -440), new Vector2(-24, -340), UI.G2);
             var v = dunya.V;
             UI.Metn(kart.transform, "t", $"<color=#f2b632>{v.ad.Al()}</color>  ·  {v.nereden.Al()} – {v.nereye.Al()}\n<size=22><color=#9fb3a3>{dunya.Yol.L / 1000f:0.0} km · {v.uretici} 67 m · {v.yatirimci}</color></size>", 26, UI.Metin, TextAnchor.MiddleCenter);
+            menuSefereDon = UI.Dugme(t, "sefere dön", Dil.Al("sefere_don"), new Vector2(0, 0), new Vector2(1, 0), new Vector2(24, 178), new Vector2(-24, 238), () => Goster(Durum.Surus), Malzeme.Hex("#2f7a45"), 32).gameObject;
+            menuSefereDon.SetActive(seferVar);
             UI.Dugme(t, "başla", Dil.Al("basla"), new Vector2(0, 0), new Vector2(1, 0), new Vector2(24, 96), new Vector2(-24, 170), Basla, UI.Vurgu * 0.9f, 42);
             UI.Dugme(t, "nasıl", Dil.Al("nasil"), new Vector2(0, 0), new Vector2(0.5f, 0), new Vector2(24, 24), new Vector2(-6, 84), () => Goster(Durum.Yardim), null, 26);
             UI.Dugme(t, "dil", Dil.Al("dil"), new Vector2(0.5f, 0), new Vector2(1, 0), new Vector2(6, 24), new Vector2(-24, 84), () => Goster(Durum.Dil), null, 26);
@@ -502,6 +561,12 @@ namespace KervanYolu
             bSag = UI.Pedal(e, "sağ", "", new Vector2(0, 0), new Vector2(0, 0), new Vector2(160, 18), new Vector2(290, 148), pd, UI.Ucgen, 0);
             bFren = UI.Pedal(e, "fren", Dil.Al("fren"), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-292, 18), new Vector2(-166, 132), new Color(0.55f, 0.14f, 0.11f, 0.85f));
             bGaz = UI.Pedal(e, "gaz", Dil.Al("gaz"), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-154, 18), new Vector2(-18, 182), new Color(0.2f, 0.48f, 0.27f, 0.88f));
+            // sürüş destekleri (solda, pedalların üstünde)
+            Color kp = new Color(0.06f, 0.1f, 0.075f, 0.82f);
+            bSerit = UI.Dugme(e, "şerit", Dil.Al("serit"), new Vector2(0, 0), new Vector2(0, 0), new Vector2(18, 270), new Vector2(178, 318), () => { adasSerit = !adasSerit; DestekBoya(); }, kp, 26);
+            bSabit = UI.Dugme(e, "sabit", Dil.Al("sabit"), new Vector2(0, 0), new Vector2(0, 0), new Vector2(18, 214), new Vector2(214, 262), SabitDokun, kp, 26);
+            bLimit = UI.Dugme(e, "limit", Dil.Al("limit"), new Vector2(0, 0), new Vector2(0, 0), new Vector2(18, 158), new Vector2(178, 206), () => { adasLimit = !adasLimit; DestekBoya(); }, kp, 26);
+            DestekBoya();
             // rehber kartı
             var ik = UI.Panel(e, "rehber", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-300, -214), new Vector2(300, -144), new Color(0.06f, 0.1f, 0.075f, 0.9f)); ipucuKutu = ik.gameObject; ipucuRT = ik.rectTransform;
             ipucuT = UI.Metn(ik.transform, "t", "", 24, UI.Vurgu, TextAnchor.MiddleCenter, true); ipucuT.rectTransform.offsetMin = new Vector2(14, 4); ipucuT.rectTransform.offsetMax = new Vector2(-14, -4);
@@ -516,10 +581,26 @@ namespace KervanYolu
             var bas = UI.Panel(p.transform, "baslik", new Vector2(0, 1), new Vector2(1, 1), new Vector2(2, -64), new Vector2(-2, -2), UI.Baslik, false);
             UI.Metn(bas.transform, "t", Dil.Al("mola"), 32, UI.Metin, TextAnchor.MiddleCenter, true);
             string[] ad = { "devam", "yola_cikar", "kamera", "nasil", "dil", "ana_menu" };
-            System.Action[] is_ = { () => Goster(Durum.Surus), YolaCikar, () => kameraKip = (kameraKip + 1) % 3, () => Goster(Durum.Yardim), () => { Dil.Sec(!Dil.Tr); ArayuzKur(); Goster(Durum.Mola); }, () => { tir.Yerles(BaslangicS, 1); Goster(Durum.Menu); } };
+            System.Action[] is_ = { () => Goster(Durum.Surus), YolaCikar, () => kameraKip = (kameraKip + 1) % 3, () => Goster(Durum.Yardim), () => { Dil.Sec(!Dil.Tr); ArayuzKur(); Goster(Durum.Mola); }, MolaAnaMenu };
             for (int i = 0; i < ad.Length; i++)
-                UI.Dugme(p.transform, ad[i], Dil.Al(ad[i]), new Vector2(0, 1), new Vector2(1, 1), new Vector2(30, -140 - i * 66), new Vector2(-30, -84 - i * 66), is_[i], i == 0 ? UI.Vurgu * 0.85f : (Color?)null, 28);
+            {
+                var b = UI.Dugme(p.transform, ad[i], Dil.Al(ad[i]), new Vector2(0, 1), new Vector2(1, 1), new Vector2(30, -140 - i * 66), new Vector2(-30, -84 - i * 66), is_[i], i == 0 ? UI.Vurgu * 0.85f : (Color?)null, 28);
+                if (ad[i] == "ana_menu") molaMenuT = b.GetComponentInChildren<Text>();
+            }
             ekranMola.SetActive(false);
+        }
+
+        // yanlışlıkla dokunuşta sefer gitmesin: ilk dokunuşta sorar, 4 sn içinde ikinci dokunuş menüye çıkar; sefer silinmez, menüde "Sefere dön"
+        void MolaAnaMenu()
+        {
+            if (!menuOnay || Time.unscaledTime > menuOnayT)
+            {
+                menuOnay = true; menuOnayT = Time.unscaledTime + 4f;
+                if (molaMenuT) { molaMenuT.text = Dil.Al("menu_onay"); molaMenuT.fontSize = 22; }
+                return;
+            }
+            menuOnay = false; if (molaMenuT) { molaMenuT.text = Dil.Al("ana_menu"); molaMenuT.fontSize = 28; }
+            seferVar = true; Goster(Durum.Menu);
         }
 
         void YardimKur()

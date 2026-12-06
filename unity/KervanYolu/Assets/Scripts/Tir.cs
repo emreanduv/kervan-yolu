@@ -200,8 +200,11 @@ namespace KervanYolu
             foreach (var t in tekerlekler) t.localRotation = Quaternion.Euler(tekerDonus, 0, 0);
             foreach (var t in onTeker) t.localRotation = Quaternion.Euler(tekerDonus, Direksiyon * Mathf.Rad2Deg, 0);
             foreach (var t in bogiTeker) t.localRotation = Quaternion.Euler(tekerDonus, 0, 0);
+            // özel yüklü seferde tepe lambaları döner gibi yanıp söner (web 1.3.1 tir.js)
+            if (tepeMat) { float k = Mathf.Max(0, Mathf.Sin(Time.time * 9f)); tepeMat.SetColor("_EmissionColor", tepeRenk * (0.25f + 4.5f * k * k * k)); }
         }
 
+        Material tepeMat; Color tepeRenk = new Color(1f, 0.55f, 0.1f);
         public void Stop(bool acik) { if (stopIsik && stopIsik.activeSelf != acik) stopIsik.SetActive(acik); }
 
         // ---------------- model ----------------
@@ -223,6 +226,15 @@ namespace KervanYolu
             j.Nesne("jant", t, jant);
             liste.Add(t);
             return t;
+        }
+
+        static void Yazi(Transform ust, string s, Vector3 p, float aci)
+        {
+            var g = new GameObject("yazı " + s); g.transform.SetParent(ust, false);
+            g.transform.localPosition = p; g.transform.localRotation = Quaternion.Euler(0, aci, 0);
+            var tm = g.AddComponent<TextMesh>(); tm.text = s; tm.font = UI.Kalin; tm.fontSize = 64; tm.characterSize = 0.012f;
+            tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center; tm.color = new Color(0.06f, 0.06f, 0.08f);
+            if (UI.Kalin) g.GetComponent<MeshRenderer>().sharedMaterial = UI.Kalin.material;
         }
 
         void Kur(Transform ust)
@@ -344,6 +356,23 @@ namespace KervanYolu
             kn.M = Matrix4x4.Rotate(Quaternion.Euler(-90, 0, 0));
             Dunya.KanatAgi(kn, KanatL - 1.6f, 0.25f);
             kn.Nesne("kanat", Kanat, beyaz);
+            /* 1.3.1 tır gerçekçiliği: tavanda iki turuncu tepe lambası, kurgu plaka 34 MA 1923, dorsede sarı yan ve kırmızı-beyaz arka kontur şeridi,
+               kanadın ucunda kırmızı-beyaz çıkıntı levhası (web: js/tir.js) */
+            tepeMat = new Material(turuncu);
+            var tl = new MeshYapici();
+            foreach (float sx in new[] { 0.78f, -0.78f }) { tl.Silindir(new Vector3(sx, 4.5f, 4.55f), 0.13f, 0.11f, 0.22f, 12); }
+            tl.Nesne("tepe lambaları", Govde, tepeMat);
+            var plk = new MeshYapici(); plk.Kutu(new Vector3(0, 0.78f, 5.7f), new Vector3(0.62f, 0.15f, 0.02f)); plk.Kutu(new Vector3(0, -0.2f, -2.68f), new Vector3(0.62f, 0.15f, 0.02f));
+            plk.Nesne("plaka", Govde, beyaz);
+            Yazi(Govde, "34 MA 1923", new Vector3(0, 0.78f, 5.715f), 180f);
+            Yazi(Bogi, "34 MA 1923", new Vector3(0, -0.2f, -2.7f), 0f);
+            var kontur = new MeshYapici(); var konturB = new MeshYapici();
+            for (int i = 0; i < 10; i++) (i % 2 == 0 ? kontur : konturB).Kutu(new Vector3(-1.125f + i * 0.25f, 0.12f, -2.66f), new Vector3(0.25f, 0.12f, 0.02f));
+            kontur.Nesne("kontur kırmızı", Bogi, Malzeme.Isik(new Color(0.85f, 0.08f, 0.06f), 0.6f)); konturB.Nesne("kontur beyaz", Bogi, Malzeme.Isik(new Color(0.95f, 0.95f, 0.95f), 0.5f));
+            var yan = new MeshYapici(); foreach (float sx in new[] { 1.26f, -1.26f }) yan.Kutu(new Vector3(sx, 0.1f, 0), new Vector3(0.02f, 0.1f, 4.6f)); yan.Nesne("yan kontur", Bogi, sari);
+            var cl = new MeshYapici(); var clB = new MeshYapici();
+            for (int i = 0; i < 4; i++) (i % 2 == 0 ? cl : clB).Kutu(new Vector3(0, -0.55f + i * 0.28f, -KanatL - 0.5f), new Vector3(0.9f, 0.28f, 0.03f));
+            cl.Nesne("çıkıntı kırmızı", Kanat, Malzeme.Isik(new Color(0.85f, 0.08f, 0.06f), 0.8f)); clB.Nesne("çıkıntı beyaz", Kanat, beyaz);
             var ku = new MeshYapici(); ku.Kutu(new Vector3(0, 0, -KanatL - 0.2f), new Vector3(0.4f, 0.3f, 0.5f)); ku.Nesne("uç bayrağı", Kanat, Malzeme.Isik(new Color(1f, 0.2f, 0.1f), 2.5f));
         }
     }

@@ -11,6 +11,7 @@ namespace KervanYolu
         {
             public Transform T;
             public float S, Hiz, Hedef, Hedef0Deger, Uzun, Gen;
+            public float Kenar, KenarV; public bool YolVer, Dur;  // karşıdan gelirken tıra yol verme (sağa çekilme, gerekirse durma)
             public int Yon;      // +1 liman→saha, -1 karşı
             public bool Aktif;
             public Vector3 Poz; public float Aci;
@@ -126,6 +127,26 @@ namespace KervanYolu
                 float hedef = a.Hedef;
                 if (bos < guvenli + 25f) hedef = Mathf.Min(hedef, Mathf.Max(0, (bos - 4f) / 1.6f));
                 if (bos < 4.5f) hedef = 0;
+                /* karşıdan gelen araç tıra yol verir (web 1.3.1): 170 m'den sağa çekilir, yavaşlar; arada viraj varsa ya da 130 m'ye girince
+                   bankete çekilip durur, tır geçince yoluna devam eder. Sağa çekilme ileri hızla sınırlı (durmuş araç yana kaymaz). */
+                if (a.Yon < 0)
+                {
+                    float onde = a.S - tirS;
+                    if (onde > 0 && onde < 170f)
+                    {
+                        if (!a.YolVer) { a.YolVer = true; a.Dur = Vector3.Angle(d.Yol.Yon(tirS), d.Yol.Yon(a.S)) > 18f || Vector3.Angle(d.Yol.Yon(tirS), d.Yol.Yon((tirS + a.S) * 0.5f)) > 12f; }
+                        hedef = Mathf.Min(hedef, a.Hedef * 0.45f);
+                        if (onde < 130f && (a.Dur || onde < 45f)) hedef = a.Kenar < 1.6f ? Mathf.Min(hedef, 2.5f) : 0;
+                    }
+                    else if (onde < -25f) { a.YolVer = false; a.Dur = false; }
+                }
+                {
+                    float hedefKenar = a.YolVer ? 1.9f : 0f, sinirV = Mathf.Min(2.5f, 0.3f * a.Hiz);
+                    float istek = Mathf.Clamp((hedefKenar - a.Kenar) * 0.8f, -sinirV, sinirV);
+                    a.KenarV = Mathf.MoveTowards(a.KenarV, istek, 1.2f * dt);
+                    a.KenarV = Mathf.Clamp(a.KenarV, -sinirV, sinirV);
+                    a.Kenar = Mathf.Clamp(a.Kenar + a.KenarV * dt, 0, 1.9f);
+                }
                 float ivme = hedef > a.Hiz ? 1.6f : 6f;
                 a.Hiz = Mathf.MoveTowards(a.Hiz, hedef, ivme * dt);
                 a.S += a.Yon * a.Hiz * dt;
@@ -163,7 +184,7 @@ namespace KervanYolu
                 foreach (var b in Araclar) if (b != a && b.Aktif && b.Yon == yon && Mathf.Abs(b.S - s) < 45f) yakin = true;
                 if (yakin) continue;
                 if (Mathf.Abs(s - tirS) < 150f) continue;
-                a.S = s; a.Yon = yon; a.Aktif = true;
+                a.S = s; a.Yon = yon; a.Aktif = true; a.Kenar = a.KenarV = 0; a.YolVer = a.Dur = false;
                 int i = d.Yol.Parca(s, out _);
                 a.Hiz = d.HizSiniri(i) / 3.6f * 0.9f;
                 a.Hedef0Deger = (a.Uzun > 8 ? 62f : 68f + R() * 18f) / 3.6f;
@@ -179,6 +200,7 @@ namespace KervanYolu
         {
             Vector3 p = d.Yol.SeritNokta(a.S, a.Yon);
             Vector3 f = d.Yol.Yon(a.S) * a.Yon;
+            if (a.Kenar > 0.01f) p += Yol.Sag(f) * a.Kenar;
             float aci = Mathf.Atan2(f.x, f.z);
             // eğim: önde ve arkada yol yüksekliği
             Vector3 on = d.Yol.Nokta(a.S + a.Yon * a.Uzun * 0.4f), ar = d.Yol.Nokta(a.S - a.Yon * a.Uzun * 0.4f);
