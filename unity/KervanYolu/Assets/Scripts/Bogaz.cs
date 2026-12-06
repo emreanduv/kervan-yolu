@@ -12,7 +12,7 @@ namespace KervanYolu
     {
         public const float Sure = 13f;
         readonly GameObject kok; readonly Transform gemi;
-        float t; public bool Aktif { get; private set; }
+        float t; bool ilk; public bool Aktif { get; private set; }
         static readonly Vector3 O = new Vector3(0, 0, -40000f);
 
         public Bogaz(Transform ust)
@@ -245,7 +245,7 @@ namespace KervanYolu
             return B;
         }
 
-        public void Baslat() { t = 0; Aktif = true; kok.SetActive(true); }
+        public void Baslat() { t = 0; ilk = true; Aktif = true; kok.SetActive(true); }
         public void Bitir() { Aktif = false; kok.SetActive(false); }
 
         /// <summary>sahneyi ilerletir ve kamerayı yerleştirir; bitince false döner</summary>
@@ -281,9 +281,12 @@ namespace KervanYolu
                 kp = gp + new Vector3(Mathf.Lerp(20, -60, a), Mathf.Lerp(60, 22, a), Mathf.Lerp(-180, -120, a));
                 bak = O + new Vector3(0, Mathf.Lerp(60, 110, a), 1300);
             }
-            kam.transform.position = Vector3.Lerp(kam.transform.position, kp, t < 0.05f ? 1 : 1 - Mathf.Exp(-dt * 3f));
+            // dik ekranda yatay görüş dar: kamera gemiye yaklaşır
+            if (kam.aspect < 1f) kp = gp + (kp - gp) * Mathf.Lerp(0.62f, 1f, kam.aspect);
+            kam.transform.position = ilk ? kp : Vector3.Lerp(kam.transform.position, kp, 1 - Mathf.Exp(-dt * 3f));
             var hedef = Quaternion.LookRotation(bak - kam.transform.position);
-            kam.transform.rotation = t < 0.05f ? hedef : Quaternion.Slerp(kam.transform.rotation, hedef, 1 - Mathf.Exp(-dt * 3f));
+            kam.transform.rotation = ilk ? hedef : Quaternion.Slerp(kam.transform.rotation, hedef, 1 - Mathf.Exp(-dt * 3f));
+            ilk = false;
             if (t >= Sure) { Bitir(); return false; }
             return true;
         }
