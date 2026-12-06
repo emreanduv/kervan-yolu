@@ -20,7 +20,8 @@ let RAIN=null,rainOn=false,wipe=0,rainSnd=null;
 function rainBuild(){const N=2200,pos=new Float32Array(N*6),vel=new Float32Array(N);for(let i=0;i<N;i++){const x=(Math.random()-.5)*80,y=Math.random()*40,z=(Math.random()-.5)*80;pos.set([x,y,z,x+.05,y-.9,z],i*6);vel[i]=24+Math.random()*10}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));const m=new THREE.LineBasicMaterial({color:0xaab8c8,transparent:true,opacity:.6,depthWrite:false});const l=new THREE.LineSegments(g,m);l.frustumCulled=false;l.visible=false;scene.add(l);RAIN={l,pos,vel,N}}
 function wipersBuild(){const c=truck&&truck.cab&&truck.cab.g;if(!c||c.userData.wip)return;const arms=[];const M=new THREE.MeshBasicMaterial({color:0x111214});
- for(const x of[-.62,.38]){const p=new THREE.Group();p.position.set(x,3.06,-5.12);p.rotation.x=-.32;const a=new THREE.Mesh(new THREE.BoxGeometry(.035,.95,.02),M);a.position.y=.47;p.add(a);const b=new THREE.Mesh(new THREE.BoxGeometry(.05,.82,.03),M);b.position.set(.03,.52,.01);p.add(b);c.add(p);arms.push(p)}c.userData.wip=arms}
+ // silecekler ön camın dışında, alt kenarda yatar (dinlenme), yağmurda ≈100° süpürür (Emre, 6 Aralık 2026: kabin içinden camın ortasında dik duruyordu)
+ for(const x of[-1.0,-.06]){const p=new THREE.Group();p.position.set(x,2.82,-5.37);p.rotation.order='XYZ';p.rotation.x=-.08;p.rotation.z=-1.5;const a=new THREE.Mesh(new THREE.BoxGeometry(.035,.95,.02),M);a.position.y=.47;p.add(a);const b=new THREE.Mesh(new THREE.BoxGeometry(.05,.82,.03),M);b.position.set(.03,.52,.01);p.add(b);c.add(p);arms.push(p)}c.userData.wip=arms}
 function rainNoise(on){try{if(!AC)return;if(on&&!rainSnd&&!SAVE.muted){const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;n.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;const g=AC.createGain();g.gain.value=.035;n.connect(f);f.connect(g);g.connect(AC.destination);n.start();rainSnd={n,g}}
  if((!on||SAVE.muted)&&rainSnd){rainSnd.n.stop();rainSnd=null}}catch(e){}}
 function setRain(on){if(!RAIN)rainBuild();rainOn=!!on;RAIN.l.visible=rainOn;
@@ -66,7 +67,7 @@ window.EXT={
   // yağmur
   if(RAIN&&rainOn){const P=RAIN.pos,c=camera.position;for(let i=0;i<RAIN.N;i++){const o=i*6;let y=P[o+1]-RAIN.vel[i]*dt;let x=P[o],z=P[o+2];if(y<c.y-14||Math.abs(x-c.x)>40||Math.abs(z-c.z)>40){x=c.x+(Math.random()-.5)*80;z=c.z+(Math.random()-.5)*80;y=c.y+12+Math.random()*24}P[o]=x;P[o+1]=y;P[o+2]=z;P[o+3]=x+.06;P[o+4]=y-1.3;P[o+5]=z}RAIN.l.geometry.attributes.position.needsUpdate=true;
    if(run&&!G.yagH&&phase==='drive'){G.yagH=1;toast(T('t_yagmur'),'#bfe4ff',3)}}
-  const wa=truck&&truck.cab&&truck.cab.g.userData.wip;if(wa){if(rainOn){wipe+=dt*2.6}const a=rainOn?Math.sin(wipe)*.85+.85:0;wa.forEach(p=>p.rotation.z=a)}
+  const wa=truck&&truck.cab&&truck.cab.g.userData.wip;if(wa){if(rainOn){wipe+=dt*2.6}const a=-1.5+(rainOn?(Math.sin(wipe-Math.PI/2)*.5+.5)*1.75:0);wa.forEach(p=>p.rotation.z=a)}
   if(!run||phase!=='drive'||!SAHA)return;
   // çamur ve dozer
   const v=truck.v,i=roadIdx(v),sp=Math.abs(v.speed);

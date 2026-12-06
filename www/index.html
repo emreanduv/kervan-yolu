@@ -207,7 +207,7 @@ body.fotom #speedo,body.fotom #cl,body.fotom #cr,body.fotom #bcam,body.fotom #hS
 
 <script src="iletisim.js"></script>
 <script src="veri/rota-hatay.js"></script><script src="veri/dem-hatay.js"></script><script src="veri/bina-hatay.js"></script><script src="veri/res-hatay.js"></script><script src="veri/rota-canakkale.js"></script><script src="veri/dem-canakkale.js"></script><script src="veri/bina-canakkale.js"></script><script src="veri/res-canakkale.js"></script><script src="veri/rota-trakya.js"></script><script src="veri/dem-trakya.js"></script><script src="veri/bina-trakya.js"></script><script src="veri/res-trakya.js"></script><script src="veri/rota-ege.js"></script><script src="veri/dem-ege.js"></script><script src="veri/bina-ege.js"></script><script src="veri/res-ege.js"></script><script src="veri/rota-marmara.js"></script><script src="veri/dem-marmara.js"></script><script src="veri/bina-marmara.js"></script><script src="veri/res-marmara.js"></script><script src="veri/rota-kapadokya1.js"></script><script src="veri/dem-kapadokya1.js"></script><script src="veri/bina-kapadokya1.js"></script><script src="veri/res-kapadokya1.js"></script><script src="veri/rota-kapadokya2.js"></script><script src="veri/dem-kapadokya2.js"></script><script src="veri/bina-kapadokya2.js"></script><script src="veri/res-kapadokya2.js"></script><script src="veri/otoyol-kapadokya.js"></script><script src="veri/rota-bolu1.js"></script><script src="veri/dem-bolu1.js"></script><script src="veri/bina-bolu1.js"></script><script src="veri/res-bolu1.js"></script><script src="veri/rota-bolu2.js"></script><script src="veri/dem-bolu2.js"></script><script src="veri/bina-bolu2.js"></script><script src="veri/res-bolu2.js"></script><script src="veri/otoyol-bolu.js"></script><script src="veri/poi-bolu1.js"></script><script src="veri/poi-bolu2.js"></script><script src="veri/poi-canakkale.js"></script><script src="veri/poi-ege.js"></script><script src="veri/poi-hatay.js"></script><script src="veri/poi-kapadokya1.js"></script><script src="veri/poi-kapadokya2.js"></script><script src="veri/poi-karadeniz1.js"></script><script src="veri/poi-karadeniz2.js"></script><script src="veri/poi-marmara.js"></script><script src="veri/poi-sivas1.js"></script><script src="veri/poi-sivas2.js"></script><script src="veri/poi-trakya.js"></script><script src="veri/rota-karadeniz1.js"></script><script src="veri/dem-karadeniz1.js"></script><script src="veri/bina-karadeniz1.js"></script><script src="veri/res-karadeniz1.js"></script><script src="veri/rota-karadeniz2.js"></script><script src="veri/dem-karadeniz2.js"></script><script src="veri/bina-karadeniz2.js"></script><script src="veri/res-karadeniz2.js"></script><script src="veri/otoyol-karadeniz.js"></script><script src="veri/rota-sivas1.js"></script><script src="veri/dem-sivas1.js"></script><script src="veri/bina-sivas1.js"></script><script src="veri/res-sivas1.js"></script><script src="veri/rota-sivas2.js"></script><script src="veri/dem-sivas2.js"></script><script src="veri/bina-sivas2.js"></script><script src="veri/res-sivas2.js"></script><script src="veri/otoyol-sivas.js"></script><script src="js/rota.js?v=2"></script>
-<script src="lib/three.min.js"></script>
+<script src="lib/three.min.js"></script><script src="lib/GLTFLoader.js"></script>
 <script>
 "use strict";
 const VERSION='1.0.0';
@@ -1504,9 +1504,9 @@ function updCamera(dt){
  if(phase==='drone'){G.orb+=dt*(dragging?0:.3);const c=G.orbC;const r=G.orbR,hh=5+Math.sin(G.t*.5)*1.5;camera.position.set(c.x+Math.cos(G.orb)*r,c.y+hh,c.z+Math.sin(G.orb)*r);camera.lookAt(c);
   drone.g.position.copy(camera.position).lerp(c,.22);drone.g.position.y+=.9+Math.sin(G.t*3)*.08;drone.g.rotation.y=-G.orb-Math.PI/2;for(const p of drone.props)p.rotation.z+=dt*40;truck.cab.g.visible=false;return}
  const por=innerWidth<innerHeight,inDrive=phase==='drive';
- if(camMode===1&&inDrive&&por){truck.cab.g.visible=false;setFov(camera.userData.baseFov);truck.g.updateMatrixWorld();const p=new THREE.Vector3(0,4.15,-5.62).applyMatrix4(truck.g.matrixWorld);const l=new THREE.Vector3(-Math.sin(camYaw)*14,3.2,-5.62-Math.cos(camYaw)*14).applyMatrix4(truck.g.matrixWorld);camera.position.copy(p);camera.lookAt(l);if(!dragging)camYaw*=Math.exp(-dt*1.5);return}
+ if(camMode===1&&inDrive&&por&&!(window.KABIN&&KABIN.durum()===2)){truck.cab.g.visible=false;setFov(camera.userData.baseFov);truck.g.updateMatrixWorld();const p=new THREE.Vector3(0,4.15,-5.62).applyMatrix4(truck.g.matrixWorld);const l=new THREE.Vector3(-Math.sin(camYaw)*14,3.2,-5.62-Math.cos(camYaw)*14).applyMatrix4(truck.g.matrixWorld);camera.position.copy(p);camera.lookAt(l);if(!dragging)camYaw*=Math.exp(-dt*1.5);return}
  truck.cab.g.visible=(camMode===1&&inDrive);
- if(camMode===1&&inDrive){setFov(camera.userData.baseFov);truck.g.updateMatrixWorld();const vib=Math.sin(G.t*47)*.0025*(.4+Math.min(1,Math.abs(truck.v.speed)/10));const p=new THREE.Vector3(-.6,3.42+vib,-3.98).applyMatrix4(truck.g.matrixWorld);const l=new THREE.Vector3(-.6-Math.sin(camYaw)*12,2.45,-4.02-Math.cos(camYaw)*12).applyMatrix4(truck.g.matrixWorld);camera.position.copy(p);camera.lookAt(l);
+ if(camMode===1&&inDrive){setFov(camera.userData.baseFov);truck.g.updateMatrixWorld();const vib=Math.sin(G.t*47)*.0025*(.4+Math.min(1,Math.abs(truck.v.speed)/10));const p=new THREE.Vector3(-.6,3.42+vib,-3.98).applyMatrix4(truck.g.matrixWorld);const l=new THREE.Vector3(-.6-Math.sin(camYaw)*12,1.75,-4.02-Math.cos(camYaw)*12).applyMatrix4(truck.g.matrixWorld);camera.position.copy(p);camera.lookAt(l);
   const c=truck.cab;c.spin.rotation.z=truck.v.steer*5.5;c.sv+=(-truck.v.lat*.06-c.swing)*dt*6-c.sv*dt*2.2;c.swing+=c.sv*dt*6;c.tb.rotation.z=clamp(c.swing,-.6,.6);c.tb.rotation.x=Math.sin(G.t*1.7)*.05;c.gT=(c.gT||0)+dt;if(c.gT>.08){c.gT=0;drawGauges(c,truck.v,G.dmg)}
   if(!dragging)camYaw*=Math.exp(-dt*1.5);return}
  setFov(camera.userData.baseFov);const c=camTarget();const k=1-Math.exp(-dt*3.2);camPos.lerp(c.p,k);const gmin=getH(camPos.x,camPos.z)+1.8;if(camPos.y<gmin)camPos.y=gmin;camLook.lerp(c.l,1-Math.exp(-dt*6));camera.position.copy(camPos);camera.lookAt(camLook);
@@ -1948,7 +1948,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 })();
 </script>
 <script src="js/bolgeler.js?v=2"></script>
-<script src="js/genis.js"></script>
+<script src="js/genis.js?v=2"></script>
 <script src="js/araclar.js?v=9"></script>
 <script src="js/firma.js"></script>
 <script src="js/etut.js?v=3"></script>
@@ -1968,6 +1968,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/bogaz.js?v=1"></script>
 <script src="js/gemi.js"></script>
 <script src="js/tir.js"></script>
+<script src="js/kabin.js?v=1"></script>
 <script src="js/yol.js"></script>
 <script src="js/hava.js"></script>
 <script src="js/kisa.js?v=2"></script>
