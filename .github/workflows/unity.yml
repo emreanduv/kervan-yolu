@@ -1,63 +1,122 @@
-# Kervan Yolu — Unity karşılığı: proje denetimi + WebGL derlemesi (game-ci).
-# Lisans: Emre'nin ücretsiz Unity Personal hesabı; derleyici hesapla giriş yapar (GitHub Secrets: UNITY_EMAIL, UNITY_PASSWORD; UNITY_LICENSE yalnız varlık işareti).
-# Sırlar yoksa derleme adımları atlanır; iş kırmızıya düşmez.
-name: unity
+# Kervan Yolu — Unity sürümü (WebGL önizleme). main'de unity/** değişince (ve elle) çalışır; ana oyunun iş akışlarına dokunmaz.
+# Lisans: Unity Personal, Unity'nin güncel lisans istemcisiyle (Unity Hub `--activate personal`, RageAgainstThePixel/activate-unity-license@v2);
+# sırlar UNITY_EMAIL, UNITY_PASSWORD. Eski .ulf dosyasıyla elle etkinleştirme (UNITY_LICENSE) ve editöre -username/-password vermek
+# Personal için artık çalışmıyor (6 Ara 2026 denemesi: "0 free entitlements" hatası). İş sonunda lisans koltuğu iade edilir.
+# Çıktı: Actions yapıtı "kervan-yolu-unity-webgl"; VITRIN_TOKEN sırrı varsa emreanduv.github.io/kervan-yolu/unity/ önizlemesine konur.
+name: Unity — WebGL prototip
+
 on:
-  workflow_dispatch:
-    inputs:
-      hedef:
-        description: "WebGL | Android | Mac | Windows"
-        default: WebGL
   push:
     branches: [main]
-    paths: ["unity/**", ".github/workflows/unity.yml"]
-concurrency: { group: unity, cancel-in-progress: true }
-permissions: { contents: read }
+    paths: ['unity/**', '.github/workflows/unity.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: unity-webgl
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
-  derle:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
+  webgl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      PROJE: unity/KervanYolu
     steps:
-      - uses: actions/checkout@v4
-        with: { lfs: false }
-      - name: Proje denetimi
-        run: |
-          set -e
-          test -f unity/ProjectSettings/ProjectVersion.txt
-          python3 -c "import json;json.load(open('unity/Packages/manifest.json'))"
-          grep -rq "Bir Mr. Anduv! yapımıdır." unity/Assets/Scripts
-          echo "Unity projesi tamam: $(head -1 unity/ProjectSettings/ProjectVersion.txt)"
-      - name: Lisans var mı
-        id: lisans
-        env: { L: "${{ secrets.UNITY_LICENSE }}", E: "${{ secrets.UNITY_EMAIL }}", P: "${{ secrets.UNITY_PASSWORD }}" }
-        run: |
-          if [ -n "$L" ] && [ -n "$E" ] && [ -n "$P" ]; then echo "var=1" >> "$GITHUB_OUTPUT"; echo "Lisans tamam";
-          else echo "::warning::Unity sırları yok (UNITY_LICENSE/UNITY_EMAIL/UNITY_PASSWORD); derleme atlandı."; fi
-      - name: Disk aç
-        if: steps.lisans.outputs.var == '1'
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-      - name: Unity ile derle (hesapla giriş; yeni lisans türü, seri numarası gerekmez)
-        if: steps.lisans.outputs.var == '1'
+      - name: Sırlar var mı
         env:
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-          HEDEF: ${{ github.event.inputs.hedef || 'WebGL' }}
+          E: ${{ secrets.UNITY_EMAIL }}
+          P: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$E" ] || [ -z "$P" ]; then
+            echo "::error::UNITY_EMAIL/UNITY_PASSWORD sırları eksik. Repo → Settings → Secrets and variables → Actions → New repository secret: UNITY_EMAIL (Unity ID e-postası) ve UNITY_PASSWORD."
+            exit 1
+          fi
+          echo "Sırlar tamam."
+
+      - uses: actions/checkout@v4
+
+      - name: Disk aç
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          df -h /
+
+      - name: Library önbelleği
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PROJE }}/Library
+          key: unity-lib-webgl-${{ hashFiles('unity/KervanYolu/Packages/manifest.json') }}-${{ hashFiles('unity/KervanYolu/Assets/**/*.cs', 'unity/KervanYolu/Assets/**/*.shader') }}
+          restore-keys: |
+            unity-lib-webgl-${{ hashFiles('unity/KervanYolu/Packages/manifest.json') }}-
+            unity-lib-webgl-
+
+      - name: Unity kur (6000.0 LTS + WebGL)
+        id: unity
+        uses: RageAgainstThePixel/unity-setup@v2
+        with:
+          version-file: 'None'
+          unity-version: '6000.0.85f2'
+          build-targets: WebGL
+          hub-version: '3.12.1'
+          cache-installation: true
+
+      - name: Unity lisansı (Personal)
+        uses: RageAgainstThePixel/activate-unity-license@v2
+        with:
+          license: 'personal'
+          username: ${{ secrets.UNITY_EMAIL }}
+          password: ${{ secrets.UNITY_PASSWORD }}
+
+      - name: WebGL derle
+        env:
+          KY_CIKTI: ${{ github.workspace }}/derleme/webgl
         run: |
           set -o pipefail
-          case "$HEDEF" in
-            Android) img=android; bt=Android;;
-            Mac) img=mac-mono; bt=StandaloneOSX;;
-            Windows) img=windows-mono; bt=StandaloneWindows64;;
-            *) img=webgl; bt=WebGL; HEDEF=WebGL;;
-          esac
-          V=$(sed -n 's/^m_EditorVersion: //p' unity/ProjectSettings/ProjectVersion.txt)
-          docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD:/w" -w /w "unityci/editor:ubuntu-$V-$img-3" bash -c \
-            "unity-editor -batchmode -nographics -quit -logFile /dev/stdout -username \"\$UNITY_EMAIL\" -password \"\$UNITY_PASSWORD\" -projectPath unity -buildTarget $bt -executeMethod Derle.$HEDEF" \
-            2>&1 | tee unity-derleme.log | grep -E "Licensing::|Derleme|Build|error CS|Exception" | grep -v -i password | tail -60
-          test -d unity/build && find unity/build -maxdepth 2 | head
-      - uses: actions/upload-artifact@v4
-        if: steps.lisans.outputs.var == '1'
+          echo "Unity: $UNITY_EDITOR_PATH"
+          # 1. geçiş: ayarlar (Input System + eski girdi, URP, malzemeler, sahne). Girdi ayarı derleme tanımlarını değiştirir;
+          #    oyuncu derlemesi ayrı oturumda yapılmazsa "script class layout is incompatible" hatası verir.
+          "$UNITY_EDITOR_PATH" -batchmode -nographics -quit -projectPath "$PROJE" -buildTarget WebGL \
+            -executeMethod KervanYolu.EditorAraclari.Derle.Kur -logFile - 2>&1 | tee unity-kur.log
+          # 2. geçiş: WebGL
+          "$UNITY_EDITOR_PATH" -batchmode -nographics -quit -projectPath "$PROJE" -buildTarget WebGL \
+            -executeMethod KervanYolu.EditorAraclari.Derle.WebGL -logFile - 2>&1 | tee unity-derleme.log
+          test -f "$KY_CIKTI/index.html"
+          ls -la "$KY_CIKTI" "$KY_CIKTI/Build"
+          du -sh "$KY_CIKTI"
+
+      - name: Günlük (hata olursa)
+        if: always()
+        run: |
+          cat unity-kur.log >> unity-derleme.log 2>/dev/null || true
+          grep -nE "error CS|Shader error|\[KY\]|Build (succeeded|failed)|Exception|Error building" unity-derleme.log | head -200 || true
+
+      - name: Yapıt
+        uses: actions/upload-artifact@v4
         with:
-          name: unity-${{ github.event.inputs.hedef || 'WebGL' }}
-          path: unity/build
+          name: kervan-yolu-unity-webgl
+          path: derleme/webgl
           retention-days: 14
+
+      - name: Günlük yapıtı
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-derleme-gunlugu
+          path: unity-derleme.log
+          retention-days: 7
+
+      - name: Vitrine önizleme (emreanduv.github.io/kervan-yolu/unity/)
+        env:
+          TOKEN: ${{ secrets.VITRIN_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "::notice::VITRIN_TOKEN yok; önizleme yapıt olarak bırakıldı."; exit 0; fi
+          git clone -q --depth 1 "https://x-access-token:${TOKEN}@github.com/emreanduv/emreanduv.github.io.git" _vitrin
+          rm -rf _vitrin/kervan-yolu/unity && mkdir -p _vitrin/kervan-yolu/unity
+          cp -r derleme/webgl/. _vitrin/kervan-yolu/unity/
+          cd _vitrin
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kervan-yolu/unity
+          git commit -qm "Kervan Yolu Unity prototipi önizlemesi (${GITHUB_SHA::7})" || { echo "değişiklik yok"; exit 0; }
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
