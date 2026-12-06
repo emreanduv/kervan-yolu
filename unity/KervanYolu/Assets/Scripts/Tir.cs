@@ -228,13 +228,46 @@ namespace KervanYolu
             return t;
         }
 
+        // plaka yazısı dokuya piksel yazıyla çizilir: TextMesh dinamik yazı tipini arayüzle paylaşınca WebGL'de doku yeniden kurma döngüsüne giriyordu
+        static readonly System.Collections.Generic.Dictionary<char, string[]> Glif = new System.Collections.Generic.Dictionary<char, string[]>
+        {
+            ['1'] = new[] { "00100", "01100", "00100", "00100", "00100", "00100", "01110" },
+            ['2'] = new[] { "01110", "10001", "00001", "00010", "00100", "01000", "11111" },
+            ['3'] = new[] { "11110", "00001", "00001", "01110", "00001", "00001", "11110" },
+            ['4'] = new[] { "00010", "00110", "01010", "10010", "11111", "00010", "00010" },
+            ['9'] = new[] { "01110", "10001", "10001", "01111", "00001", "00010", "01100" },
+            ['M'] = new[] { "10001", "11011", "10101", "10101", "10001", "10001", "10001" },
+            ['A'] = new[] { "01110", "10001", "10001", "11111", "10001", "10001", "10001" },
+        };
+        static Texture2D plakaDoku;
+        static Texture2D PlakaDoku(string s)
+        {
+            if (plakaDoku) return plakaDoku;
+            int W = 160, H = 40, olc = 4;
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, anisoLevel = 4 };
+            var px = new Color32[W * H];
+            for (int i = 0; i < px.Length; i++) { int x = i % W, y = i / W; bool kenar = x < 2 || y < 2 || x >= W - 2 || y >= H - 2; px[i] = kenar ? new Color32(20, 20, 24, 255) : x < 16 ? new Color32(18, 60, 160, 255) : new Color32(246, 246, 242, 255); }
+            int gen = 0; foreach (char c in s) gen += c == ' ' ? 3 * olc : 6 * olc;
+            int x0 = 16 + (W - 16 - gen) / 2, y0 = (H - 7 * olc) / 2;
+            foreach (char c in s)
+            {
+                if (c == ' ') { x0 += 3 * olc; continue; }
+                if (Glif.TryGetValue(c, out var g))
+                    for (int r = 0; r < 7; r++) for (int k = 0; k < 5; k++)
+                        if (g[r][k] == '1') for (int a = 0; a < olc; a++) for (int b = 0; b < olc; b++)
+                            { int x = x0 + k * olc + a, y = y0 + (6 - r) * olc + b; if (x >= 0 && x < W && y >= 0 && y < H) px[y * W + x] = new Color32(16, 16, 20, 255); }
+                x0 += 6 * olc;
+            }
+            t.SetPixels32(px); t.Apply(true);
+            return plakaDoku = t;
+        }
         static void Yazi(Transform ust, string s, Vector3 p, float aci)
         {
-            var g = new GameObject("yazı " + s); g.transform.SetParent(ust, false);
-            g.transform.localPosition = p; g.transform.localRotation = Quaternion.Euler(0, aci, 0);
-            var tm = g.AddComponent<TextMesh>(); tm.text = s; tm.font = UI.Kalin; tm.fontSize = 64; tm.characterSize = 0.012f;
-            tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center; tm.color = new Color(0.06f, 0.06f, 0.08f);
-            if (UI.Kalin) g.GetComponent<MeshRenderer>().sharedMaterial = UI.Kalin.material;
+            var m = new MeshYapici();
+            m.M = Matrix4x4.TRS(p, Quaternion.Euler(0, aci, 0), Vector3.one);
+            m.Dortgen(new Vector3(-0.3f, -0.07f, 0), new Vector3(-0.3f, 0.07f, 0), new Vector3(0.3f, 0.07f, 0), new Vector3(0.3f, -0.07f, 0),
+                new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0));
+            m.Nesne("plaka " + s, ust, Malzeme.Dokulu(PlakaDoku(s), Color.white, 0.3f));
         }
 
         void Kur(Transform ust)
