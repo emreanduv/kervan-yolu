@@ -31,6 +31,8 @@ namespace KervanYolu
             ["kamera"] = new[] { "Kamera", "Camera" },
             ["yola_cikar"] = new[] { "Aracı yola çıkar", "Put truck back on road" },
             ["ana_menu"] = new[] { "Ana menü", "Main menu" },
+            ["bogaz"] = new[] { "Çanakkale Boğazı · yükün gemisi Marmara'ya geçiyor", "Dardanelles · the cargo ship heads for the Marmara" },
+            ["gec"] = new[] { "Geç ▶\uFE0E", "Skip ▶\uFE0E" },
             ["menu_onay"] = new[] { "Emin misin? Sefer kaybolur · tekrar dokun", "Are you sure? The trip is lost · tap again" },
             ["sefere_don"] = new[] { "▶\uFE0E Sefere dön", "▶\uFE0E Back to the trip" },
             ["serit"] = new[] { "ŞERİT", "LANE" },

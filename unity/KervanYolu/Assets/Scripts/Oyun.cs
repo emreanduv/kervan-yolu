@@ -13,14 +13,15 @@ namespace KervanYolu
     /// Akış: dil seçimi (her açılışta, Türkçe öne seçili) → ana menü (Serbest Sürüş ilk sekme) → sürüş → teslim.</summary>
     public class Oyun : MonoBehaviour
     {
-        enum Durum { Dil, Menu, Surus, Mola, Yardim, Teslim }
+        enum Durum { Dil, Menu, Surus, Mola, Yardim, Teslim, Sinema }
         Durum durum = Durum.Dil, oncekiDurum = Durum.Menu;
         bool serbest = true;
 
         Camera kam; Light gunes;
         Dunya dunya; Tir tir; Trafik trafik; Tesisler tes;
         Canvas tuval; RectTransform guvenli;
-        GameObject ekranDil, ekranMenu, ekranHud, ekranMola, ekranYardim, ekranTeslim;
+        GameObject ekranDil, ekranMenu, ekranHud, ekranMola, ekranYardim, ekranTeslim, ekranSinema;
+        Bogaz bogaz; // görev başında Çanakkale Boğazı ara sahnesi
         Text hizT, sinirT, hedefT, gorevT, gorevKmT, toastT, ipucuT, sureT, teslimT;
         Image toastKenar, gorevDolgu; GameObject toastKutu, ipucuKutu;
         Basili bGaz, bFren, bSol, bSag;
@@ -56,6 +57,7 @@ namespace KervanYolu
             dunya.Yaricap = mobil ? 1150f : 1500f;
             tes = new Tesisler(dunya, transform);
             tir = new Tir(dunya, transform);
+            bogaz = new Bogaz(transform);
             trafik = new Trafik(dunya, transform, mobil ? 12 : 18);
             tir.Arabalar = trafik.Araclar;
             dunya.Adim(tir.Poz, 400, 800f);
@@ -229,7 +231,11 @@ namespace KervanYolu
             else if (durum == Durum.Mola && (Basildi(Key.Escape) || Basildi(Key.P))) Goster(Durum.Surus);
             else if (durum == Durum.Yardim && Basildi(Key.Escape)) Goster(oncekiDurum);
             else if (durum == Durum.Teslim && (Basildi(Key.Enter) || Basildi(Key.NumpadEnter))) Basla();
-            if (durum == Durum.Surus)
+            if (durum == Durum.Sinema)
+            {
+                if (Basildi(Key.Enter) || Basildi(Key.Space) || Basildi(Key.Escape) || !bogaz.Adim(dt, kam)) SinemaBitir();
+            }
+            else if (durum == Durum.Surus)
             {
                 if (Basildi(Key.C)) kameraKip = (kameraKip + 1) % 3;
                 if (Basildi(Key.R)) YolaCikar();
@@ -305,6 +311,7 @@ namespace KervanYolu
             ekranMola.SetActive(d == Durum.Mola);
             ekranYardim.SetActive(d == Durum.Yardim);
             ekranTeslim.SetActive(d == Durum.Teslim);
+            if (ekranSinema) ekranSinema.SetActive(d == Durum.Sinema);
             if (menuSefereDon) menuSefereDon.SetActive(d == Durum.Menu && seferVar);
             if (d != Durum.Mola && molaMenuT) { menuOnay = false; molaMenuT.text = Dil.Al("ana_menu"); molaMenuT.fontSize = 28; }
         }
@@ -318,6 +325,16 @@ namespace KervanYolu
             kamYaw = tir.Yon; kam.transform.position = tir.Poz - tir.Ileri * 20 + Vector3.up * 10;
             ipucuAdim = PlayerPrefs.GetInt("ky_ipucu", 0);
             seferVar = false;
+            if (!serbest) { bogaz.Baslat(); Goster(Durum.Sinema); }
+            else Goster(Durum.Surus);
+        }
+
+        void SinemaBitir()
+        {
+            if (durum != Durum.Sinema) return;
+            bogaz.Bitir();
+            kamYaw = tir.Yon; kam.transform.position = tir.Poz - tir.Ileri * 20 + Vector3.up * 10;
+            kam.transform.LookAt(tir.Poz + Vector3.up * 2);
             Goster(Durum.Surus);
         }
 
@@ -468,7 +485,7 @@ namespace KervanYolu
             var sc = tg.AddComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1280, 720); sc.matchWidthOrHeight = 1f;
             tg.AddComponent<GraphicRaycaster>();
             guvenli = UI.Kutu(tg.transform, "güvenli alan", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            DilKur(); MenuKur(); HudKur(); MolaKur(); YardimKur(); TeslimKur();
+            DilKur(); MenuKur(); HudKur(); MolaKur(); YardimKur(); TeslimKur(); SinemaKur();
             sonDik = false;
             GuvenliAlan();
         }
@@ -615,6 +632,17 @@ namespace KervanYolu
             UI.Dugme(p.transform, "rehber", Dil.Al("rehber_bastan"), new Vector2(0, 0), new Vector2(0.5f, 0), new Vector2(30, 24), new Vector2(-8, 84), () => { PlayerPrefs.SetInt("ky_ipucu", 0); PlayerPrefs.Save(); ipucuAdim = 0; }, null, 26);
             UI.Dugme(p.transform, "kapat", Dil.Al("kapat"), new Vector2(0.5f, 0), new Vector2(1, 0), new Vector2(8, 24), new Vector2(-30, 84), () => Goster(oncekiDurum), UI.Vurgu * 0.85f, 28);
             ekranYardim.SetActive(false);
+        }
+
+        void SinemaKur()
+        {
+            var e = UI.Kutu(guvenli, "Sinema", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); ekranSinema = e.gameObject;
+            var ust = UI.Panel(e, "bant üst", new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -70), Vector2.zero, new Color(0, 0, 0, 0.85f), false);
+            var alt = UI.Panel(e, "bant alt", Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 96), new Color(0, 0, 0, 0.85f), false);
+            var b = UI.Kutu(alt.transform, "yazı", Vector2.zero, Vector2.one, new Vector2(24, 8), new Vector2(-180, -8));
+            UI.Metn(b, "t", Dil.Al("bogaz"), 26, UI.Metin, TextAnchor.MiddleLeft, true);
+            UI.Dugme(alt.transform, "geç", Dil.Al("gec"), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-164, -28), new Vector2(-20, 28), SinemaBitir, UI.Vurgu * 0.85f, 28);
+            ekranSinema.SetActive(false);
         }
 
         void TeslimKur()
