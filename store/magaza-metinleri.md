@@ -5,7 +5,7 @@
 | Ad (her mağazada aynı) | Kervan Yolu |
 | Bundle ID / paket | `com.anduv.kervanyolu` |
 | SKU | `kervan-yolu` |
-| Fiyat | Mağazada ücretsiz; ilk 3 sefer açık. Uygulama içi tek seferlik **Tam Sürüm 1,99 $** (`com.anduv.kervanyolu.tamsurum`, iOS non-consumable / Play tek seferlik ürün) sefer 4–1923'ü açar |
+| Fiyat | 1,99 $ (ücretsiz indirme + oyun içinde tek seferlik Tam Sürüm); ilk 3 sefer açık. Uygulama içi tek seferlik **Tam Sürüm 1,99 $** (`com.anduv.kervanyolu.tamsurum`, iOS non-consumable / Play tek seferlik ürün) sefer 4–1923'ü açar |
 | Kategori | App Store: Oyunlar → Simülasyon · Play: Oyun → Simülasyon |
 | Yaş | App Store 4+ · Play: IARC "şiddet yok" → PEGI 3 / ESRB Everyone |
 | Gizlilik | Veri toplanmıyor (App Store "Data Not Collected", Play Veri güvenliği: veri toplanmıyor/paylaşılmıyor) |
