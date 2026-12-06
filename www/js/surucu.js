@@ -37,7 +37,7 @@ function sabit(){const v=truck.v;if(A.sabit){A.sabit=0;toast(T('ad_sabitOff'),'#
 function limit(){A.limit=!A.limit;kayit();toast(T(A.limit?'ad_limitOn':'ad_limitOff'),A.limit?'#8ff0a4':'#cfe3d6',1.8);blip(A.limit?600:400,A.limit?800:300,.12);ciz()}
 let bekle=false;
 function ciz(){const s=kutu.querySelector('#adS'),k=kutu.querySelector('#adK'),j=kutu.querySelector('#adJ');s.querySelector('span').textContent=T('ad_serit');k.querySelector('span').textContent=T('ad_sabit');j.querySelector('span').textContent=T('ad_limit');
- s.classList.toggle('ac',A.serit&&!bekle);s.classList.toggle('bk',A.serit&&bekle);k.classList.toggle('ac',!!A.sabit);k.querySelector('b').textContent=A.sabit?Math.round(A.sabit*3.6):'';j.classList.toggle('ac',A.limit)}
+ s.classList.toggle('ac',A.serit&&!bekle);s.classList.toggle('bk',A.serit&&bekle);k.classList.toggle('ac',!!A.sabit);let kb='';if(A.sabit){const ay=Math.round(A.sabit*3.6),li=typeof curLimit==='function'?Math.round(curLimit()):ay;kb=li<ay?li+'/'+ay:String(ay)}k.querySelector('b').textContent=kb;j.classList.toggle('ac',A.limit)}
 
 // ---------- denetim: vehStep'e giden girdiyi ve direksiyonu ayarlar (yalnız sürülen araç) ----------
 function yolYonu(v,i){const a=RS[Math.max(0,i-1)],b=RS[Math.min(NS-1,i+1)];const tx=b.x-a.x,tz=b.z-a.z;return(-Math.sin(v.h))*tx+(-Math.cos(v.h))*tz>=0?1:-1}
@@ -61,7 +61,8 @@ function hedefHiz(v,i,yon){let t=A.sabit;const lim=(G.job&&G.job.type==='acil'&&
   if(G.pst==='gumruk'&&!G.gumruk&&PORTOPS.ci!=null)dur=PORTOPS.ci-1;else if((G.pst==='evrak'||G.pst==='kapiBekle')&&!G.docs)dur=PORTOPS.gi-12;else if(!G.gateOk)dur=PORTOPS.gi-8;
   if(dur!==null){const kalan=(dur-i)*yon*ds1();t=Math.min(t,kalan>3?Math.max(1.2,Math.sqrt(2*1.0*Math.max(0,kalan-2))):0)}
   t=Math.min(t,curLimit()/3.6)}
- if(A.limit)t=Math.min(t,curLimit()/3.6);return t}
+ /* akıllı hız sabitleyici (Emre, 6 Ara 2026): tabeladaki sınırı kendiliğinden aşmaz; sınır kalkınca ayarlanan hıza döner */
+ t=Math.min(t,curLimit()/3.6);return t}
 const _vs=vehStep;vehStep=function(v,dt,inp,load){if(!(surusMu()&&v===truck.v))return _vs(v,dt,inp,load);const p=v.p;const i=roadIdx(v),yon=yolYonu(v,i);let girdi=inp;
  /* hız sabitleyici */if(A.sabit){if(inp.brake){A.sabit=0;toast(T('ad_sabitOff'),'#cfe3d6',1.4);ciz()}else if(!inp.gas){const t=hedefHiz(v,i,yon);girdi=Object.assign({},inp,{gas:v.speed<t-.25?1:0,brake:v.speed>t+1.6?1:0})}}
  /* hız limitleyici */if(A.limit){const lim=curLimit()/3.6;if(girdi.gas&&v.speed>lim+.15)girdi=Object.assign({},girdi,{gas:0})}
