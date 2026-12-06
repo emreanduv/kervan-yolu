@@ -1294,17 +1294,35 @@ function buildCab(){const g=new THREE.Group();g.visible=false;
  const nz=ctex(64,64,(x)=>{for(const[c,rr]of[['#0b3a8f',32],['#ffffff',22],['#4fb0ff',15],['#ffffff',9],['#0a0a1a',6]]){x.fillStyle=c;x.beginPath();x.arc(32,32,rr,0,7);x.fill()}});
  const nzm=new THREE.Mesh(new THREE.CircleGeometry(.03,20),new THREE.MeshBasicMaterial({map:nz,side:THREE.DoubleSide}));nzm.position.set(0,-.3,.004);tb.add(nzm);
  g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});return{g,spin,gt,gx,tb,swing:0,sv:0}}
-function drawGauges(cab,v,dmg){const x=cab.gx,W=512;x.fillStyle='#08090a';x.fillRect(0,0,W,192);
+function drawGauges(cab,v,dmg){const x=cab.gx,W=512,H=192;
+ /* gösterge paneli: iki büyük kadran (hız, devir) ve ortada renkli dijital ekran. Sürücü gözünden okunacak büyüklükte rakamlar. */
+ const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#141619');bg.addColorStop(1,'#060708');x.fillStyle=bg;x.fillRect(0,0,W,H);
  const kmh=Math.abs(v.speed)*3.6,gear=v.speed<-.2?'R':Math.abs(v.speed)<.3?'N':String(clamp(Math.floor(kmh/9)+1,1,12)),rpm=v.speed<-.2?900:650+((kmh%9)/9)*1000+(input.gas?220:0);
- const dial=(cx,val,max,label,ticks,red)=>{x.save();x.translate(cx,98);x.strokeStyle='#2c3034';x.lineWidth=3;x.beginPath();x.arc(0,0,80,0,7);x.stroke();const a0=Math.PI*.75,a1=Math.PI*2.25;
-  for(let i=0;i<=ticks;i++){const a=a0+(a1-a0)*i/ticks;x.strokeStyle=red&&i>=ticks*red?'#e8443a':'#cfd6da';x.lineWidth=i%2?1.5:3;x.beginPath();x.moveTo(Math.cos(a)*70,Math.sin(a)*70);x.lineTo(Math.cos(a)*(i%2?62:57),Math.sin(a)*(i%2?62:57));x.stroke()}
-  x.fillStyle='#9aa4aa';x.font='600 15px "Barlow Condensed", sans-serif';x.textAlign='center';x.fillText(label,0,40);
-  const a=a0+(a1-a0)*clamp(val/max,0,1);x.strokeStyle='#ff7a2e';x.lineWidth=4;x.shadowColor='#ff7a2e';x.shadowBlur=10;x.beginPath();x.moveTo(-Math.cos(a)*12,-Math.sin(a)*12);x.lineTo(Math.cos(a)*66,Math.sin(a)*66);x.stroke();x.shadowBlur=0;x.fillStyle='#444a4f';x.beginPath();x.arc(0,0,9,0,7);x.fill();x.restore()};
- dial(92,kmh,120,L==='tr'?'km/sa':'km/h',12,.75);dial(420,rpm,2500,L==='tr'?'x100 dev/dk':'x100 rpm',10,.8);
- x.fillStyle='#10261a';x.fillRect(186,24,140,144);x.strokeStyle='#2f5a40';x.strokeRect(186,24,140,144);
- x.fillStyle='#7dffb0';x.textAlign='center';x.font='800 52px "Barlow Condensed", sans-serif';x.fillText(Math.round(kmh),256,78);x.font='600 16px "Barlow Condensed", sans-serif';x.fillStyle='#5fd18a';x.fillText(L==='tr'?'KM/SA':'KM/H',256,96);
- x.font='800 28px "Barlow Condensed", sans-serif';x.fillStyle='#ffd36b';x.fillText(gear,214,140);x.font='600 15px "Barlow Condensed", sans-serif';x.fillStyle=dmg>20?'#ff8a7f':'#7dffb0';x.fillText(G&&G.strapped?(L==='tr'?'YÜK ':'LOAD ')+Math.round(100-dmg)+'%':(L==='tr'?'BOŞ':'EMPTY'),284,134);x.fillStyle='#5fd18a';x.fillText('ADBLUE',284,156);
- if(input.brake&&v.speed>.3){x.fillStyle='#e8443a';x.beginPath();x.arc(256,180,6,0,7);x.fill()}cab.gt.needsUpdate=true}
+ const F='"Barlow Condensed", Arial Narrow, sans-serif';
+ const dial=(cx,val,max,label,ticks,step,red,fmt)=>{x.save();x.translate(cx,96);
+  const rg=x.createRadialGradient(0,-20,10,0,0,92);rg.addColorStop(0,'#1c2024');rg.addColorStop(1,'#0a0b0d');x.fillStyle=rg;x.beginPath();x.arc(0,0,90,0,7);x.fill();
+  x.strokeStyle='#5d656c';x.lineWidth=3;x.beginPath();x.arc(0,0,89,0,7);x.stroke();x.strokeStyle='#23272b';x.lineWidth=2;x.beginPath();x.arc(0,0,84,0,7);x.stroke();
+  const a0=Math.PI*.75,a1=Math.PI*2.25;
+  if(red){x.strokeStyle='rgba(232,68,58,.85)';x.lineWidth=6;x.beginPath();x.arc(0,0,76,a0+(a1-a0)*red,a1);x.stroke()}
+  for(let i=0;i<=ticks*2;i++){const a=a0+(a1-a0)*i/(ticks*2),big=i%2===0;x.strokeStyle='#e9eef1';x.lineWidth=big?3.2:1.4;x.beginPath();x.moveTo(Math.cos(a)*80,Math.sin(a)*80);x.lineTo(Math.cos(a)*(big?66:72),Math.sin(a)*(big?66:72));x.stroke();
+   if(big&&(i/2)%step===0){x.fillStyle='#f4f7f8';x.font='700 19px '+F;x.textAlign='center';x.textBaseline='middle';x.fillText(fmt(max*i/(ticks*2)),Math.cos(a)*52,Math.sin(a)*52)}}
+  x.fillStyle='#8d979d';x.font='600 14px '+F;x.textAlign='center';x.textBaseline='alphabetic';x.fillText(label,0,46);
+  const a=a0+(a1-a0)*clamp(val/max,0,1);x.strokeStyle='#ff6a1f';x.lineWidth=5;x.lineCap='round';x.shadowColor='#ff6a1f';x.shadowBlur=12;x.beginPath();x.moveTo(-Math.cos(a)*14,-Math.sin(a)*14);x.lineTo(Math.cos(a)*74,Math.sin(a)*74);x.stroke();x.shadowBlur=0;
+  const hg=x.createRadialGradient(-3,-3,1,0,0,12);hg.addColorStop(0,'#7a838a');hg.addColorStop(1,'#25292d');x.fillStyle=hg;x.beginPath();x.arc(0,0,11,0,7);x.fill();x.restore()};
+ dial(96,kmh,120,L==='tr'?'km/sa':'km/h',6,1,.75,n=>String(Math.round(n)));dial(416,rpm,2500,L==='tr'?'x100 dev/dk':'x100 rpm',5,1,.8,n=>String(Math.round(n/100)));
+ // orta dijital ekran
+ const ex=194,ey=14,ew=124,eh=164;const lg=x.createLinearGradient(0,ey,0,ey+eh);lg.addColorStop(0,'#0f2a35');lg.addColorStop(1,'#071319');x.fillStyle=lg;x.fillRect(ex,ey,ew,eh);x.strokeStyle='#3b5561';x.lineWidth=2;x.strokeRect(ex,ey,ew,eh);
+ x.textAlign='center';x.fillStyle='#ffffff';x.font='800 50px '+F;x.fillText(Math.round(kmh),256,66);x.font='600 13px '+F;x.fillStyle='#8fd3ea';x.fillText(L==='tr'?'KM/SA':'KM/H',256,82);
+ let lim=0;try{lim=typeof curLimit==='function'?Math.round(curLimit()):0}catch(e){}
+ if(lim){x.fillStyle='#fff';x.beginPath();x.arc(222,108,15,0,7);x.fill();x.strokeStyle='#d8261b';x.lineWidth=4;x.beginPath();x.arc(222,108,13,0,7);x.stroke();x.fillStyle='#111';x.font='800 15px '+F;x.fillText(lim,222,113)}
+ x.font='800 30px '+F;x.fillStyle='#ffd36b';x.fillText(gear,290,118);x.font='600 11px '+F;x.fillStyle='#8fd3ea';x.fillText(L==='tr'?'VİTES':'GEAR',290,130);
+ const yak=(G&&G.fuel!=null)?clamp(G.fuel/TANK_L,0,1):1;x.fillStyle='#1e3a44';x.fillRect(204,142,104,8);x.fillStyle=yak<.2?'#ff8a3d':'#5fd1ff';x.fillRect(204,142,104*yak,8);
+ x.font='600 12px '+F;x.fillStyle=dmg>20?'#ff8a7f':'#9fe8bd';x.textAlign='left';x.fillText(G&&G.strapped?(L==='tr'?'YÜK ':'LOAD ')+Math.round(100-dmg)+'%':(L==='tr'?'BOŞ':'EMPTY'),204,167);
+ x.textAlign='right';x.fillStyle='#8fd3ea';x.fillText((L==='tr'?'YAKIT':'FUEL'),308,167);
+ // uyarı lambaları
+ if(input.brake&&v.speed>.3){x.fillStyle='#e8443a';x.beginPath();x.arc(186,184,5,0,7);x.fill()}
+ if(window.ADAS&&ADAS.sabit){x.fillStyle='#46e08a';x.beginPath();x.arc(326,184,5,0,7);x.fill()}
+ cab.gt.needsUpdate=true}
 
 // ---- parçacıklar
 const PARTS=[];function initParticles(){for(let i=0;i<120;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.soft,transparent:true,depthWrite:false,opacity:0}));s.visible=false;scene.add(s);PARTS.push({s,life:0,max:1,v:new THREE.Vector3(),size:1,op:.5})}}
@@ -1506,7 +1524,13 @@ function updCamera(dt){
  const por=innerWidth<innerHeight,inDrive=phase==='drive';
  if(camMode===1&&inDrive&&por&&!(window.KABIN&&KABIN.durum()===2)){truck.cab.g.visible=false;setFov(camera.userData.baseFov);truck.g.updateMatrixWorld();const p=new THREE.Vector3(0,4.15,-5.62).applyMatrix4(truck.g.matrixWorld);const l=new THREE.Vector3(-Math.sin(camYaw)*14,3.2,-5.62-Math.cos(camYaw)*14).applyMatrix4(truck.g.matrixWorld);camera.position.copy(p);camera.lookAt(l);if(!dragging)camYaw*=Math.exp(-dt*1.5);return}
  truck.cab.g.visible=(camMode===1&&inDrive);
- if(camMode===1&&inDrive){setFov(camera.userData.baseFov);truck.g.updateMatrixWorld();const vib=Math.sin(G.t*47)*.0025*(.4+Math.min(1,Math.abs(truck.v.speed)/10));const p=new THREE.Vector3(-.6,3.42+vib,-3.98).applyMatrix4(truck.g.matrixWorld);const l=new THREE.Vector3(-.6-Math.sin(camYaw)*12,1.75,-4.02-Math.cos(camYaw)*12).applyMatrix4(truck.g.matrixWorld);camera.position.copy(p);camera.lookAt(l);
+ if(camMode===1&&inDrive){setFov(camera.userData.baseFov);truck.g.updateMatrixWorld();const sp=Math.abs(truck.v.speed),hz=Math.min(1,sp/10),cb=truck.cab;
+  // baş: virajda dışa yaslanır, frende öne gider, yol pürüzüyle hafif sarsılır (koltuk süspansiyonu yumuşak, yay gibi geri döner)
+  const ac=((cb._sp0==null?sp:cb._sp0)-sp)/Math.max(dt,1e-3);cb._sp0=sp;
+  const hx=clamp((truck.v.lat||0)*.016,-.07,.07),hz2=clamp(ac*.012,-.05,.06);
+  cb._hx=(cb._hx||0)+(hx-(cb._hx||0))*Math.min(1,dt*3.5);cb._hz=(cb._hz||0)+(hz2-(cb._hz||0))*Math.min(1,dt*4);
+  const yb=(Math.sin(G.t*47)*.0022+Math.sin(G.t*11.3+Math.sin(G.t*2.1)*2)*.006*(.3+.7*Math.max(0,Math.sin(G.t*.71))))*hz+Math.sin(G.t*1.3)*.002;
+  const p=new THREE.Vector3(-.6+cb._hx,3.42+yb,-3.98-cb._hz).applyMatrix4(truck.g.matrixWorld);const l=new THREE.Vector3(-.6-Math.sin(camYaw)*12+cb._hx*3,1.75,-4.02-Math.cos(camYaw)*12).applyMatrix4(truck.g.matrixWorld);camera.position.copy(p);camera.lookAt(l);camera.rotateZ(-cb._hx*.55+Math.sin(G.t*9.7)*.0012*hz);
   const c=truck.cab;c.spin.rotation.z=truck.v.steer*5.5;c.sv+=(-truck.v.lat*.06-c.swing)*dt*6-c.sv*dt*2.2;c.swing+=c.sv*dt*6;c.tb.rotation.z=clamp(c.swing,-.6,.6);c.tb.rotation.x=Math.sin(G.t*1.7)*.05;c.gT=(c.gT||0)+dt;if(c.gT>.08){c.gT=0;drawGauges(c,truck.v,G.dmg)}
   if(!dragging)camYaw*=Math.exp(-dt*1.5);return}
  setFov(camera.userData.baseFov);const c=camTarget();const k=1-Math.exp(-dt*3.2);camPos.lerp(c.p,k);const gmin=getH(camPos.x,camPos.z)+1.8;if(camPos.y<gmin)camPos.y=gmin;camLook.lerp(c.l,1-Math.exp(-dt*6));camera.position.copy(camPos);camera.lookAt(camLook);
@@ -1968,7 +1992,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/bogaz.js?v=1"></script>
 <script src="js/gemi.js"></script>
 <script src="js/tir.js"></script>
-<script src="js/kabin.js?v=1"></script>
+<script src="js/kabin.js?v=2"></script>
 <script src="js/yol.js"></script>
 <script src="js/hava.js"></script>
 <script src="js/kisa.js?v=2"></script>

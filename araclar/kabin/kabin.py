@@ -114,14 +114,15 @@ for i in range(NX):
 loft('torpido ust', ust, M_TOP, subsurf=1)
 
 # gösterge kaputu: sürücü önünde yarım kabuk, iki ucu yuvarlak
-HOOD = [(-4.97, 2.87), (-4.95, 2.98), (-4.89, 3.05), (-4.80, 3.08), (-4.70, 3.075), (-4.60, 3.045)]
+# kaput yüksek ve kısa tutulur: sürücünün gözünden göstergeler direksiyonun üst kenarı ile kaput ağzı arasından tam görünür
+HOOD = [(-4.99, 2.87), (-4.98, 3.02), (-4.92, 3.11), (-4.83, 3.15), (-4.73, 3.15), (-4.66, 3.125)]
 hk = []
 for i in range(21):
     x = -1.02 + 0.84 * i / 20; u = (x + 0.60) / 0.42; f = math.sqrt(max(0.0, 1 - u ** 6))
     hk.append([(x, 2.87 + (y - 2.87) * f, z + (1 - f) * 0.05) for (z, y) in HOOD])
 loft('gosterge kaputu', hk, M_TOP, solid=0.018, subsurf=1)
 # kaput içi (gösterge çevresi koyu)
-kutu('gosterge yuvasi', (-0.60, 2.885, -4.90), (0.80, 0.04, 0.08), M_PIANO, bevel=0.01, rx=-0.45)
+kutu('gosterge yuvasi', (-0.60, 2.87, -4.86), (0.80, 0.04, 0.08), M_PIANO, bevel=0.01, rx=-0.45)
 
 # ortadaki ekran (torpido üstünde ayakta duran 10 inçlik ekran)
 kutu('ekran govde', (0.16, 2.985, -4.79), (0.40, 0.25, 0.03), M_PIANO, bevel=0.008, rx=-0.32)

@@ -36,7 +36,7 @@ function peri(root){const tuff=P('#d8c19a',{shininess:6}),cap=P('#7a6a58',{shini
    const s=new THREE.Mesh(new THREE.ConeGeometry(r*.75,r*.9,9),cap);s.position.set(c.position.x,y+h-.2,c.position.z);root.add(s)}}
  const er=new THREE.Mesh(new THREE.ConeGeometry(520,420,24),P('#8c8a86',{shininess:2}));const sp=RS[NS-1];er.position.set(sp.x+900,-20,sp.z-1400);root.add(er);const kar=new THREE.Mesh(new THREE.ConeGeometry(190,155,24),P('#f4f6f8',{shininess:20}));kar.position.set(er.position.x,er.position.y+210-72,er.position.z);root.add(kar)}
 /* çay sırası (Emre, 6 Ara 2026 gerçekçilik turu): ayrı toplar yerine budanmış, üstü düz ve yuvarlak kenarlı kesintisiz çit; üstteki taze sürgün açık yeşil, yanlar ve dip koyu */
-function cayGeo(){const g=new THREE.BoxGeometry(1,1,1,10,5,6);const p=g.attributes.position,col=new Float32Array(p.count*3);
+function cayGeo(){const g=new THREE.BoxGeometry(1,1,1,5,3,1);const p=g.attributes.position,col=new Float32Array(p.count*3);
  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const ux=x*2,uy=y*2;const k=Math.pow(Math.pow(Math.abs(ux),3)+Math.pow(Math.max(0,uy),7)+Math.pow(Math.max(0,-uy),8),1/3);const r=k>1e-4?1/Math.max(1,k):1;
   x*=r;y*=y>0?r:1;const n=1+(Math.sin(x*23+z*17)*.5+Math.sin(z*31+y*13)*.5)*.05;x*=n;y=y*n;p.setXYZ(i,x,y,z);const h=(y+.5);const v=.5+.55*Math.pow(Math.max(0,h),1.4)+((Math.sin(z*41+x*29)*.5+.5))*.06;col[i*3]=v*.95;col[i*3+1]=v*1.04;col[i*3+2]=v*.88}
  g.computeVertexNormals();g.setAttribute('color',new THREE.BufferAttribute(col,3));g.translate(0,.5,0);return g}

@@ -5,11 +5,12 @@
    Tek yer burası; hiçbir katı cisim eklenmez (ışık ve yüzey). */
 (function(){
 const PENC={gece:.42,aksam:.16},U={gece:{value:0}};const YAMALI=new Set();
+const UVN=parseInt(THREE.REVISION)>=151?'vMapUv':'vUv';// r151 sonrası doku koordinatı adı
 function pencereYama(m){if(YAMALI.has(m)||!m.map)return;YAMALI.add(m);m.onBeforeCompile=s=>{s.uniforms.uGece=U.gece;
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vSeed;').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvSeed=instanceMatrix[3].xz;\n#else\nvSeed=vec2(0.);\n#endif');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uGece;varying vec2 vSeed;float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}')
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-   if(uGece>0.){vec2 f=fract(vUv),c=floor(vUv);float sag=step(.5,f.x);float wx=sag>.5?step(.594,f.x)*step(f.x,.875):step(.125,f.x)*step(f.x,.406);float wy=step(.344,f.y)*step(f.y,.75);
+   if(uGece>0.){vec2 f=fract(${UVN}),c=floor(${UVN});float sag=step(.5,f.x);float wx=sag>.5?step(.594,f.x)*step(f.x,.875):step(.125,f.x)*step(f.x,.406);float wy=step(.344,f.y)*step(f.y,.75);
     vec2 sd=mod(floor(vSeed*.5+.25),127.);float r=hs(sd*.731+c*vec2(3.1,7.7)+sag*11.3);float yan=step(r,uGece);float ton=hs(sd+c+sag);totalEmissiveRadiance+=wx*wy*yan*mix(vec3(1.,.6,.24),vec3(1.,.78,.45),ton)*.95;}`)};
  m.customProgramCacheKey=()=>'pencere1';m.needsUpdate=true}
 function pencereler(){scene.traverse(o=>{if(o.isInstancedMesh&&o.userData&&o.userData.bina&&o.material&&o.material.map)pencereYama(o.material)})}
