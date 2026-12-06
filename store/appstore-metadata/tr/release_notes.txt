@@ -1,3 +1,12 @@
+1.3.2:
+- Yeni kabin içi: sürücüye dönük torpido, deri kaplı ve dikişli gösterge kaputu, direksiyonun üstünden okunan büyük göstergeler ve ortada hız, levha, vites ve yakıt ekranı. Ön camda hafif yansıma ve toz; virajda başın dışa yaslanır, frende öne gider.
+- Gerçek dikiz aynaları: kabin içindeyken iki yandaki ana ve geniş açı aynaları arkayı gösterir.
+- Sürüş destekleri limanda da çalışır: şerit takip avludan şeride girer, hız sabitleyici gümrükte, evrakta ve kapıda yumuşakça durur, iş bitince devam eder. Hız sabitleyici levhadaki hızı hiç aşmaz; varış halkasında kendiliğinden durur.
+- Gerçek araç gibi geri manevra: direksiyon kırılır, dorse çekiciyle açılır, geri vites ikazı öter.
+- Daha gerçekçi yol ve doğa: asfaltta yama, çatlak ve tekerlek izi; çayırda kuru ve gür lekeler, yamaçta toprak; daha yapraklı ağaçlar; Karadeniz'de budanmış çay sıraları.
+- Gece karşıdan gelen araçların farları yola genişleyen bir huzme halinde vurur.
+- Ege'de aktarma noktası işaretli; ağaç dallarına ve yol kenarındaki engellere takılma giderildi.
+
 1.3.1:
 - Boğaz geçişi: kanat gemisi Karadeniz limanlarına İstanbul Boğazı'ndan, Kız Kulesi ve Galata Kulesi önünden geçip köprünün altından çıkarak gelir; Marmara limanlarına Çanakkale Boğazı'ndan, Kilitbahir Kalesi ve Şehitler Abidesi önünden, kırmızı kuleli köprünün altından girer. Güvertede o seferin kendi yükü.
 - Limanda gerçek kanat gemisi: güverte vinçli genel yük gemisi, kanatlar çelik çerçevelerde, kule parçaları eyerlerde; liman vinci yükü gemideki yerinden alır.
@@ -5,19 +14,3 @@
 - Yol ve ışık: virajda ve tepe üstünde geçme yasağı çizgisi; gece evlerin pencereleri yanar, karşı trafiğin farları asfaltı aydınlatır; yağmurda ıslak ve parlak asfalt.
 - Yol kenarı canlandı: lastikçi, akücü, oto tamirci, sanayi sitesi, depo ve antrepo, fabrika ve deri fabrikası, üniversite kampüsü, çay bahçesi, kafe, manav, fırın, lokanta ve pazar yeri. Hepsi haritadaki gerçek yerinde, yolun gerçek yanında. Kasaba girişlerinde simitçi ve mısırcı arabaları.
 - Ayarlar › Grafik: Otomatik, Düşük ve Yüksek. Yüksek daha keskin görüntü, ince gölge ve daha uzak görüş açar. Öneren oyuncumuza teşekkür ederiz.
-
-1.3.0:
-- Yeni bölge: Ankara–İstanbul Otoyolu. Kanadı Derince Limanı'nda (Kocaeli) al, İzmit körfezi kıyısından çık, Anadolu Otoyolu'yla Sakarya, Düzce, Bolu Dağı ve Gerede'den geçerek Çerkeş'teki rüzgâr sahasına, 1.900 metrelik sırta tırman. Yol, arazi, köyler ve sahadaki rüzgâr türbinleri gerçek veriden; kışın zincir tak.
-- Santral kuruluyor: her bölgede üç türbinlik ilk faz. Temel çukuruna ankraj kafesi, kule, nasel, göbek ve kanatlar; biten türbin kendi vinç platformuna ve saha yoluna geçer, sıradaki temel kazılır. İlk türbin bitince trafo merkezi enerji nakil hattıyla şebekeye bağlanır, üç türbin bitince Bakanlık geçici kabulü ve santral işletmede.
-- Trafikteki traktör artık köylerimizin klasik kırmızı traktörü: güneşlik, ön ağırlık, dik egzoz, tırnaklı arka lastikler. Öneren oyuncumuza teşekkür ederiz.
-
-1.2.2:
-- Türk bayrağı oyundaki her yerde 2893 sayılı Türk Bayrağı Kanunu'ndaki ölçülerle çiziliyor: ay ve yıldızın yeri ve büyüklüğü, gönder yanındaki beyaz şerit (uçkurluk). Bunu bize yazan oyuncumuza teşekkür ederiz.
-
-1.2.1:
-- Yol kenarı hayatı: köy girişinde günün takvimine göre pankart (Ramazan'da "Ramazanınız mübarek olsun", bayramlarda bayram tebriği, millî günlerde kutlama), köy evlerinde bakkal, market, fırın, kasap, manav, berber, kahvehane ve eczane tabelaları.
-- Kahvehane önünde tavla oynayıp çay içen köylüler, yol kenarında çay ocağı.
-- Çiftçi tezgâhları, bölgenin gerçek ürünleriyle: Sivas ve Kapadokya'da patates soğan, Karadeniz'de taze fındık, Hatay'da nar, Ege'de incir, Çanakkale'de Ezine peyniri. Yol kenarında satılık odun.
-- Köy evlerinin duvarlarında "Şehitler ölmez, vatan bölünmez", "Ne mutlu Türküm diyene" gibi yazılar; cami duvarlarında pankart.
-- Trafikte İstanbul taksisi (arka camında "Şehit aileleri ve gazilere ücretsizdir"), karlı havada kar küreme aracı, hasat mevsiminde balyalı traktör.
-- Trafikteki araçların camları artık görünüyor.
