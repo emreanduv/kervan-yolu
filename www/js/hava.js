@@ -15,10 +15,14 @@ function pencereYama(m){if(YAMALI.has(m)||!m.map)return;YAMALI.add(m);m.onBefore
  m.customProgramCacheKey=()=>'pencere1';m.needsUpdate=true}
 function pencereler(){scene.traverse(o=>{if(o.isInstancedMesh&&o.userData&&o.userData.bina&&o.material&&o.material.map)pencereYama(o.material)})}
 // karşı trafik farları: parıltı + asfaltta ışık havuzu
-let HAVUZ_T=null;function havuzTex(){if(HAVUZ_T)return HAVUZ_T;HAVUZ_T=ctex(128,256,(q,w,h)=>{const g=q.createRadialGradient(w/2,h*.92,4,w/2,h*.75,h*.8);g.addColorStop(0,'rgba(255,240,205,1)');g.addColorStop(.45,'rgba(255,236,196,.45)');g.addColorStop(1,'rgba(255,236,196,0)');q.fillStyle=g;q.fillRect(0,0,w,h)});return HAVUZ_T}
+let HAVUZ_T=null;/* far huzmesi (Emre, 6 Ara 2026: "genişleyen üçgen şeklinde olsun"): farın önünden ileri doğru açılan, uzadıkça sönen ışık üçgeni */
+function havuzTex(){if(HAVUZ_T)return HAVUZ_T;HAVUZ_T=ctex(256,256,(q,w,h)=>{const img=q.createImageData(w,h),d=img.data;
+ for(let y=0;y<h;y++){const t=1-y/(h-1);for(let x=0;x<w;x++){const u=(x-(w-1)/2)/((w-1)/2),gen=Math.max(.05,t*.96),k=Math.abs(u)/gen;
+  const kenar=Math.max(0,1-Math.pow(Math.min(1,k),2.6)),boy=Math.pow(1-t,.9)*(.35+.65*Math.min(1,t*6)),a=Math.min(1,kenar*boy*1.7),i=(y*w+x)*4;d[i]=255;d[i+1]=238;d[i+2]=200;d[i+3]=Math.round(255*a)}}
+ q.putImageData(img,0,0)});return HAVUZ_T}
 function farlar(c){if(c._far||!c.H||!c.H.length)return;const g=c.g;const F={sp:[],h:null};for(const h of c.H){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.soft,color:0xfff0cc,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(1.6,1.6,1);sp.position.copy(h.position);sp.position.z-=.12;g.add(sp);F.sp.push(sp)}
- const z0=c.H[0].position.z;const pl=new THREE.Mesh(new THREE.PlaneGeometry(5.5,16),new THREE.MeshBasicMaterial({map:havuzTex(),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-8}));
- pl.rotation.x=-Math.PI/2;pl.position.set(0,.06,z0-8.2);pl.userData.gecirgen=1;pl.renderOrder=2;g.add(pl);F.h=pl;c._far=F}
+ const z0=c.H[0].position.z;const pl=new THREE.Mesh(new THREE.PlaneGeometry(26,30),new THREE.MeshBasicMaterial({map:havuzTex(),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-8}));
+ pl.rotation.x=-Math.PI/2;pl.position.set(0,.1,z0-14.6);pl.userData.gecirgen=1;pl.renderOrder=2;g.add(pl);F.h=pl;c._far=F}
 let ESKI=null;function yolMat(){const r=world&&world.roadMesh;if(!r||r.material.isMeshPhongMaterial)return;const o=r.material;
  const n=new THREE.MeshPhongMaterial({map:o.map,color:o.color.clone(),shininess:4,specular:0x0c0c0c,polygonOffset:true,polygonOffsetFactor:o.polygonOffsetFactor,polygonOffsetUnits:o.polygonOffsetUnits});
  scene.traverse(m=>{if(m.isMesh&&m.material===o)m.material=n});ESKI=o}
@@ -27,8 +31,8 @@ const _st=setTOD;setTOD=function(k){_st(k);U.gece.value=PENC[k]||0;try{if(truck&
 let sisT=0;
 addEventListener('load',()=>{if(!window.EXT)return;const _s=EXT.step;EXT.step=function(dt,run){const r=_s?_s(dt,run):undefined;try{
   const gece=CUR_TOD==='gece',ak=CUR_TOD==='aksam';const fo=gece?1:ak?.35:0;
-  for(const c of TRAF){if(!c.on||!c.g.visible)continue;farlar(c);const F=c._far;if(!F)continue;for(const s of F.sp)s.material.opacity=.85*fo;F.h.material.opacity=.32*fo;F.h.visible=fo>0}
-  for(const c of[typeof ESC!=='undefined'?ESC:null,typeof ESC2!=='undefined'?ESC2:null,typeof POL!=='undefined'?POL:null]){if(!c||!c.g||!c.g.visible)continue;farlar(c);const F=c._far;if(F){for(const s of F.sp)s.material.opacity=.85*fo;F.h.material.opacity=.32*fo;F.h.visible=fo>0}}
+  for(const c of TRAF){if(!c.on||!c.g.visible)continue;farlar(c);const F=c._far;if(!F)continue;for(const s of F.sp)s.material.opacity=.85*fo;F.h.material.opacity=fo;F.h.visible=fo>0}
+  for(const c of[typeof ESC!=='undefined'?ESC:null,typeof ESC2!=='undefined'?ESC2:null,typeof POL!=='undefined'?POL:null]){if(!c||!c.g||!c.g.visible)continue;farlar(c);const F=c._far;if(F){for(const s of F.sp)s.material.opacity=.85*fo;F.h.material.opacity=fo;F.h.visible=fo>0}}
   // ıslak asfalt: yağmurda parlak ve koyu, yansıma
   const rm=world&&world.roadMesh&&world.roadMesh.material;if(rm&&rm.isMeshPhongMaterial){const w=G&&G.rain;rm.shininess+=((w?85:4)-rm.shininess)*Math.min(1,dt*.6);const sp=w?.42:.05;rm.specular.setScalar(rm.specular.r+(sp-rm.specular.r)*Math.min(1,dt*.6))}
   // su sisi: yağmurda tekerleklerden
