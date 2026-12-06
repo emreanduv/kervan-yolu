@@ -156,12 +156,24 @@ function manAdim(dt){if(!MR||!G||mode!=='career'||!HEAVY.includes(G.job.type)||G
  if(ti>MR.i+2&&v.speed>0){v.speed=0;if(G.warnT<=0){toast(T('t_manDur'),'#ffb36b',3);G.warnT=3}}
  /* TAKILMA YOK: halkayı geçip duran tır kilitlenmez; halkadan sonra durduğu her yerde manevra düğmesi çıkar (eskiden yalnız halkanın ±3 örneğinde çıkıyordu, Karadeniz'de tır halkanın ötesinde kalıyordu) */if(ti>=MR.i-3&&sp<.6){if(!(actFn&&actFn.man)){const fn=()=>{setAct(null);manBasla()};fn.man=1;fn.blade=1;setAct(T('a_man'),fn)}}
  else if(actFn&&actFn.man)setAct(null)}
-function manBasla(){const v=truck.v;G.manT=0;if(G.deadline)G.deadline+=10;G.manX={i0:roadIdx(v)};showCtl&&showCtl(false);telsiz(T('manTz1'));const ds=ROADLEN/(NS-1);
- const bip=setInterval(()=>{if(G.manT<0||G.manT>9)return clearInterval(bip);blip(1250,1250,.08)},700);
- const t0=performance.now();const tick=()=>{if(!G||G.manT<0)return;const k=(performance.now()-t0)/1000;G.manT=k;const geri=k<4.5?k/4.5:k<6?1:1-(k-6)/3;const fi=G.manX.i0-geri*(26/ds);
-  const i0=Math.floor(fi),f=fi-i0;const a=sideAt(i0,LANE),b=sideAt(i0+1,LANE);v.x=lerp(a.x,b.x,f);v.z=lerp(a.z,b.z,f);v.speed=0;
-  if(k>5&&!G.manX.t2){G.manX.t2=1;telsiz(T('manTz2'))}
-  if(k<9)requestAnimationFrame(tick);else{G.manOk=true;G.manT=-1;showCtl&&showCtl(true);MR.ring.visible=false;toast(T('t_manOk'),'#8ff0a4',2.4);blip(523,784,.3);G.bonus=(G.bonus||0)+5}};requestAnimationFrame(tick)}
+/* Geri manevra gerçek bir araç gibi (Emre, 1.3.1, 6 Ara 2026: "biri tırı eliyle alıp ileri geri götürüyor gibi"):
+   eskiden konum doğrudan kaydırılıyordu, hız 0'dı; tekerlek dönmüyor, dorse kırılmıyor, 26 m'yi 4,5 sn'de (≈21 km/sa) gidiyordu.
+   Şimdi: yumuşak kalkış ve duruş, 16 m geri ≈10 sn (ortalama ≈6, en çok ≈9 km/sa), kısa bekleme, ileri ≈5,5 sn; tekerlekler yol kadar döner, direksiyon eskortun
+   sözüne göre döner, dorse çekici kinematiğiyle kırılır, burun yolun teğetine bakar; geri vites bip sesi ve stop lambaları. */
+function manBasla(){const v=truck.v;G.manT=0;if(G.deadline)G.deadline+=10;G.manX={i0:roadIdx(v),fi:roadIdx(v)};showCtl&&showCtl(false);telsiz(T('manTz1'));const ds=ROADLEN/(NS-1);
+ const GERI=10,BEK=1.2,ILERI=5.5,TOP=GERI+BEK+ILERI,MESAFE=16/ds;
+ const yum=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+ const bip=setInterval(()=>{if(G.manT<0||G.manT>GERI)return clearInterval(bip);blip(1250,1250,.08)},800);
+ const t0=performance.now();let son=t0;const tick=()=>{if(!G||G.manT<0)return;const now=performance.now();const k=(now-t0)/1000,dt=Math.min(.05,(now-son)/1000);son=now;G.manT=k;
+  const geri=k<GERI?yum(k/GERI):k<GERI+BEK?1:1-yum((k-GERI-BEK)/ILERI);const fi=G.manX.i0-geri*MESAFE;
+  const i0=Math.floor(fi),f=fi-i0;const a=sideAt(i0,LANE),b=sideAt(i0+1,LANE);const nx=lerp(a.x,b.x,f),nz=lerp(a.z,b.z,f);
+  const d=Math.hypot(nx-v.x,nz-v.z)*(fi<G.manX.fi?-1:1);G.manX.fi=fi;v.x=nx;v.z=nz;
+  const p0=RS[Math.max(0,i0-2)],p1=RS[Math.min(NS-1,i0+3)];v.h=Math.atan2(-(p1.x-p0.x),-(p1.z-p0.z));
+  v.steer=k<GERI?-.32*Math.sin(Math.PI*k/GERI):k<GERI+BEK?0:.18*Math.sin(Math.PI*(k-GERI-BEK)/ILERI);
+  for(const w of truck.W)w.g.rotation.x-=d/w.r;for(const w of truck.F)w.g.rotation.x-=d/w.r;for(const w of trailer.W)w.g.rotation.x-=d/w.r;
+  trailer.th+=(d/trailer.L)*Math.sin(v.h-trailer.th);v.speed=0;G.manV=dt>0?d/dt:0;G.fren=Math.abs(G.manV)<.3;
+  if(k>GERI*.6&&!G.manX.t2){G.manX.t2=1;telsiz(T('manTz2'))}
+  if(k<TOP)requestAnimationFrame(tick);else{G.manOk=true;G.manT=-1;G.manV=0;v.steer=0;showCtl&&showCtl(true);MR.ring.visible=false;toast(T('t_manOk'),'#8ff0a4',2.4);blip(523,784,.3);G.bonus=(G.bonus||0)+5}};requestAnimationFrame(tick)}
 
 // ---------- montaj ve türbin ilerlemesi ----------
 function mtKayit(){SAVE.mont=SAVE.mont||{};return SAVE.mont[REG]=SAVE.mont[REG]||{k:0,n:0,b:0}}

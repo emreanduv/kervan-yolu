@@ -35,7 +35,7 @@ SUR=r"""(async([tip,yonP,maxs,yolA])=>{const uyu=ms=>new Promise(r=>setTimeout(r
   windStep(dt);G.trT=1e9;if(!EGd.length)try{trafficStep(dt)}catch(er){}vehStep(v,dt,inp,JT[tip].acc);try{driveLogic(dt)}catch(er){A.push('hata '+er)}placeVehicles(dt);if(window.EXT)EXT.step(dt,true);
   if(Math.abs(v.speed)<.3){son=t;dur+=dt;durMax=Math.max(durMax,dur);if(dur>1)await uyu(20)}else dur=0;if(++nn%400===0)await uyu(0);
   if(typeof actFn==='function'&&Math.abs(v.speed)<.5&&t-bt>1.5){const lb=(document.getElementById('act')||{textContent:''}).textContent;const yolaC=/YOLA|ROAD/.test(lb);
-   if(!yolaC||(dur>8&&hedef>0)){bt=t;BT[lb]=(BT[lb]||0)+1;if(yolaC){kur++;A.push('kurtarma i='+pi+' eğim='+((v.slope||0)*100).toFixed(1)+'%')}try{actFn()}catch(er){A.push('düğme hata '+er)}}}
+   if(!yolaC||(dur>8&&hedef>0)){bt=t;BT[lb]=(BT[lb]||0)+1;if(yolaC){kur++;A.push('kurtarma i='+pi+' eğim='+((v.slope||0)*100).toFixed(1)+'% engel '+JSON.stringify([...collides(v,v.x-Math.sin(v.h)*.4,v.z-Math.cos(v.h)*.4,true)].slice(0,2).map(q=>{const o=q.o||q;let a=[];for(let r=o;r;r=r.parent){if(r.userData&&Object.keys(r.userData).length)a.push(Object.keys(r.userData).join('+'))}const B=new THREE.Box3().setFromObject(o);const c=B.getCenter(new THREE.Vector3());return [o.name||o.type,o.geometry&&o.geometry.type,a.slice(0,2),B.getSize(new THREE.Vector3()).toArray().map(x=>+x.toFixed(1)),+getRD(c.x,c.z).toFixed(1),+Math.min(...P.slice(Math.max(0,pi-30),pi+30).map(p=>Math.hypot(p.x-c.x,p.z-c.z))).toFixed(1),+Math.hypot(v.x-c.x,v.z-c.z).toFixed(1),+getRD(v.x,v.z).toFixed(1),o.parent&&o.parent.children.length,o.material&&o.material.color&&o.material.color.getHexString()]})))}try{actFn()}catch(er){A.push('düğme hata '+er)}}}
   /* çarpışma geri tepmesi (katı cisim kuralı) geri kayma değildir: hız bir karede tersine döner */if(v.speed<-.05&&onceH-v.speed>.5){if(t-sek>2){carp.push('i='+pi+' '+((document.getElementById('toast')||{}).textContent||'').slice(0,40))}sek=t}onceH=v.speed;
   if(inp.gas&&v.speed<-.3&&t-sek>4){geri++;if(geri<4)A.push('geri kaydı i='+pi+' eğim='+((v.slope||0)*100).toFixed(1)+'% hız='+v.speed.toFixed(2)+' yol='+getRD(v.x,v.z).toFixed(1)+' '+((document.getElementById('toast')||{}).textContent||'').slice(0,60))}
   if(v.ice)buz++;/* buz (zincirsiz) kendi kuralıyla: hız sayımına girmez */if(inp.gas&&yok&&!v.ice&&hedef>=2&&typeof actFn!=='function'&&t-bt>8&&t-son>8&&t-sek>4){const key=Math.round(v.slope*100);const o=E.get(key);if(o==null||v.speed<o)E.set(key,v.speed);if(v.slope>enDik[0])enDik=[v.slope,v.speed,pi]}
@@ -84,6 +84,7 @@ with sync_playwright() as p:
         if t<60: kotu.append((r,'çekici',t))
         Y=pg.evaluate(YOLLAR)
         for ad,P in [('yükleme',Y['git']),('dönüş',Y['don'])]+[('cep%d'%q,c) for q,c in enumerate(Y['cep'])]+[('saha',Y['saha'])]:
+            if os.environ.get('RAMPA_AD') and ad not in os.environ['RAMPA_AD'].split(','): continue
             for tip in (['nasel','kanat'] if ad in('yükleme','dönüş') else ['nasel']):
                 o=pg.evaluate(SUR,[tip,ad,12000,P]);print(' ',r,ad,tip,'bitti' if o['bitti'] else 'BİTMEDİ',o['t'],'sn; en dik',o['enDik'],'(eğim %, km/sa, örnek); hızlar',o['hiz'],'düğmeler',o['BT'],o['A'],('çarpma (katı/etüt kuralı): %s'%o['carp']) if o['carp'] else '')
                 if not o['bitti'] or o['geri'] or o['kur'] or o['yavas']: kotu.append((r,ad,tip,o['A'],o['yavas']))
