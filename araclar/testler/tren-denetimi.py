@@ -11,8 +11,10 @@ with sync_playwright() as p:
     H=pg.evaluate("(()=>{const H=SANTIYE.HZ();return H?[H.ri,H.st]:null})()");print('HZ',H)
     # 1) tır geçidin üstünde dururken tren gelir
     pg.evaluate("(()=>{const H=SANTIYE.HZ();const i=H.ri;const p=sideAt(i,LANE);truck.v.x=p.x;truck.v.z=p.z;truck.v.speed=0;truck.v.h=Math.atan2(-(RS[i+1].x-RS[i].x),-(RS[i+1].z-RS[i].z));snapCam();H.tetik=true;H.st='kapali';H.s=-22;H.t=4})()")
-    for k in range(10):
+    # duvar saatine bağlı: tren gelip fren yapana kadar bekle (yavaş makinede 10 sn yetmiyordu), en çok 25 sn
+    for k in range(25):
         pg.wait_for_timeout(1000)
+        if k>=9 and pg.evaluate("(()=>{const H=SANTIYE.HZ();return !!(H.fren&&H.kaza)})()"):break
     r=pg.evaluate("(()=>{const H=SANTIYE.HZ();return [Math.round(H.s),H.fren,H.kaza,G.dmg,trenDegiyor()]})()");print('tren tırda',r)
     # 2) tır çekilince tren devam eder
     pg.evaluate("(()=>{const H=SANTIYE.HZ();const i=H.ri-30;const p=sideAt(i,LANE);truck.v.x=p.x;truck.v.z=p.z;snapCam();H.s=Math.max(H.s,-10)})()");pg.wait_for_timeout(6000)
