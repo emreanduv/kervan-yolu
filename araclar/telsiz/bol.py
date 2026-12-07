@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Telsiz kaydını (ElevenLabs, tek dosya, satırlar arası [long pause]) 13 parçaya böler,
 telsiz süzgeci uygular ve www/ses/telsiz/<dil>_<ad>.mp3 olarak yazar.
-Kullanım: bol.py <kayit.mp3> <tr|en> <cikis_klasoru> [squelch.wav]"""
+Kullanım: bol.py <kayit.mp3> <tr|en> <cikis_klasoru> [squelch.wav] [--merkez]
+--merkez: sevkiyat merkezi anonsları (11 parça, m_ önekli)"""
 import re, subprocess, sys, os, tempfile
 ADLAR = ['konvoy','viraj','darviraj','gecit','acik','yokus','inis','karsi','yagmur','hiz','santiye','teslim','gumruk']
-src, dil, out = sys.argv[1], sys.argv[2], sys.argv[3]
-sq = sys.argv[4] if len(sys.argv) > 4 else None
+MERKEZ = ['m_cikis','m_acil','m_yakit','m_tako','m_yagmur','m_hiz','m_buz','m_ruzgar','m_gecikme','m_santiye','m_teslim']
+args=[a for a in sys.argv[1:] if not a.startswith('--')]
+if '--merkez' in sys.argv: ADLAR = MERKEZ
+src, dil, out = args[0], args[1], args[2]
+sq = args[3] if len(args) > 3 else None
 log = subprocess.run(['ffmpeg','-i',src,'-af','silencedetect=noise=-40dB:d=0.6','-f','null','-'],capture_output=True,text=True).stderr
 st = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', log)]
 en = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', log)]

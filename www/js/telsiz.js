@@ -4,9 +4,9 @@
    Aynı anda tek anons; her anonsun kendi bekleme süresi var, iki anons arası en az 20 sn. Ayarlar › Telsiz (varsayılan açık); ses kapalıysa susar. Altyazı üstteki uyarı kartında. */
 (function(){
 const MET={
- tr:{"konvoy": "Konvoy hazır. Ben öndeyim, elliyle gel, beni takip et.", "viraj": "Üç yüz metre sonra viraj. Yavaşla, karşı şerit bende.", "darviraj": "Dar viraj geliyor. Kanat bankete yaklaşacak, ağır gel.", "gecit": "Hemzemin geçit geliyor. Rayların üstünde kesinlikle durma.", "acik": "Önümüz temiz, aynen devam.", "yokus": "Yokuş başlıyor. Vites küçült, arayı koru.", "inis": "İniş başlıyor. Motor frenini kullan, freni sürekli tutma.", "karsi": "Karşıdan araç geliyor. Biraz daha sağ, kontrollü gel.", "yagmur": "Yağmur başladı, zemin kaygan. Mesafeyi aç.", "hiz": "Hızını düşür, limitin üstündesin.", "santiye": "Şantiye yoluna giriyoruz. Zemin gevşek, ağır gel.", "teslim": "Teslim noktası önünde. Halkanın içinde dur, vinç ekibi hazır.", "gumruk": "Gümrük işlemleri tamam. Kapı açılıyor, hayırlı yolculuklar."},
- en:{"konvoy": "Convoy ready. I'm in front, bring it at fifty, follow me.", "viraj": "Bend in three hundred metres. Slow down, I've got the oncoming lane.", "darviraj": "Tight bend coming. The blade will come close to the verge, take it slow.", "gecit": "Level crossing ahead. Never stop on the tracks.", "acik": "Road's clear ahead, carry on.", "yokus": "Climb starting. Gear down, keep your distance.", "inis": "Downhill starting. Use the engine brake, don't hold the brakes on.", "karsi": "Oncoming vehicle. A bit more to the right, nice and steady.", "yagmur": "Rain's started, the road is slippery. Open the gap.", "hiz": "Ease off, you're over the limit.", "santiye": "Turning onto the site road. Loose ground, take it slow.", "teslim": "Delivery point ahead. Stop inside the ring, the crane crew is ready.", "gumruk": "Customs cleared. Gate's opening, safe travels."}};
-const BEK={konvoy:1e9,viraj:75,darviraj:60,gecit:120,acik:60,yokus:120,inis:120,karsi:160,yagmur:600,hiz:80,santiye:1e9,teslim:1e9,gumruk:1e9};
+ tr:{"m_cikis": "Merkezden bilgi. Liman çıkışın sisteme düştü, rotan açık. İyi yolculuklar.", "m_acil": "Merkezden bilgi. Bu sefer acil, sahada türbin duruyor. Kurallara uyarak gel.", "m_yakit": "Merkez. Yakıt seviyen düşük görünüyor. İlk tesiste depoyu doldur.", "m_tako": "Merkez. Takografında yarım saat kaldı. İlk uygun tesiste molanı ver.", "m_yagmur": "Merkez. Güzergâhında yağış bildirildi. Takip mesafeni aç, hızını düşür.", "m_hiz": "Merkez. Araç takipte hızın sınırın üstünde görünüyor. Lütfen yavaşla.", "m_buz": "Merkez. Yüksek kesimde buzlanma uyarısı var. Zincir cebini atlama.", "m_ruzgar": "Merkez. Bölgede kuvvetli yan rüzgâr var. Açık alanlarda direksiyonu sıkı tut.", "m_gecikme": "Merkez. Varışın planın biraz gerisinde. Sahaya haber verdim, acele etme.", "m_santiye": "Merkez. Saha yoluna girişin kaydedildi, saha ekibine haber verdim.", "m_teslim": "Merkez. Teslim noktasına yaklaştın. Ekip hazır, varınca haber ver.", "konvoy": "Konvoy hazır. Ben öndeyim, elliyle gel, beni takip et.", "viraj": "Üç yüz metre sonra viraj. Yavaşla, karşı şerit bende.", "darviraj": "Dar viraj geliyor. Kanat bankete yaklaşacak, ağır gel.", "gecit": "Hemzemin geçit geliyor. Rayların üstünde kesinlikle durma.", "acik": "Önümüz temiz, aynen devam.", "yokus": "Yokuş başlıyor. Vites küçült, arayı koru.", "inis": "İniş başlıyor. Motor frenini kullan, freni sürekli tutma.", "karsi": "Karşıdan araç geliyor. Biraz daha sağ, kontrollü gel.", "yagmur": "Yağmur başladı, zemin kaygan. Mesafeyi aç.", "hiz": "Hızını düşür, limitin üstündesin.", "santiye": "Şantiye yoluna giriyoruz. Zemin gevşek, ağır gel.", "teslim": "Teslim noktası önünde. Halkanın içinde dur, vinç ekibi hazır.", "gumruk": "Gümrük işlemleri tamam. Kapı açılıyor, hayırlı yolculuklar."},
+ en:{"m_cikis": "Dispatch here. Your port exit is logged, route is open. Safe travels.", "m_acil": "Dispatch here. This run is urgent, a turbine is down on site. Stay within the rules.", "m_yakit": "Dispatch. Your fuel is looking low. Fill up at the first rest stop.", "m_tako": "Dispatch. Thirty minutes left on your tacho. Take your break at the first stop.", "m_yagmur": "Dispatch. Rain reported on your route. Widen the gap and ease off.", "m_hiz": "Dispatch. Tracking shows you over the limit. Please slow down.", "m_buz": "Dispatch. Ice warning on the high ground. Don't skip the chain bay.", "m_ruzgar": "Dispatch. Strong crosswinds in the area. Keep a firm grip in open stretches.", "m_gecikme": "Dispatch. You're running a bit behind. I've told the site, no need to rush.", "m_santiye": "Dispatch. Site road entry logged, I've let the site team know.", "m_teslim": "Dispatch. You're nearing the delivery point. Crew is ready, call in on arrival.", "konvoy": "Convoy ready. I'm in front, bring it at fifty, follow me.", "viraj": "Bend in three hundred metres. Slow down, I've got the oncoming lane.", "darviraj": "Tight bend coming. The blade will come close to the verge, take it slow.", "gecit": "Level crossing ahead. Never stop on the tracks.", "acik": "Road's clear ahead, carry on.", "yokus": "Climb starting. Gear down, keep your distance.", "inis": "Downhill starting. Use the engine brake, don't hold the brakes on.", "karsi": "Oncoming vehicle. A bit more to the right, nice and steady.", "yagmur": "Rain's started, the road is slippery. Open the gap.", "hiz": "Ease off, you're over the limit.", "santiye": "Turning onto the site road. Loose ground, take it slow.", "teslim": "Delivery point ahead. Stop inside the ring, the crane crew is ready.", "gumruk": "Customs cleared. Gate's opening, safe travels."}};
+const BEK={m_cikis:1e9,m_acil:1e9,m_yakit:1e9,m_tako:1e9,m_yagmur:1e9,m_hiz:240,m_buz:1e9,m_ruzgar:1e9,m_gecikme:1e9,m_santiye:1e9,m_teslim:1e9,konvoy:1e9,viraj:75,darviraj:60,gecit:120,acik:60,yokus:120,inis:120,karsi:160,yagmur:600,hiz:80,santiye:1e9,teslim:1e9,gumruk:1e9};
 const BUF={};let calan=false,sonT=-99,son={},G0=null,durum={},hizSn=0,sayac=0;
 const dil=()=>(typeof L!=='undefined'&&L==='en')?'en':'tr';
 const acik=()=>{try{return SAVE.telsiz!==false&&(!SAVE.muted||!!window.__telsizTest)}catch(e){return false}};
@@ -25,12 +25,33 @@ if(t-(son[ad]||-1e9)<BEK[ad])return false;
 function yon(i){const a=RS[Math.max(0,i-1)],b=RS[Math.min(NS-1,i+1)];const h=truck.v.h;return((b.x-a.x)*-Math.sin(h)+(b.z-a.z)*-Math.cos(h))>=0?1:-1}
 function aci(i,s){const a=RS[clamp(i,0,NS-1)],b=RS[clamp(i+s*3,0,NS-1)];return Math.atan2(b.x-a.x,b.z-a.z)}
 function dA(x,y){let d=x-y;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d}
+// SEVKİYAT MERKEZİ (eskortsuz sefer). Merkez yolu görmez: viraj, karşı araç, yokuş söylemez.
+// Yalnız araç takipten, takograftan, hava bülteninden ve sahadan bildiklerini, seyrek söyler (iki anons arası ≥45 sn).
+// Fikirler ChatGPT ve Gemini'den derlendi (araclar/telsiz/README.md).
+let mSon=-1e9,mHiz=0,mRuz=0;
+function mcal(ad,zorla){if(!zorla&&zaman()-mSon<45)return false;if(cal(ad,zorla)){mSon=zaman();return true}return false}
+function merkez(){
+ if(G.job.type==='acil'){durum.pst=G.pst;return} // acil görevde ekip aracı kullanılır, tır sevkiyatı değil
+ const sp=Math.abs(truck.v.speed),kmh=sp*3.6,i=G.ri||0,ds=ROADLEN/(NS-1),s=yon(i);
+ if(durum.pst!=='yolda'&&G.pst==='yolda'){mcal(G.job.type==='yedek'?'m_acil':'m_cikis',true);durum.myag=!!G.rain}
+ durum.pst=G.pst;
+ if(G.pst!=='yolda'&&G.pst!=='serbest')return;
+ if(G.rain&&!durum.myag)mcal('m_yagmur');durum.myag=!!G.rain;
+ if(G.fuelW&&!durum.myak){if(mcal('m_yakit'))durum.myak=1}
+ if(G.takoW&&!durum.mtak){if(mcal('m_tako'))durum.mtak=1}
+ let lim=80;try{lim=curLimit()}catch(e){}if(kmh>lim+8)mHiz+=.25;else mHiz=0;if(mHiz>=6&&mcal('m_hiz'))mHiz=0;
+ if((G.wind||0)>=12)mRuz+=.25;else mRuz=0;if(mRuz>=3&&!durum.mruz){if(mcal('m_ruzgar'))durum.mruz=1}
+ if(sp<2)return;
+ if(s>0&&typeof CZ!=='undefined'&&CZ&&!G.chain&&!durum.mbuz){const d=(CZ.ci-i)*ds;if(d>250&&d<650&&mcal('m_buz'))durum.mbuz=1}
+ if(s>0&&!durum.mgec&&typeof mode!=='undefined'&&mode==='career'&&G.t0!=null&&G.deadline){const rem=G.deadline-(G.t-G.t0),kal=(NS-1-i)*ds;if(rem>0&&kal>600&&rem<kal/12&&mcal('m_gecikme'))durum.mgec=1}
+ if(s>0){const sy=NS-1-64;if(!durum.san&&i>=sy-6&&i<sy+10){durum.san=true;mcal('m_santiye',true)}if(!durum.tes&&(NS-1-i)*ds<140){durum.tes=true;mcal('m_teslim',true)}}
+}
 function adim(){if(++sayac%15)return;
  if(typeof state==='undefined'||state!=='play'||typeof phase==='undefined'||phase!=='drive'||!G||!G.job||!RS||!RS.length)return;
- if(G!==G0){G0=G;son={};sonT=-99;durum={pst:G.pst,yagmur:!!G.rain,san:false,tes:false,gec:null,vir:-1e9};hizSn=0}
- // Telsizi refakat şefi kullanır: eskort yoksa (konteyner, yedek parça gibi normal yük) kimse konuşmaz (Emre, 7 Aralık 2026)
+ if(G!==G0){G0=G;son={};sonT=-99;mSon=-1e9;mHiz=0;mRuz=0;durum={pst:G.pst,yagmur:!!G.rain,san:false,tes:false,gec:null,vir:-1e9};hizSn=0}
+ // Telsizi refakat şefi kullanır; eskort yoksa (konteyner, yedek parça gibi normal yük) yalnız sevkiyat merkezi konuşur (Emre, 7 Aralık 2026)
  let esk=false;try{esk=typeof ESC!=='undefined'&&ESC&&ESC.g&&ESC.g.visible}catch(e){}
- if(!esk){durum.pst=G.pst;durum.yagmur=!!G.rain;durum.konvoyT=0;return}
+ if(!esk){merkez();return}
  const sp=Math.abs(truck.v.speed),kmh=sp*3.6,i=G.ri||0,ds=ROADLEN/(NS-1),s=yon(i),agir=HEAVY.includes(G.job.type);
  // gümrük çıkışı ve konvoy
  if(durum.pst!=='yolda'&&G.pst==='yolda'){cal('gumruk',true);durum.konvoyT=zaman()+9}
@@ -56,7 +77,7 @@ function adim(){if(++sayac%15)return;
  if(agir&&typeof TRAF!=='undefined'){for(const c of TRAF){if(!c.on||!c.g||!c.g.visible)continue;const d=(c.i-i)*s*ds;if(d>60&&d<200&&c.dir===-s){cal('karsi');break}}}
 }
 // Ayarlar satırı
-function ayar(){const r=document.getElementById('rowTelsiz');if(!r)return;const b=document.getElementById('sTelsiz'),l=document.getElementById('sTelsizL');l.textContent=dil()==='en'?'Radio calls (escort)':'Telsiz anonsları (refakat)';b.textContent=SAVE.telsiz===false?(dil()==='en'?'OFF':'KAPALI'):(dil()==='en'?'ON':'AÇIK')}
+function ayar(){const r=document.getElementById('rowTelsiz');if(!r)return;const b=document.getElementById('sTelsiz'),l=document.getElementById('sTelsizL');l.textContent=dil()==='en'?'Radio calls (escort, dispatch)':'Telsiz anonsları (refakat, merkez)';b.textContent=SAVE.telsiz===false?(dil()==='en'?'OFF':'KAPALI'):(dil()==='en'?'ON':'AÇIK')}
 addEventListener('load',()=>{
  if(window.EXT){const _st=EXT.step;EXT.step=function(dt,run){const r=_st?_st(dt,run):undefined;try{adim()}catch(e){}return r}}
  if(typeof fillSettings==='function'){const _f=fillSettings;window.fillSettings=fillSettings=function(){_f.apply(this,arguments);try{ayar()}catch(e){}}}

@@ -23,11 +23,18 @@ with sync_playwright() as p:
     for a in set(adlar):
       if not os.path.exists(f'www/ses/telsiz/tr_{a}.mp3') or not os.path.exists(f'www/ses/telsiz/en_{a}.mp3'):hata.append(reg+' dosya yok '+a)
     if not any(a in adlar for a in ['viraj','darviraj','yokus','inis']):hata.append(reg+' yol anonsu yok')
-  # Eskortsuz sefer (konteyner, yedek parça): refakat şefi yok, telsiz hiç konuşmamalı (Emre, 7 Aralık 2026)
-  reg=BOL[0];n=next(n for n in range(4,600) if pg.evaluate(f"(()=>{{const j=sefer({n});return j.reg==='{reg}'&&!HEAVY.includes(j.type)}})()"))
+  # Eskortsuz sefer (konteyner, yedek parça): refakat şefi yok; yalnız sevkiyat merkezi (m_*) konuşur (Emre, 7 Aralık 2026)
+  reg=BOL[0];n=next(n for n in range(4,600) if pg.evaluate(f"(()=>{{const j=sefer({n});return j.reg==='{reg}'&&!HEAVY.includes(j.type)&&j.type!=='acil'}})()"))
   pg.evaluate(f"resetGame('career',{n})");pg.wait_for_timeout(5000)
-  i,ns,k=pg.evaluate(JS.replace('30*60*14','30*60*6'));esk=pg.evaluate("!!(ESC&&ESC.g.visible)")
-  print('eskortsuz',reg,pg.evaluate("G.job.type"),i,ns,'eskort',esk,[a for a,_ in k])
-  if esk or k:hata.append('eskortsuz seferde telsiz konuştu ya da eskort göründü')
+  i,ns,k=pg.evaluate(JS);esk=pg.evaluate("!!(ESC&&ESC.g.visible)")
+  # yağmur başlarsa merkez söyler
+  pg.evaluate("()=>{window.__telsizKayit=[];G.rain=true;window.__telsizSaat+=60;TELSIZ.adim()}");yag=[a for a,_ in pg.evaluate("window.__telsizKayit")]
+  adlar=[a for a,_ in k];print('eskortsuz',reg,pg.evaluate("G.job.type"),i,ns,'eskort',esk,adlar,'yağmur',yag)
+  if esk:hata.append('eskortsuz seferde eskort göründü')
+  if any(not a.startswith('m_') for a in adlar+yag):hata.append('eskortsuz seferde refakat anonsu çaldı')
+  if 'm_yagmur' not in yag:hata.append('merkez yağmuru söylemedi')
+  for a in set(adlar+yag):
+    if not os.path.exists(f'www/ses/telsiz/tr_{a}.mp3') or not os.path.exists(f'www/ses/telsiz/en_{a}.mp3'):hata.append('dosya yok '+a)
+  if len(adlar)>6:hata.append('merkez çok konuştu: '+str(len(adlar)))
   b.close()
 print('hata',hata);sys.exit(1 if hata else 0)

@@ -35,3 +35,23 @@ Hukuk kuralı (evren/HUKUK.md 14-15) gereği bu dosya, yapay zekâ kullanımın�
 | gumruk | Gümrük işlemleri tamam. Kapı açılıyor, hayırlı yolculuklar. | Customs cleared. Gate's opening, safe travels. |
 
 Metin değişirse iki dil yeniden üretilir, `bol.py` ile bölünür ve `MET` güncellenir.
+
+## Sevkiyat merkezi (eskortsuz sefer), 7 Aralık 2026
+Emre'nin TestFlight notu: konteyner seferinde eskort yokken refakat anonsları geliyordu. Artık refakat şefi yalnız eskort varken konuşur; eskortsuz seferde firmanın sevkiyat merkezi arar.
+- **Fikir:** aynı istem (kişisel veri yok; oyundaki olay listesi ve "merkezin göremeyeceği şeyi söyletme" şartı) ChatGPT'ye (oturumsuz) ve Gemini'ye soruldu. ChatGPT: merkez sakin, resmî, seyrek konuşsun; gecikme durumu. Gemini: yan rüzgâr, acil parça ("türbin duruyor"). Kantar ve gece anonsu alınmadı (kantar yalnız ağır yükte; gece için merkez genelde aramaz).
+- **Ses:** aynı ses klonu, Eleven v4; `bol.py ... --merkez` ile 11 parça.
+- **Kural:** iki merkez anonsu arası ≥45 sn; her biri seferde bir kez (hız 240 sn'de bir). Merkez viraj, karşı araç, yokuş söylemez.
+
+| ad | TR | EN |
+|---|---|---|
+| m_cikis | Merkezden bilgi. Liman çıkışın sisteme düştü, rotan açık. İyi yolculuklar. | Dispatch here. Your port exit is logged, route is open. Safe travels. |
+| m_acil | Merkezden bilgi. Bu sefer acil, sahada türbin duruyor. Kurallara uyarak gel. | Dispatch here. This run is urgent, a turbine is down on site. Stay within the rules. |
+| m_yakit | Merkez. Yakıt seviyen düşük görünüyor. İlk tesiste depoyu doldur. | Dispatch. Your fuel is looking low. Fill up at the first rest stop. |
+| m_tako | Merkez. Takografında yarım saat kaldı. İlk uygun tesiste molanı ver. | Dispatch. Thirty minutes left on your tacho. Take your break at the first stop. |
+| m_yagmur | Merkez. Güzergâhında yağış bildirildi. Takip mesafeni aç, hızını düşür. | Dispatch. Rain reported on your route. Widen the gap and ease off. |
+| m_hiz | Merkez. Araç takipte hızın sınırın üstünde görünüyor. Lütfen yavaşla. | Dispatch. Tracking shows you over the limit. Please slow down. |
+| m_buz | Merkez. Yüksek kesimde buzlanma uyarısı var. Zincir cebini atlama. | Dispatch. Ice warning on the high ground. Don't skip the chain bay. |
+| m_ruzgar | Merkez. Bölgede kuvvetli yan rüzgâr var. Açık alanlarda direksiyonu sıkı tut. | Dispatch. Strong crosswinds in the area. Keep a firm grip in open stretches. |
+| m_gecikme | Merkez. Varışın planın biraz gerisinde. Sahaya haber verdim, acele etme. | Dispatch. You're running a bit behind. I've told the site, no need to rush. |
+| m_santiye | Merkez. Saha yoluna girişin kaydedildi, saha ekibine haber verdim. | Dispatch. Site road entry logged, I've let the site team know. |
+| m_teslim | Merkez. Teslim noktasına yaklaştın. Ekip hazır, varınca haber ver. | Dispatch. You're nearing the delivery point. Crew is ready, call in on arrival. |
