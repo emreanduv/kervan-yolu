@@ -29,7 +29,7 @@ function kur(){const say=(typeof GRAFIK!=='undefined'&&GRAFIK.seviye)?({dus:.5,o
  const mr=new THREE.MeshLambertMaterial({vertexColors:true});
  GR=mk(otGeo(),mo,Math.round(3600*say));BU=mk(cGeo(1,.7,.18),mb,Math.round(260*say));RO=mk(cGeo(0,.55,.28),mr,Math.round(140*say))}
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_s=new THREE.Vector3(),_p=new THREE.Vector3(),_c=new THREE.Color();
-function uygun(x,z,cf){let rd=99;try{rd=getRD(x,z)}catch(e){}if(rd<(cf?20:7.5))return null;
+function uygun(x,z,cf){let rd=99;try{rd=getRD(x,z)}catch(e){}if(rd<(cf?20:7.5))return null;try{if(window.asfaltIci&&asfaltIci(x,z,1.5))return null}catch(e){}
  try{if(yardMask(x,z)>.05||siteMask(x,z)>.05)return null}catch(e){}const h=getH(x,z);if(!(h>1.2))return null;
  try{if(typeof katiDunyaVar==='function'&&katiDunyaVar(x,h+.6,z))return null}catch(e){}return h}
 function dagit(cx,cz){const R=RG();const c=R.cols||{g1:'#6f8f3e',g2:'#47692c',dry:'#a59b5c',rock:'#857a6c'};const G1=new THREE.Color(c.g1),G2=new THREE.Color(c.g2),DR=new THREE.Color(c.dry),RK=new THREE.Color(c.rock);

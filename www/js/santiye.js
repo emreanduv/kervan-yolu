@@ -95,7 +95,7 @@ function hzKur(root){HZ=null;if(!RAIL.includes(REG))return;const E=(window.ETUT&
  for(let i=Math.round(NS*.09);i<Math.round(NS*.62);i+=2){if(otoyolda(i,90))continue;if(VZ&&i>VZ.v0-60&&i<VZ.wi+10)continue;if(CZ&&CZ.ci&&Math.abs(i-CZ.ci)<25)continue;if(E.some(o=>Math.abs(o.i-i)<16))continue;if(PORTOPS.kantar&&Math.abs(PORTOPS.kantar.ki-i)<25)continue;if(PLAN&&((PLAN.ri&&Math.abs(PLAN.ri-i)<40)||(PLAN.ki&&Math.abs(PLAN.ki-i)<30)))continue;if(PORTOPS.dz&&Math.abs(PORTOPS.dz.i-i)<30)continue;
   const a=sideAt(i-8,0).ang,b=sideAt(i+8,0).ang;let d=Math.abs(angDiff(a,b))*20;for(const off of[-60,-35,-15,15,35,60]){const q=sideAt(i,off);d+=Math.abs(getH(q.x,q.z)-RY[i])}if(d<bs&&hatTemiz(i)){bs=d;best=i}}
  window._hzBs=bs; if(best<0||bs>HZ_ESIK)return;const ri=best,c=sideAt(ri,0),ang=c.ang;const nx=Math.cos(ang),nz=-Math.sin(ang);// yola dik doğrultu
- const g=new THREE.Group();root.add(g);const pt=(s)=>{const p=sideAt(ri,s);return p};
+ const g=new THREE.Group();g.userData.hat=1;/* hemzemin geçit: ray ve plakalar yolu bilerek keser; kenar serbestliği taşımaz */root.add(g);const pt=(s)=>{const p=sideAt(ri,s);return p};
  const prof=hatProfil(ri);const HP={prof,ri};const N=Math.ceil(2*HAT_L/1.25)+4;
  const trav=inst(new THREE.BoxGeometry(2.6,.16,.26),P('#5b4632',{shininess:2}),N),ray=inst(new THREE.BoxGeometry(.09,.14,1.25),P('#8c8f93',{shininess:60}),2*N),bal=inst(new THREE.BoxGeometry(3.4,.3,1.25),P('#77746e',{shininess:2}),2*N);g.add(trav,ray,bal);
  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(1,1,1),V=new THREE.Vector3();
@@ -191,7 +191,14 @@ function kuleKur(){KULE=null;ISTIF.length=0;try{const s=world.site;if(!s)return;
  addCyl(11,11.4,4,28,toprak,0,-1.85,0,cuk);addCyl(9.6,9.6,.1,28,P('#3b2f24'),0,.2,0,cuk);for(let k=0;k<10;k++){const a=k/10*Math.PI*2;const t=rbox(3.2,1.4,2.2,.4,toprak,Math.cos(a)*12.6,.6,Math.sin(a)*12.6,cuk);t.rotation.y=-a}
  const cit=P('#e8531f');for(let k=0;k<16;k++){const a=k/16*Math.PI*2;addCyl(.05,.05,1.1,5,cit,Math.cos(a)*15,.55,Math.sin(a)*15,cuk)}
  const tem=new THREE.Group();tg.add(tem);addCyl(9.5,10.4,4.2,32,beton,0,-.9,0,tem);addCyl(3,3.2,.9,28,beton,0,1.6,0,tem);for(let k=0;k<36;k++){const a=k/36*Math.PI*2;addCyl(.05,.05,.5,4,demir,Math.cos(a)*2.55,2.3,Math.sin(a)*2.55,tem)}
- KULE={g,seg,nac,hub,bls,top,cuk,tem,tg};kuleGoster()}catch(e){console.log('kule',e)}}
+ KULE={g,seg,nac,hub,bls,top,cuk,tem,tg};kuleGoster();cukurAc(tg)}catch(e){console.log('kule',e)}}
+/* Temel çukuru alanı (toprak yığınları + şerit çiti, 15 m) boştur: sahada bu alana düşen yerleşik parça (kanat rafı, kule segmenti, konteyner)
+   çukurdan dışa doğru alan temizlenene dek kaydırılır. Kanat rafının ucu çukurun toprak yığınına giriyordu (Emre'nin videosu, 7 Aralık 2026). */
+window.cukurAc=(tg)=>cukurAc(tg);function cukurAc(tg){const s=world.site;if(!s||!tg)return;const c=tg.position,R=16.5,v=new THREE.Vector3(),B=new THREE.Box3(),S=new THREE.Vector3();
+ const icte=(g)=>{g.updateMatrixWorld(true);let ic=false;g.traverse(o=>{if(ic||!o.isMesh||!o.geometry)return;const p=o.geometry.attributes.position;if(!p)return;const st=Math.max(1,Math.floor(p.count/400));for(let k=0;k<p.count;k+=st){v.fromBufferAttribute(p,k).applyMatrix4(o.matrixWorld);if(Math.hypot(v.x-c.x,v.z-c.z)<R&&v.y>c.y-1){ic=true;return}}});return ic};
+ for(const g of s.children.slice()){if(g===tg)continue;B.setFromObject(g);if(B.isEmpty())continue;B.getSize(S);if(Math.max(S.x,S.z)>90)continue;if(!icte(g))continue;
+  const m=B.getCenter(new THREE.Vector3());let dx=m.x-c.x,dz=m.z-c.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const inv=new THREE.Matrix4().copy(g.parent.matrixWorld).invert();
+  for(let n=0;n<40&&icte(g);n++){const w=g.getWorldPosition(new THREE.Vector3());const h0=getH(w.x,w.z);w.x+=dx;w.z+=dz;w.y+=getH(w.x,w.z)-h0;g.position.copy(w.applyMatrix4(inv))}}}
 function kuleGoster(){if(!KULE)return;const m=mtKayit();KULE.seg.forEach((s,k)=>{s.visible=k<m.k;s.userData.fl.visible=k<m.k});KULE.nac.visible=!!m.n;KULE.hub.visible=!!(m.n&&(m.h||m.b>0));KULE.bls.forEach((b,k)=>b.visible=k<m.b);if(KULE.cuk){KULE.cuk.visible=!m.a;KULE.tem.visible=!!m.a}}
 const ISTIF=[];
 // taşıma hattı boyunca (yükün genişliğiyle) en yüksek katı nesnenin tepesi; hedef kule sayılmaz
@@ -218,7 +225,9 @@ function montajBasla(tip,bitti,ind){if(!KULE){bitti();return}const m=mtKayit();p
  if(ind){// istif yeri: katı bir şeye (temel çukuru, toprak yığını, kule, eski istif) değmeyen ilk boş yer
   const pos0=parca.position.clone(),qq=parca.quaternion.clone();parca.quaternion.copy(q1||qq);const v=new THREE.Vector3(),B=new THREE.Box3();
   const dolu=()=>{parca.updateMatrixWorld(true);let d=false;parca.traverse(o=>{if(d||!o.isMesh||!o.geometry)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;
-    for(const fx of[0,.5,1])for(const fy of[0,.5,1])for(const fz of[0,.5,1]){v.set(b.min.x+(b.max.x-b.min.x)*fx,b.min.y+(b.max.y-b.min.y)*fy,b.min.z+(b.max.z-b.min.z)*fz).applyMatrix4(o.matrixWorld);for(let h=-.3;h<24;h+=1.5)if(katiDunyaVar(v.x,v.y+h,v.z)){d=true;return}/* iniş sütunu da boş olmalı */}});
+    /* uzun yükte (kanat 56 m) 2 m aralıkla örnek: yalnız uçlar ve orta sınanınca kanat ucu temel çukurunun toprak yığınına giriyordu (Emre, 7 Aralık 2026 kaydı) */
+    const nx=Math.min(40,Math.ceil((b.max.x-b.min.x)*o.matrixWorld.getMaxScaleOnAxis()/2)),ny=2,nz=Math.min(40,Math.ceil((b.max.z-b.min.z)*o.matrixWorld.getMaxScaleOnAxis()/2));const tg=KULE&&KULE.tg&&KULE.cuk&&KULE.cuk.visible?KULE.tg.position:null;
+    for(let ix=0;ix<=nx;ix++)for(let iy=0;iy<=ny;iy++)for(let iz=0;iz<=nz;iz++){v.set(b.min.x+(b.max.x-b.min.x)*ix/nx,b.min.y+(b.max.y-b.min.y)*iy/ny,b.min.z+(b.max.z-b.min.z)*iz/nz).applyMatrix4(o.matrixWorld);if(tg&&Math.hypot(v.x-tg.x,v.z-tg.z)<17){d=true;return}/* temel çukuru, toprak yığınları ve şerit çiti (15 m) + pay */for(let h=-.3;h<24;h+=1.5)if(katiDunyaVar(v.x,v.y+h,v.z)){d=true;return}/* iniş sütunu da boş olmalı */}});
    if(d)return true;B.setFromObject(parca).expandByScalar(.6);/* yük havada istif yönüne dönerken (kanat 60-80 m) yarıçapı içinde kule olmamalı */{const S=B.getSize(new THREE.Vector3()),R=Math.max(S.x,S.z)/2+6;if((world.turbines||[]).some(t=>Math.hypot(t.x-parca.position.x,t.z-parca.position.z)<R))return true}for(const x of ISTIF){if(new THREE.Box3().setFromObject(x).intersectsBox(B))return true}return false};
   let bul=false;for(let n=0;n<16&&!bul;n++){const sira=34+((ISTIF.length+n)%4)*7+Math.floor(n/4)*4,yan=14+Math.floor(n/4)*9*(n%8<4?1:-1);const hx=KP.x+(-az/al)*sira+(ax/al)*yan,hz=KP.z+(ax/al)*sira+(az/al)*yan;
    parca.position.set(hx,getH(hx,hz)+yari+.55,hz);if(!dolu()){hedef.copy(parca.position);bul=true}}

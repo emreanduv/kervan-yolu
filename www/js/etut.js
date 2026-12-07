@@ -115,7 +115,7 @@ function kur(){EN=[];const g=new THREE.Group();scene.add(g);WOBJ.push(g);const R
   else if(o.tip==='toprak'){const mk=()=>{const t=new THREE.Group();g.add(t);const m=P('#7a6248',{shininess:2});for(let k=-1;k<=1;k++){const q=sideAt(clamp(o.i+k*2,1,NS-2),ic*5.0);if(yolMes(q.x,q.z,o.i)<4)continue;const r=new THREE.Mesh(new THREE.DodecahedronGeometry(1.3,0),m);r.scale.set(1.4,.6,1.8);r.position.set(q.x,getH(q.x,q.z)+.3,q.z);t.add(r)}return t};o.bad=mk();o.ok=null}
   else if(o.tip==='bom'||o.tip==='yanal'){o.bad=null;o.ok=null}
   else if(o.tip==='og'){const c=P('#b8b6ae',{shininess:6});o.bad=direk(g,sideAt(o.i,ic*5),9,c,1);o.ok=direk(g,sideAt(o.i,ic*10.5),9,c,1)}
-  if(o.bad){o.bad.userData.etutKotu=1;o.bad.userData.gecirgen=1}}
+  if(o.bad){o.bad.userData.etutKotu=1;o.bad.userData.gecirgen=1}/* düzenlenmiş hali (genişletilmiş banket, çakıl) yolun parçasıdır: kenar serbestliği taşımaz */if(o.ok)o.ok.userData.etutOk=1}
  gecirgenYap();gorsel();dekor(g)}
 function gecirgenYap(){}/* etüt engeli duvar değildir (Emre, 6 Ara 2026: Trakya virajında ankraj kafesi kayalara takılıp kaldı): hiçbiri katı değil, tır asla kilitlenmez.
    Etkisi yalnız etüt kuralıyla: ağır yükte geçerken hasar, turuncu/kırmızıda durdurup acil ekip düğmesi. Ağır yük dışındaki seferlerde yol temizdir (düzenlenmiş hâli görünür). */
