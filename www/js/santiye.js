@@ -129,7 +129,7 @@ function hzKur(root){HZ=null;if(!RAIL.includes(REG))return;const E=(window.ETUT&
 function trenDegiyor(H,hepsi){const AR=hepsi&&window.hareketliAraclar?hareketliAraclar():undefined;return H.cars.some(w=>w.visible&&aracaDegiyor(w,AR))}
 window.trenDegiyor=h=>HZ?trenDegiyor(HZ,h):false;
 /* geçit kapalı mı: bariyer iniyor ya da inik iken rayın yol indeksi, yoksa null */
-window.GECIT=()=>HZ&&(HZ.st==='kapaniyor'||HZ.st==='kapali')?HZ.ri:null;
+window.GECIT_RI=()=>HZ?HZ.ri:null;window.GECIT=()=>HZ&&(HZ.st==='kapaniyor'||HZ.st==='kapali')?HZ.ri:null;
 function hzAdim(dt,run){const H=HZ;const v=truck.v;const tf=(typeof roadF==='function')?roadF(v):roadIdx(v);const ds=ROADLEN/(NS-1);const ileri=(H.ri-tf)*ds;// tıra göre ileride +
  if(run&&phase==='drive'&&!H.tetik&&ileri>0&&ileri<140&&Math.abs(v.speed)>1){H.tetik=true;if(mode==='career'||Math.random()<.6){H.st='kapaniyor';H.t=0;H.s=-HAT_L+20;H.korna=0;toast(T('t_hzKapi'),'#ffb36b',3);if(HEAVY.includes(G.job.type)&&mode==='career')telsiz(T('hzTz'))}}
  if(H.st!=='acik'){H.t+=dt;if(run&&G&&G.deadline&&Math.abs(v.speed)<1&&ileri>0&&ileri<90)G.deadline+=dt;const f=Math.floor(H.t*2.4)%2;H.isik.forEach((l,k)=>l.material.color.setHex((k%2)===f?0xff2a1a:0x3a0c0c));if(H.t%0.84<dt)blip(1100,1100,.05)}

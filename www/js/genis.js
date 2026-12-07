@@ -59,7 +59,7 @@ const _resc=rescue;rescue=function(){const v=truck.v;const i=roadIdx(v);const no
  if(G&&R&&Math.abs(R.i-i)<30&&now-R.t<150){const back=mode==='career'&&G.job.type==='donus';const j=clamp(i+(back?-45:45),3,NS-4);const p=sideAt(j,(back?-1:1)*LANE);v.x=p.x;v.z=p.z;
   const k=clamp(j+(back?-1:1),0,NS-1);v.h=Math.atan2(-(RS[k].x-RS[j].x),-(RS[k].z-RS[j].z));v.speed=0;v.steer=0;trailer.th=v.h;G.stuckT=0;G.mudS=0;setAct(null);snapCam();if(mode==='career')G.ext.push(['k_cekici',-2500]);toast(T('t_cekici'),'#8ff0a4',3.2);G.rsc=null;return}
  _resc();if(G)G.rsc={i,t:now}};
-window.EXT={
+window.EXT={silecek(){return {wipe,rainOn}},
  wet(){return rainOn?.7:1},
  yagmur(on){G.rain=!!on;setRain(on)},
  inMud(v){return G&&G.mud&&SAHA&&roadIdx(v)>=SAHA.a-2},

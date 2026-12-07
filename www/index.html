@@ -165,7 +165,7 @@ body.fotom #speedo,body.fotom #cl,body.fotom #cr,body.fotom #bcam,body.fotom #hS
   <div class="stars" id="rStars"></div><div id="rRows"></div><div class="small" id="rNote"></div>
   <div id="rateBox"><div id="rbQ" style="margin-bottom:8px"></div><div class="btns" style="margin:0"><button class="btn sm gold" id="rbYes"></button><button class="btn sm" id="rbFeed"></button><button class="btn sm" id="rbLater"></button></div></div>
   <div class="btns"><button class="btn gold" id="rNext"></button><button class="btn" id="rAgain"></button></div>
-  <div class="btns" style="margin-top:6px"><button class="btn" id="oShare"></button><button class="btn" id="rMenu"></button></div>
+  <div class="btns" style="margin-top:6px"><button class="btn" id="oShare"></button><button class="btn" id="rFoto">&#x1F4F7;&#xFE0E;</button><button class="btn" id="rMenu"></button></div>
   <div class="made sig">Bir Mr. Anduv! yapımıdır.</div></div></div></div>
 
 <div id="fullp" class="scr"><div class="panel"><div class="phead"><span id="fH"></span><span>&#x2605;&#xFE0E;</span></div><div class="pbody">
@@ -176,6 +176,7 @@ body.fotom #speedo,body.fotom #cl,body.fotom #cr,body.fotom #bcam,body.fotom #hS
 <div id="setp" class="scr"><div class="panel"><div class="phead"><span id="sH"></span><button class="btn sm" id="sClose">&#x2715;&#xFE0E;</button></div><div class="pbody">
   <div class="setrow"><span id="sLangL"></span><span><button class="btn sm" data-sl="tr">Türkçe</button> <button class="btn sm" data-sl="en">English</button></span></div>
   <div class="setrow"><span id="sSndL"></span><button class="btn sm" id="sSnd"></button></div>
+  <div class="setrow" id="rowTelsiz"><span id="sTelsizL"></span><button class="btn sm" id="sTelsiz"></button></div>
   <div class="setrow" id="rowFM" hidden><span id="sFML"></span><span><input type="range" id="fmVol" min="0" max="100"> <button class="btn sm" id="sFM"></button></span></div>
   <div class="setrow"><span id="sHelpL"></span><button class="btn sm" id="sHelp"></button></div>
   <div class="setrow" id="rowRate"><span id="sRateL"></span><button class="btn sm gold" id="setRate"></button></div>
@@ -1904,6 +1905,7 @@ document.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{pickLang(b.data
 function openHelp(from){backTo=from||'menu';$('hH').textContent=T('help');
  let h=HELP[L].map(([a,b])=>`<div class="tip"><b>${a}</b><br>${b}</div>`).join('');
  h+=`<div class="tip"><b>${T('keys')}</b>`+KEYS[L].map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:2px 0"><span style="color:#cfe0cf">${k}</span><span>${v}</span></div>`).join('')+`</div>`;
+h+=L==='en'?`<div class="tip"><b>Licences and sources</b><br>Map and road data: © OpenStreetMap contributors (ODbL), routes via OSRM. Elevation: Copernicus DEM. Fonts: Barlow Condensed, Rubik (SIL OFL). 3D engine: three.js (MIT). Radio calls: the developer's own voice (ElevenLabs voice clone). Music: Mr. Anduv! FM, the developer's own songs. All other drawings and models are our own.</div>`:`<div class="tip"><b>Lisanslar ve kaynaklar</b><br>Harita ve yol verisi: © OpenStreetMap katkıcıları (ODbL), rotalar OSRM ile. Yükseklik: Copernicus DEM. Yazı tipleri: Barlow Condensed, Rubik (SIL OFL). 3B motor: three.js (MIT). Telsiz anonsları: yapımcının kendi sesi (ElevenLabs ses klonu). Müzik: Mr. Anduv! FM, yapımcının kendi şarkıları. Diğer bütün çizim ve modeller bizim.</div>`;
  h+=`<div class="setrow"><span class="sig">Bir Mr. Anduv! yapımıdır.</span><button class="btn sm" id="hReset">${T('resetTips')}</button></div>`;$('hBody').innerHTML=h;
  $('hReset').onclick=()=>{SAVE.tips={};save();toast(T('tipsReset'))};show('help')}
 $('bHelp').onclick=()=>openHelp('menu');$('hClose').onclick=()=>{if(backTo==='setp')openSettings('menu');else{show(backTo);if(backTo==='menu')renderMenu()}};
@@ -1996,7 +1998,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/yol.js"></script>
 <script src="js/hava.js"></script>
 <script src="js/kisa.js?v=2"></script>
-<script src="js/gorsel.js?v=1"></script>
+<script src="js/gorsel.js?v=1"></script><script src="js/telsiz.js?v=1"></script><script src="js/camyagmur.js?v=1"></script><script src="js/gece.js?v=1"></script><script src="js/ses-ek.js?v=1"></script>
 <script src="js/kati.js?v=2"></script>
 <script src="js/menu-guvence.js?v=1"></script>
 <script src="js/bildirim.js"></script>
