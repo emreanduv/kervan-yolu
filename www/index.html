@@ -2003,5 +2003,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/menu-guvence.js?v=1"></script>
 <script src="js/bildirim.js"></script>
 <script src="js/vitrin.js"></script>
+<script src="vitrin.js"></script>
+<script>if (window.Vitrin) /* Vitrin (P06): Diğer oyunlarımız */ Vitrin.kur({ urun: 'kervanyolu', dil: () => { try { return SAVE.lang === 'en' ? 'en' : 'tr'; } catch (e) { return 'tr'; } }, ayarSatiri: '#sShare', renk: { zemin: '#16201b', yazi: '#e8efe6', vurgu: '#f2b632' } });</script>
 </body>
 </html>
