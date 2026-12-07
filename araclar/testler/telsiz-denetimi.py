@@ -1,5 +1,6 @@
 """Telsiz denetimi (7 Aralık 2026): refakat anonsları yolun gerçek durumuna göre çalar.
 Her bölgede ağır yükle şerit takip + hız sabitleyiciyle rota sürülür (oyun adımları elle), telsiz sahte saatle işletilir.
+Eskortsuz seferde (normal yük) telsiz hiç konuşmaz.
 Beklenen: bir anons varsa ses dosyası var; anonslar arasında en az 20 sn; viraj/yokuş/iniş gibi yol anonsları en az bir kez; ses dosyaları çözülebilir."""
 import sys,os,json
 from playwright.sync_api import sync_playwright
@@ -22,5 +23,11 @@ with sync_playwright() as p:
     for a in set(adlar):
       if not os.path.exists(f'www/ses/telsiz/tr_{a}.mp3') or not os.path.exists(f'www/ses/telsiz/en_{a}.mp3'):hata.append(reg+' dosya yok '+a)
     if not any(a in adlar for a in ['viraj','darviraj','yokus','inis']):hata.append(reg+' yol anonsu yok')
+  # Eskortsuz sefer (konteyner, yedek parça): refakat şefi yok, telsiz hiç konuşmamalı (Emre, 7 Aralık 2026)
+  reg=BOL[0];n=next(n for n in range(4,600) if pg.evaluate(f"(()=>{{const j=sefer({n});return j.reg==='{reg}'&&!HEAVY.includes(j.type)}})()"))
+  pg.evaluate(f"resetGame('career',{n})");pg.wait_for_timeout(5000)
+  i,ns,k=pg.evaluate(JS.replace('30*60*14','30*60*6'));esk=pg.evaluate("!!(ESC&&ESC.g.visible)")
+  print('eskortsuz',reg,pg.evaluate("G.job.type"),i,ns,'eskort',esk,[a for a,_ in k])
+  if esk or k:hata.append('eskortsuz seferde telsiz konuştu ya da eskort göründü')
   b.close()
 print('hata',hata);sys.exit(1 if hata else 0)

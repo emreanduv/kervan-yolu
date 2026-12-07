@@ -1,6 +1,6 @@
 /* Kervan Yolu · TELSİZ (Emre, 7 Aralık 2026). Refakat şefinin kısa telsiz anonsları, Emre'nin kendi sesiyle (ElevenLabs, "Emre Anduv" profesyonel ses klonu, Eleven v4).
    Ses dosyaları: ses/telsiz/<dil>_<ad>.mp3 (telsiz süzgeci ve cızırtı ffmpeg ile; kaynak: araclar/telsiz/README.md).
-   Anons yolun gerçek durumuna bağlıdır: önde viraj, dar viraj (ağır yük), hemzemin geçit, yokuş, iniş, karşı araç, yağmur, hız aşımı, şantiye yolu, teslim noktası, gümrük çıkışı, konvoy başlangıcı.
+   Yalnız eskortlu (ağır/özel) yükte konuşur; eskortsuz seferde telsiz susar. Anons yolun gerçek durumuna bağlıdır: önde viraj, dar viraj (ağır yük), hemzemin geçit, yokuş, iniş, karşı araç, yağmur, hız aşımı, şantiye yolu, teslim noktası, gümrük çıkışı, konvoy başlangıcı.
    Aynı anda tek anons; her anonsun kendi bekleme süresi var, iki anons arası en az 20 sn. Ayarlar › Telsiz (varsayılan açık); ses kapalıysa susar. Altyazı üstteki uyarı kartında. */
 (function(){
 const MET={
@@ -28,6 +28,9 @@ function dA(x,y){let d=x-y;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Ma
 function adim(){if(++sayac%15)return;
  if(typeof state==='undefined'||state!=='play'||typeof phase==='undefined'||phase!=='drive'||!G||!G.job||!RS||!RS.length)return;
  if(G!==G0){G0=G;son={};sonT=-99;durum={pst:G.pst,yagmur:!!G.rain,san:false,tes:false,gec:null,vir:-1e9};hizSn=0}
+ // Telsizi refakat şefi kullanır: eskort yoksa (konteyner, yedek parça gibi normal yük) kimse konuşmaz (Emre, 7 Aralık 2026)
+ let esk=false;try{esk=typeof ESC!=='undefined'&&ESC&&ESC.g&&ESC.g.visible}catch(e){}
+ if(!esk){durum.pst=G.pst;durum.yagmur=!!G.rain;durum.konvoyT=0;return}
  const sp=Math.abs(truck.v.speed),kmh=sp*3.6,i=G.ri||0,ds=ROADLEN/(NS-1),s=yon(i),agir=HEAVY.includes(G.job.type);
  // gümrük çıkışı ve konvoy
  if(durum.pst!=='yolda'&&G.pst==='yolda'){cal('gumruk',true);durum.konvoyT=zaman()+9}
