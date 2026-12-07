@@ -183,7 +183,7 @@ Telif, marka, kurum ya da kanunla başımızı belaya sokabilecek hiçbir şey g
 - **Sektör dili (Emre, 4 Aralık 2026):** "rüzgâr gülü" hiçbir yerde yazılmaz, her zaman **rüzgâr türbini** (EN *wind turbine*, "windmill" değil); kanada "pervane" denmez, **kanat**. Oyun, mağaza, bildirim ve tanıtım metinlerinde de.
 
 ### Yapay zekâ yardımcıları: ChatGPT ve Gemini (Emre'nin kuralı, 6 Aralık 2026; bütün oyun ve uygulamalar)
-Çizim, tasarım, senaryo, diyalog ve tanıtım için ChatGPT ve Gemini masaüstü uygulamalarından (Mac ve Dell) yararlanılır; Claude sürer. Çıktı oyunun içine de girebilir, şu şartlarla (tek kaynak: emreanduv/emreanduv-tamga-yolu `evren/HUKUK.md` 14. madde):
+ChatGPT ve Gemini'den **her konuda** yararlanılır (Emre, 7 Aralık 2026: "herhangi bir konuda yardım almaktan gocunma"): fikir ve özellik önerisi, gerçeklik/mantık denetimi, çizim, tasarım, senaryo, anons metni, çeviri, mağaza/tanıtım metni, kod için ikinci görüş. Claude ihtiyaç gördüğünde sormadan danışır ve sürer (masaüstü uygulamaları ya da yerleşik tarayıcı). Çıktı oyunun içine de girebilir, şu şartlarla (tek kaynak: emreanduv/emreanduv-tamga-yolu `evren/HUKUK.md` 14. madde):
 - Görselde gerçek marka, logo, araç ızgarası, tanınmış karakter yok (istemde "kurgu, markasız tasarım"; çıktı gözle denetlenir). Türk bayrağı yapay zekâyla çizilmez. Atatürk, tarihî ve yaşayan kişilerin yüzü üretilmez; kutsal tasvir yok. Oyuna giren görsel oyunun çizim çizgisine uydurulur.
 - Senaryo ve metin taslaktır: tarih ve kaynak doğrulanır, uydurma inanç/söz/ayet yok, karakterler evren kitabıyla tutarlı.
 - Kullanılan her çıktı lisans kaydına araç + tarih + istem özetiyle yazılır; oyuna girdiyse Yardım → "Lisanslar ve kaynaklar"da belirtilir. Steam'de yapay zekâ içerik beyanı (son adım Emre'nin).
