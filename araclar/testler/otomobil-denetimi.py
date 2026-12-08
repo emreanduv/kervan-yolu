@@ -23,6 +23,11 @@ with sync_playwright() as p:
      truck.v.speed=0;for(let k=0;k<10;k++)st();const b0=G.bonus;const j=ti-sgn*4;const p=sideAt(j,-LANE*sgn);truck.v.x=p.x;truck.v.z=p.z;truck.v.speed=20;G.ri=j;
      for(let k=0;k<90;k++){input.gas=1;st()}input.gas=0;return {once:b0,sonra:G.bonus,hasar:G.dmg}}"""%ADIM)
     ok=r['sonra']-r['once']==15;print('O2 sollama','TAMAM' if ok else 'HATA',r);kotu+=0 if ok else 1
+    # O4 (Emre, 1.3.5: gaza basılı tutunca şerit takip virajda yoldan çıkardı): şerit takip açık, gaz sürekli basılı; araç yolda kalır (eksenden ≤6 m)
+    for r in ['kapadokya','bolu','karadeniz']:
+        pg.evaluate(f"SAVE.arac='oto';SAVE.reg='{r}';startGame('free')");pg.wait_for_timeout(4500)
+        res=pg.evaluate("""()=>{ADAS.serit=true;ADAS.sabit=0;let mx=0;const i0=roadIdx(truck.v);for(let k=0;k<3000;k++){G.t+=1/30;input.gas=1;trafficStep(1/30);vehStep(truck.v,1/30,input,1);driveLogic(1/30);placeVehicles(1/30);const ii=roadIdx(truck.v);mx=Math.max(mx,Math.abs(laneOf(ii,truck.v.x,truck.v.z)))}input.gas=0;ADAS.serit=false;return {yol:roadIdx(truck.v)-i0,sapma:+mx.toFixed(1)}}""")
+        ok=res['sapma']<=6 and res['yol']>500;print('O4 gaz basılı şerit takip',r,'TAMAM' if ok else 'HATA',res);sys.stdout.flush();kotu+=0 if ok else 1;pg.evaluate("toMenu()");pg.wait_for_timeout(300)
     pg.evaluate("toMenu();SAVE.arac='tir';startGame('free')");pg.wait_for_timeout(4000)
     r=pg.evaluate("[OTO.aktif(),truck.v.p===TRUCKP,trailer.g.visible,truck.g.children[0].visible,document.body.classList.contains('otoMod')]")
     ok=r==[False,True,True,True,False];print('O3 tıra dönüş','TAMAM' if ok else 'HATA',r);kotu+=0 if ok else 1

@@ -70,7 +70,7 @@ const _vs=vehStep;vehStep=function(v,dt,inp,load){if(!(surusMu()&&v===truck.v))r
   /* limanda da çalışır (Emre, 6 Ara 2026: Trakya'da şerit takip açıkken liman çıkışında kulübeye çarptı; limanda bekliyordu): tır avludan şeride kendisi girer,
      tahliye ve muayene sırasında bekler; kapı ve gümrük durakları hız sabitleyicide (hedefHiz) */
   const liman=G.pst&&G.pst!=='yolda'&&G.pst!=='serbest';
-  if(rd>LANE+(liman?9:3.2)||ring<6||v.ice||G.pst==='tahliye'||G.pst==='muayene'||(liman?v.speed<.4:Math.abs(v.speed)<1.5))bekle=true;else sur=true}
+  if(rd>LANE+((liman||(window.OTO&&OTO.aktif()))?9:3.2)||ring<6||v.ice||G.pst==='tahliye'||G.pst==='muayene'||(liman?v.speed<.4:Math.abs(v.speed)<1.5))bekle=true;else sur=true}
  if(sur){const isTir=!(window.ACIL&&ACIL.aktif());const Ld=Math.max(isTir?11:7,Math.abs(v.speed)*(isTir?1.1:.8));const k=Math.min(NS-2,Math.max(1,i+yon*Math.round(Ld/ds1())));
   const lim2=G.pst&&G.pst!=='yolda'&&G.pst!=='serbest';/* limanda kapıdan geçiş çizgisi (gateBlock ile aynı: şeridin yarısı) */const hd=(G.target&&Math.hypot(v.x-G.target.x,v.z-G.target.z)<30)?G.target:sideAt(k,yon*LANE*(lim2?.5:1));const fx=-Math.sin(v.h),fz=-Math.cos(v.h);const dx=hd.x-v.x,dz=hd.z-v.z;const L2=Math.hypot(dx,dz)||1;const sn=(fx*dz-fz*dx)/L2;/* hedef soldaysa + */
   const ms=p.steer/(1+Math.abs(v.speed)*p.steerFall);let ist=Math.atan(2*p.wb*(-sn)/L2);ist=Math.max(-ms,Math.min(ms,ist));
