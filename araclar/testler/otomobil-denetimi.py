@@ -8,7 +8,7 @@ REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hat
 kotu=0
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader']);pg=b.new_page(viewport={'width':844,'height':390});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.goto(KOK);pg.wait_for_timeout(900);pg.evaluate("pickLang('tr');SAVE.tips.oto=1;SAVE.tips.gas=1;SAVE.tab='free';SAVE.arac='oto'")
+    pg.goto(KOK);pg.wait_for_timeout(900);pg.evaluate("pickLang('tr');SAVE.tips.oto=1;SAVE.tips.gas=1;SAVE.tab='free';SAVE.arac='oto';SAVE.otoDeneme=1")
     ADIM="()=>{G.t+=1/30;trafficStep(1/30);vehStep(truck.v,1/30,input,1);driveLogic(1/30);placeVehicles(1/30)}"
     for r in REG:
         pg.evaluate(f"SAVE.arac='oto';SAVE.reg='{r}';startGame('free')");pg.wait_for_timeout(4500)

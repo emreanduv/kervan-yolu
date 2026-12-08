@@ -26,9 +26,13 @@ Object.assign(STR.en,{ot_arac:'Vehicle',ot_tir:'Truck',ot_oto:'Car',ot_renk:'Col
  c_oto:'The car is lighter and nimbler than the truck: 90 km/h on open roads, 110 on dual carriageways. Overtake only when the oncoming lane is clear; too much speed in a bend makes the tyres slide.',
  ot_yardimT:'Car',ot_yardim:'In Free Drive pick Car on the VEHICLE row. Join the traffic on the same real roads: shuttle between the port and the wind farm (+100 points per arrival) and overtake slow tractors, trucks and buses safely (+15). Car limits: 90 on open roads, 110 on dual carriageways, 50 km/h in villages. The camera button switches to the in-car view: dashboard, steering wheel and rear-view mirror.'});
 if(typeof COACH!=='undefined')COACH.oto=['c_otoT','c_oto'];
-try{if(typeof HELP!=='undefined'){HELP.tr.splice(HELP.tr.length-1,0,[STR.tr.ot_yardimT,STR.tr.ot_yardim]);HELP.en.splice(HELP.en.length-1,0,[STR.en.ot_yardimT,STR.en.ot_yardim])}}catch(e){}
+/* Yardım satırı (ot_yardim) mağazaya çıkınca eklenecek; denemedeyken yardım ekranında yok */
 
-const aktif=()=>!!(typeof G!=='undefined'&&G&&mode==='free'&&SAVE.arac==='oto');
+/* mağaza sürümünde gizli (Emre, 8 Aralık 2026: "mağaza sürümünden çıkarıp TestFlight'ta olgunlaştıralım"): ana menüdeki 1923 armasına
+   7 kez dokununca "deneme" açılır/kapanır, cihazda saklanır. Kapalıyken araç satırı görünmez ve oyun her zaman tırla açılır. */
+const deneme=()=>!!SAVE.otoDeneme;
+const aktif=()=>!!(typeof G!=='undefined'&&G&&mode==='free'&&SAVE.arac==='oto'&&deneme());
+{let n=0,t0=0;window.addEventListener('pointerup',e=>{if(!e.target||!e.target.closest||!e.target.closest('#menu .crest'))return;const t=Date.now();n=t-t0<1500?n+1:1;t0=t;if(n>=7){n=0;SAVE.otoDeneme=!SAVE.otoDeneme;save();toast(SAVE.otoDeneme?'Deneme: otomobil açık':'Deneme: otomobil kapalı','#bfe4ff',2);try{renderMenu()}catch(e){}}},true)}
 window.OTO={aktif};
 
 /* ---------- gövde ---------- */
@@ -114,7 +118,7 @@ function gorunum(){const a=aktif();if(a===SON||!truck)return;const onceki=SON;SO
 {const st=document.createElement('style');st.textContent='body.otoMod #rTk,body.otoMod #rFu{display:none!important}';document.head.appendChild(st)}
 
 /* ---------- menü: araç ve renk seçimi ---------- */
-const _rm=renderMenu;renderMenu=function(){_rm.apply(this,arguments);try{if(SAVE.tab!=='free')return;const b=$('mBody');if(!b||b.querySelector('[data-arac]'))return;const d=b.querySelector('.desc');
+const _rm=renderMenu;renderMenu=function(){_rm.apply(this,arguments);try{if(SAVE.tab!=='free'||!deneme())return;const b=$('mBody');if(!b||b.querySelector('[data-arac]'))return;const d=b.querySelector('.desc');
  const bas=t=>`<div style="margin-top:12px;font-family:'Barlow Condensed';letter-spacing:.1em;color:var(--mut);font-size:13px">${t.toUpperCase()}</div>`;const o=SAVE.arac==='oto';
  let h=bas(T('ot_arac'))+`<div class="chips">${['tir','oto'].map(k=>`<div class="chip ${(SAVE.arac||'tir')===k?'on':''}" data-arac="${k}">${T('ot_'+k)}</div>`).join('')}</div>`;
  if(o)h+=`<div class="small" style="text-align:left;margin-top:6px">${T('ot_desc')}</div>`+bas(T('ot_renk'))+`<div class="chips">${Object.keys(RENK).map(k=>`<div class="chip ${(SAVE.otoRenk||'kirmizi')===k?'on':''}" data-renk="${k}"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:${RENK[k]};border:1px solid rgba(255,255,255,.5)"></span>${T('ot_'+k)}</div>`).join('')}</div>`;
