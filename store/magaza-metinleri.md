@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 |---|---|
-| Ad (her mağazada aynı) | Kervan Yolu |
+| Ad (her mağazada aynı; VR sürümünde sonuna " VR") | Kervan Yolu: Truck Simulator |
 | Bundle ID / paket | `com.anduv.kervanyolu` |
 | SKU | `kervan-yolu` |
 | Fiyat | 1,99 $ (ücretsiz indirme + oyun içinde tek seferlik Tam Sürüm); ilk 3 sefer açık. Uygulama içi tek seferlik **Tam Sürüm 1,99 $** (`com.anduv.kervanyolu.tamsurum`, iOS non-consumable / Play tek seferlik ürün) sefer 4–1923'ü açar |
