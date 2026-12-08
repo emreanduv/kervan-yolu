@@ -67,7 +67,7 @@ const aktif=()=>!!(typeof G!=='undefined'&&G&&G.job&&G.job.type==='acil'&&mode==
 const tip=()=>aktif()?(G.job.acil||'servis'):null,TT=()=>TIP[tip()]||TIP.servis;
 const VEH=()=>aktif()?ARAC[tip()]:null;
 const sirenli=()=>aktif()&&!!TT().siren&&G.siren&&phase==='drive';
-window.ACIL={aktif,tip,lat:()=>TT().lat,siren:()=>sirenli()};
+window.ACIL={aktif,tip,lat:()=>TT().lat,siren:()=>sirenli(),govde:()=>{kur();return GOVDE}};
 function guc(v){if(v<KES)return 0;if(v>=25)return 0;if(v>=ANMA_V)return ANMA_MW;return ANMA_MW*(v**3-KES**3)/(ANMA_V**3-KES**3)}
 function kur(){if(KUR||typeof truck==='undefined'||!truck||!truck.g||typeof makeVeh!=='function')return;KUR=true;
  GOVDE=new THREE.Group();while(truck.g.children.length)GOVDE.add(truck.g.children[0]);truck.g.add(GOVDE)}
