@@ -56,7 +56,7 @@ function yap(){if(ARABA)return ARABA;const root=new THREE.Group();root.position.
   const i1=addBox(.1,.16,.05,new THREE.MeshBasicMaterial({color:0x5a3a08}),s*.78,.66,-3.49,DIS);I.push([s,i1]);
   const t=addBox(.44,.17,.04,new THREE.MeshStandardMaterial({color:0x8a1111,emissive:0x220000,roughness:.35}),s*.5,.72,1.035,DIS);T.push(t);
   const i2=addBox(.13,.17,.04,new THREE.MeshBasicMaterial({color:0x5a3a08}),s*.77,.72,1.03,DIS);I.push([s,i2]);addBox(.08,.17,.04,P('#e9e9e4',{shininess:90}),s*.24,.72,1.036,DIS)}
- const pt=plaka();for(const[z,y,ry]of[[-3.56,.42,Math.PI],[1.07,.66,0]]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.52,.115),new THREE.MeshBasicMaterial({map:pt}));p.position.set(0,y,z);p.rotation.y=ry;DIS.add(p)}
+ const pt=plaka(),PL=new THREE.Group();root.add(PL);for(const[z,y,ry]of[[-3.574,.42,Math.PI],[1.02,.66,0]]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.5,.11),new THREE.MeshBasicMaterial({map:pt}));p.position.set(0,y,z);p.rotation.y=ry;PL.add(p)}
  const an=new THREE.Mesh(new THREE.CylinderGeometry(.005,.008,.62,4),mat);an.position.set(.62,1.22,.58);DIS.add(an);
  const egz=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.22,8),MAT.chrome);egz.rotation.x=Math.PI/2;egz.position.set(-.5,.25,.98);DIS.add(egz);
  for(const z of[0,-WB])for(const x of[-.765,.765]){wheel(TEKER,.19,x,TEKER,z,DIS,W);if(z<0)FW.push(W[W.length-1])}
@@ -78,8 +78,17 @@ function yap(){if(ARABA)return ARABA;const root=new THREE.Group();root.position.
  KAB.visible=false;
  /* far ışıkları */const glows=[];for(const s of[1,-1]){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.soft,color:0xfff0c8,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(1.1,1.1,1);sp.position.set(s*.56,.66,-3.58);DIS.add(sp);sp.visible=false;glows.push(sp)}
  root.traverse(o=>{if(o.isMesh&&!GL.includes(o))o.castShadow=true});root.userData.dinamik=1;root.visible=false;
- ARABA={g:root,W,FW,H,T,I,DIS,IC,KAB,GL,pm,glows,gc,gt,spin,len:4.45,wid:GEN,cur:0,brake:false,pitch:0,gT:0};return ARABA}
-function boya(){if(!ARABA)return;ARABA.pm.color.set(RENK[SAVE.otoRenk]||RENK.kirmizi)}
+ ARABA={g:root,W,FW,H,T,I,DIS,IC,KAB,GL,pm,glows,gc,gt,spin,len:4.45,wid:GEN,cur:0,brake:false,pitch:0,gT:0};modelYukle(ARABA);return ARABA}
+/* Blender modeli (araclar/otomobil/otomobil.py → www/model/otomobil.glb): yüklenirse kutu gövdenin yerine geçer; yüklenemezse (file://) kutu gövde kalır */
+function modelYukle(A){if(!THREE.GLTFLoader)return;new THREE.GLTFLoader().load('model/otomobil.glb?v=2',gl=>{try{const m=gl.scene;const W=[],FW=[],H=[],Tl=[],I=[],GL=[];let boya=null;
+  m.traverse(o=>{if(/^teker/.test(o.name)){W.push({g:o,r:TEKER});if(/_on_/.test(o.name))FW.push({g:o,r:TEKER});o.rotation.order='YXZ'}
+   if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;const mt=o.material,ad=mt&&mt.name;if(mt)mt.side=THREE.FrontSide;/* içeriden gövde görünmesin */
+   if(ad==='boya'){boya=mt;mt.color.set(RENK[SAVE.otoRenk]||RENK.kirmizi);mt.envMapIntensity=1.1}
+   else if(ad==='far'){o.material=mt.clone();H.push(o)}else if(ad==='stop'){o.material=mt.clone();Tl.push(o)}
+   else if(ad==='sinyal'){o.material=mt.clone();o.updateWorldMatrix(true,false);const b=new THREE.Box3().setFromObject(o);I.push([(b.min.x+b.max.x)>0?1:-1,o])}
+   else if(ad==='cam'){mt.transparent=true;mt.opacity=.62;mt.depthWrite=false;o.castShadow=false;GL.push(o)}});
+  A.DIS.visible=false;A.g.add(m);A.MODEL=m;A.W=W;A.FW=FW;A.H=H;A.T=Tl;A.I=I;A.GL=GL;A.boya=boya;if(typeof katiSifirla2==='function')katiSifirla2()}catch(e){console.warn('otomobil.js',e)}},undefined,()=>{})}
+function boya(){if(!ARABA)return;const c=RENK[SAVE.otoRenk]||RENK.kirmizi;ARABA.pm.color.set(c);if(ARABA.boya)ARABA.boya.color.set(c)}
 /* gösterge paneli: hız (0-200), ortada su sıcaklığı ve yakıt, sağda devir (×1000) */
 const VIT=[0,7.5,13.5,20,27.5,35.5,47];
 function vites(s){for(let k=1;k<VIT.length;k++)if(s<VIT[k])return k;return VIT.length-1}
@@ -155,7 +164,7 @@ const _pv=placeVehicles;placeVehicles=function(dt){gorunum();_pv(dt);if(!aktif()
   A.gT+=dt;if(A.gT>.08&&A.KAB.visible){A.gT=0;gosterge(A,v)}}};
 
 /* ---------- kamera ---------- */
-const _ct=camTarget;camTarget=function(){const c=_ct();if(!aktif()||phase!=='drive')return c;const v=truck.v,por=innerWidth<innerHeight,dist=por?9.2:7.4,hgt=por?3.4:2.7;
+const _ct=camTarget;camTarget=function(){const c=_ct();if(!aktif()||phase!=='drive')return c;const v=truck.v,por=innerWidth<innerHeight,dist=por?7.6:5.9,hgt=por?2.9:2.2;
  const h=v.h+camYaw;const p=new THREE.Vector3(v.x+Math.sin(h)*dist,0,v.z+Math.cos(h)*dist);p.y=Math.max(getH(p.x,p.z)+1.6,truck.g.position.y+hgt);
  for(let k=1;k<=6;k++){const q=k/6;p.y=Math.max(p.y,getH(lerp(v.x,p.x,q),lerp(v.z,p.z,q))+1.6+q*1.0)}
  const l=new THREE.Vector3(v.x-Math.sin(v.h)*6,truck.g.position.y+1.1,v.z-Math.cos(v.h)*6);return{p,l}};
