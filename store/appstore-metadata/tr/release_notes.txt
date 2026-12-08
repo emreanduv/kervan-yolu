@@ -1,16 +1,10 @@
-1.3.3:
+1.3.4:
+- Yol kenarındaki dükkânlar, binalar, ağaçlar ve levhalar artık asfalta taşmıyor; bölünmüş yolda karşı şeride kurulan yapılar kenara alındı.
+- Güç aktarma yükünde spanzetler gövdenin üstünden sarılıyor; sahada kanat rafları temel çukurundan uzak duruyor.
+- Sefer raporundaki sigorta notu tutarla uyumlu; uyarılar saat çubuğunun altında görünüyor.
 - Gerçek dağlar ufukta: her bölgenin çevresindeki 75 km'lik gerçek arazi ufukta silsile olarak görünür. Kapadokya'da Erciyes, Karadeniz'de sıradağlar, Hatay'da Nur Dağları, Trakya ve Marmara'da deniz. Uzak dağlar havanın içinde soluklaşır, gece koyu silüet olur.
 - Yol kenarında canlı doğa: ot tutamları, çalılar ve kayalar rüzgârda hafifçe sallanır; renkleri bölgenin toprağından gelir.
 - Yeni gökyüzü: kabarık bulutlar yolculuk boyunca seninle gelir; sabah pembe, akşam turuncu, yağmurda koyu.
 - Telsiz: ağır yüklerde refakat şefi yolu telsizden anlatır (viraj, hemzemin geçit, yokuş, karşı araç). Eskortsuz seferlerde firmanın sevkiyat merkezi arar: yakıt, takograf, yağış, hız ve teslim için.
 - Kabin içinde camda yağmur damlaları, silecek süpürdüğü yeri temizler. Gece karşı farlar göz kamaştırır, göstergeler camda yansır.
 - Havalı fren tıslaması, kabinde boğuk motor sesi ve teslimde fotoğraf çekme.
-
-1.3.2:
-- Yeni kabin içi: sürücüye dönük torpido, deri kaplı ve dikişli gösterge kaputu, direksiyonun üstünden okunan büyük göstergeler ve ortada hız, levha, vites ve yakıt ekranı. Ön camda hafif yansıma ve toz; virajda başın dışa yaslanır, frende öne gider.
-- Gerçek dikiz aynaları: kabin içindeyken iki yandaki ana ve geniş açı aynaları arkayı gösterir.
-- Sürüş destekleri limanda da çalışır: şerit takip avludan şeride girer, hız sabitleyici gümrükte, evrakta ve kapıda yumuşakça durur, iş bitince devam eder. Hız sabitleyici levhadaki hızı hiç aşmaz; varış halkasında kendiliğinden durur.
-- Gerçek araç gibi geri manevra: direksiyon kırılır, dorse çekiciyle açılır, geri vites ikazı öter.
-- Daha gerçekçi yol ve doğa: asfaltta yama, çatlak ve tekerlek izi; çayırda kuru ve gür lekeler, yamaçta toprak; daha yapraklı ağaçlar; Karadeniz'de budanmış çay sıraları.
-- Gece karşıdan gelen araçların farları yola genişleyen bir huzme halinde vurur.
-- Ege'de aktarma noktası işaretli; ağaç dallarına ve yol kenarındaki engellere takılma giderildi.
