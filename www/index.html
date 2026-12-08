@@ -888,7 +888,10 @@ function trafficStep(dt){if(!G||!TRAF.length)return;const v=truck.v;const ti=roa
   /* karşıdan gelen araç tıra yol verir (Emre, 1.3.1, 6 Ara 2026: keskin virajda karşı araç frene basmadan dorseye çarptı, sonra yoluna devam etti).
      Tırımız her yükte dorseli uzun araçtır; virajda dorse içe ve orta çizgiye taşar. Karşı araç tırı görünce (170 m) sağa çekilir ve yavaşlar;
      ağır yükte ya da araçla tır arasında viraj varken durur, tır geçince yoluna devam eder. */
-  if(ahead>0&&ahead<170&&!c.cift&&!c.ayni){if(!c.yield){c.yield=true;c.vir=undefined}c.agir=heavy||(()=>{const st=-c.dir;for(let k=0;k<=Math.min(60,ahead/ds);k+=3){const j=clamp(Math.round(c.i)+st*k,6,NS-7);const a2=RS[j-6],b2=RS[j],d2=RS[j+6];if(Math.abs(Math.atan2((b2.x-a2.x)*(d2.z-b2.z)-(b2.z-a2.z)*(d2.x-b2.x),(b2.x-a2.x)*(d2.x-b2.x)+(b2.z-a2.z)*(d2.z-b2.z)))>.16)return true}return false})()}else if(ahead<-25){c.yield=false;c.agir=false}
+  /* Emre (8 Ara 2026): "karşıdan gelenlerin durduk yere geçmemizi beklemesi gerçekçi değil": yol vermek yalnız dorseli tırda ve sireni açık acil araçta; otomobil ve sirensiz acil aracında karşı araç kendi şeridinde yoluna devam eder */
+  const kisaArac=(window.OTO&&OTO.aktif())||(window.ACIL&&ACIL.aktif()&&!ACIL.siren());
+  if(kisaArac&&c.yield&&!c.crashT){c.yield=false;c.agir=false;c.vir=undefined}
+  if(!kisaArac&&ahead>0&&ahead<170&&!c.cift&&!c.ayni){if(!c.yield){c.yield=true;c.vir=undefined}c.agir=heavy||(()=>{const st=-c.dir;for(let k=0;k<=Math.min(60,ahead/ds);k+=3){const j=clamp(Math.round(c.i)+st*k,6,NS-7);const a2=RS[j-6],b2=RS[j],d2=RS[j+6];if(Math.abs(Math.atan2((b2.x-a2.x)*(d2.z-b2.z)-(b2.z-a2.z)*(d2.x-b2.x),(b2.x-a2.x)*(d2.x-b2.x)+(b2.z-a2.z)*(d2.z-b2.z)))>.16)return true}return false})()}else if(ahead<-25){c.yield=false;c.agir=false}
   if(c.yield&&c.vir===undefined){c.vir=0;const st=c.dir;for(let k=0;k<=24;k+=2){const j=clamp(Math.round(c.i)+st*k,6,NS-7);const a=RS[j-6],b=RS[j],d=RS[j+6];const an=Math.abs(Math.atan2((b.x-a.x)*(d.z-b.z)-(b.z-a.z)*(d.x-b.x),(b.x-a.x)*(d.x-b.x)+(b.z-a.z)*(d.z-b.z)));if(an>.16){c.vir=k<=4?2:1;break}}}
   if(!c.yield)c.vir=undefined;
   const offT=c.cift||c.ayni?c.off:c.yield?-(c.vir===2&&G.job.type==='kanat'?6.6:LANE+1.9)*sgn:-LANE*sgn;{/* araç yerinde yana kaymaz: yana çekilme hızı ileri hızla sınırlı (direksiyon, en çok hızın %30'u) ve yumuşak başlar/biter; durmuş araç sağa kaymaz */const cv=Math.max(0,c.cur===undefined?c.spd:c.cur),lm=Math.min(2.5,.3*cv);const hd=clamp((offT-c.off)*.8,-lm,lm);c.offV=c.offV||0;c.offV+=clamp(hd-c.offV,-1.2*dt,1.2*dt);c.offV=clamp(c.offV,-lm,lm);c.off+=c.offV*dt}
@@ -1983,7 +1986,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/cep.js"></script>
 <script src="js/dunya.js?v=6"></script>
 <script src="js/otoyol.js"></script>
-<script src="js/acil.js?v=8"></script>
+<script src="js/acil.js?v=10"></script>
 <script src="js/surucu.js?v=6"></script>
 <script src="js/bayrak.js?v=2"></script>
 <script src="js/duvar.js?v=2"></script>

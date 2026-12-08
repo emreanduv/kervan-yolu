@@ -28,15 +28,24 @@ async def one(p,TIP):
     print("  DURUM",await pg.evaluate("()=>[!!actFn,$(\"act\").textContent,phase,G.pst,truck.v.speed,Math.hypot(truck.v.x-G.target.x,truck.v.z-G.target.z)]"))
     ok=await pg.evaluate("()=>{if(!actFn)return false;input.brake=0;actFn();return true}")
     if ok:
-      await pg.evaluate("()=>{const dt=1/30;for(let k=0;k<30*4;k++){G.t+=dt;placeVehicles(dt);updParticles(dt)}snapCam()}")
+      OLC="""(sn)=>{const dt=1/30;let ic=0;const gorunur=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true};
+        for(let k=0;k<30*sn;k++){G.t+=dt;placeVehicles(dt);updParticles(dt);
+         /* sedye ve sağlık ekibi aracın gövde kutusuna girmesin (Emre 8 Ara 2026: "sedyeyle aracın içinden geçtiler") */
+         const K=(typeof ACIL.kisiler==='function')?ACIL.kisiler():null;if(!K||!K.sedye||!K.sedye.visible)continue;
+         truck.g.updateMatrixWorld(true);const kutu=new THREE.Box3();truck.g.traverse(o=>{if(o.isMesh&&gorunur(o)){const b=new THREE.Box3().setFromObject(o);const c=b.getCenter(new THREE.Vector3());if(c.y-truck.g.position.y>.4)kutu.union(b)}});
+         if(kutu.isEmpty())continue;kutu.expandByScalar(-.15);const p=K.sedye.position.clone();p.y=kutu.min.y+.5;if(kutu.containsPoint(p))ic++}
+        snapCam();return ic}"""
+      icinden=await pg.evaluate(OLC,4)
       await pg.screenshot(path=f'/tmp/acil-den/{TIP}-2.png')
+      icinden+=await pg.evaluate(OLC,3)
+      if TIP=='ambulans': print("  SEDYE GOVDE ICINDE (kare)",icinden)
       await pg.wait_for_timeout(14000)
       rows=await pg.evaluate("()=>[...document.querySelectorAll('#rRows .kv')].slice(0,4).map(e=>e.textContent)")
       print('  RAPOR',rows)
       await pg.screenshot(path=f'/tmp/acil-den/{TIP}-3.png')
-    else: rows=[]
+    else: rows=[];icinden=0
     hasar=await pg.evaluate("()=>Math.round(G.dmg||0)")
-    ok_=bool(ok) and len(rows)>=2 and not errs and hasar==0
+    ok_=bool(ok) and len(rows)>=2 and not errs and hasar==0 and not icinden
     print('  ERR',errs[:5],'hasar',hasar,'OK' if ok_ else 'HATA');SONUC.append((TIP,ok_));await b.close()
 SONUC=[]
 async def main():

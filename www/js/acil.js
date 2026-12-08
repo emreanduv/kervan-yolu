@@ -67,7 +67,7 @@ const aktif=()=>!!(typeof G!=='undefined'&&G&&G.job&&G.job.type==='acil'&&mode==
 const tip=()=>aktif()?(G.job.acil||'servis'):null,TT=()=>TIP[tip()]||TIP.servis;
 const VEH=()=>aktif()?ARAC[tip()]:null;
 const sirenli=()=>aktif()&&!!TT().siren&&G.siren&&phase==='drive';
-window.ACIL={aktif,tip,lat:()=>TT().lat,siren:()=>sirenli(),govde:()=>{kur();return GOVDE}};
+window.ACIL={aktif,tip,kisiler:()=>kisiler(),lat:()=>TT().lat,siren:()=>sirenli(),govde:()=>{kur();return GOVDE}};
 function guc(v){if(v<KES)return 0;if(v>=25)return 0;if(v>=ANMA_V)return ANMA_MW;return ANMA_MW*(v**3-KES**3)/(ANMA_V**3-KES**3)}
 function kur(){if(KUR||typeof truck==='undefined'||!truck||!truck.g||typeof makeVeh!=='function')return;KUR=true;
  GOVDE=new THREE.Group();while(truck.g.children.length)GOVDE.add(truck.g.children[0]);truck.g.add(GOVDE)}
@@ -98,11 +98,13 @@ function koy(o,x,z,bak){o.position.set(x,getH(x,z),z);if(bak)o.rotation.y=Math.a
 
 /* olay yeri: rotanın son yarısında, yoldan 25–160 m içeride çalışan bir türbin (inşaat sahasındaki kuleler değil).
    Araç yol kenarına (banket), insanlar türbin tarafına. Bulunamazsa saha girişine en yakın türbin. */
-function ariza(){const R=world.rotors||[],P2=world.turbines||[];if(!R.length)return null;
+function ariza(tohum){const R=world.rotors||[],P2=world.turbines||[];if(!R.length)return null;
  /* üç aşama: (1) rotanın son yarısında yoldan 25–160 m içeride, (2) rotanın herhangi bir yerinde 15–400 m, (3) yola en yakın türbin.
     Her durumda araç yol kenarında bir hedef halkasına, insanlar türbin tarafına; halka ve ışık sütunu hep görünür (Emre: "teslim yeri neresi?") */
- const ara=(i0,i1,d0,d1)=>{let en=null;for(let k=0;k<P2.length&&k<R.length;k++){const t=P2[k];const i=roadIdx({x:t.x,z:t.z});if(i<i0||i>i1)continue;const d=Math.hypot(RS[i].x-t.x,RS[i].z-t.z);if(d<d0||d>d1)continue;
-  const puan=i/NS-d/400;if(!en||puan>en.puan)en={k,i,d,puan}}return en};
+ const ara=(i0,i1,d0,d1)=>{const aday=[];for(let k=0;k<P2.length&&k<R.length;k++){const t=P2[k];const i=roadIdx({x:t.x,z:t.z});if(i<i0||i>i1)continue;const d=Math.hypot(RS[i].x-t.x,RS[i].z-t.z);if(d<d0||d>d1)continue;
+  aday.push({k,i,d})}
+  /* Emre: "bütün olaylar T03'te oluyor": en iyi puanlı tek türbin değil, uygun adaylardan sefere göre biri (aynı sefer hep aynı türbin) */
+  if(!aday.length)return null;return aday[Math.floor(hash2((tohum|0)+7,331+aday.length)*aday.length)%aday.length]};
  const en=ara(NS*.5,NS-25,25,160)||ara(20,NS-20,15,400)||ara(0,NS,0,1e9);if(!en)return null;
  const i=Math.max(2,Math.min(NS-3,en.i)),t=P2[en.k],a=sideAt(i,1);const sg=((t.x-RS[i].x)*(a.x-RS[i].x)+(t.z-RS[i].z)*(a.z-RS[i].z))>0?1:-1;
  return{r:R[en.k],s0:R[en.k].s,no:'T'+String(en.k+1).padStart(2,'0'),hedef:sideAt(i,sg*(LANE+2.4)),tek:sideAt(i,sg*(LANE+6.5)),yangin:sideAt(i,sg*(LANE+11)),t:{x:t.x,z:t.z},i,sg}}
@@ -116,7 +118,7 @@ const _sefer=sefer;sefer=function(n){const j=_sefer(n);if(n>=8&&hash2(n,313)<.15
 
 const _rg=resetGame;resetGame=function(m,n){arizaBitir();SAHNE=null;gizle();yanginSil();sirenSes(false);_rg(m,n);SON=null;gorunum();if(!aktif())return;const t=tip(),C=TIP[t];
  truck.v.p=C.fiz;G.strapped=true;G.t0=G.t;G.gumruk=true;G.docs=true;if(G.costs)G.costs=G.costs.filter(c=>!['k_ordino','k_izin','k_kgm','k_prot','k_antrepo'].includes(c[0]));G.nbad=0;G.acilB=0;G.siren=!!C.siren;G.konf=0;G.konfV=0;
- const pi=G.job.parca||0,pn=S('parca')[pi];G.acilP=pn;ARIZA=ariza();const no=ARIZA?ARIZA.no:'T01';G.acilNo=no;
+ const pi=G.job.parca||0,pn=S('parca')[pi];G.acilP=pn;ARIZA=ariza((G.job&&G.job.n)||n||0);const no=ARIZA?ARIZA.no:'T01';G.acilNo=no;
  if(ARIZA&&(t==='servis'||t==='itfaiye'))ARIZA.r.s=0;
  const w=Math.max(4,Math.round(G.wind||RG().windMean||8));G.acilW=w;const mwh=guc(w).toFixed(1).replace('.',L==='tr'?',':'.');
  if(ARIZA&&ARIZA.hedef){const h=ARIZA.hedef;G.target={x:h.x,z:h.z};const ty=getH(h.x,h.z);ring.position.set(h.x,ty+.35,h.z);ringBeam.position.set(h.x,ty+13,h.z)}
@@ -218,7 +220,7 @@ function teslim(){setAct(null);G.deliverT=G.t-G.t0;truck.v.speed=0;G.acilB=.001;
  if(t==='servis'){k.tek.userData.canta.visible=true}
  else if(t==='jandarma'){/* hızlı varış: şüpheliler kaçamaz. Ölçü: o yolun hız sınırlarıyla gidişin süresine göre */G.yakala=G.deliverT<(G.acilIdeal||ideal())*1.05;
   const yon=Math.atan2(hd.x-tk.x,hd.z-tk.z);k.jan.forEach((j,n)=>{const q=yon+(n?.9:-.9);koy(j,hd.x+Math.sin(q)*2.2,hd.z+Math.cos(q)*2.2,tk)});k.serit.position.set(tb.x,getH(tb.x,tb.z)+.02,tb.z);k.serit.visible=true}
- else if(t==='ambulans'){const arka=ileriNokta(2.9);k.saglik.forEach((s,n)=>koy(s,arka.x+(n?1:-1)*.7,arka.z,k.yarali.position));G.ambA=arka}
+ else if(t==='ambulans'){const arka=ileriNokta(2.9);k.saglik.forEach((s,n)=>koy(s,arka.x+(n?1:-1)*.7,arka.z,k.yarali.position));G.ambA=arka;G.ambW=null;G.ambY0=null}
  else if(t==='ekip'){const yon=Math.atan2(hd.x-tk.x,hd.z-tk.z);k.ekip.forEach((p,n)=>{const q=yon+Math.PI/2+(n-1.5)*.5;koy(p,hd.x+Math.sin(q)*1.6,hd.z+Math.cos(q)*1.6,tb);p.userData.yol=0})}
  toast(S('t')[t],'#bfe4ff',3.2);blip(400,700,.25);setObj(S('t')[t]);
  const sure={servis:3.2,jandarma:3.2,ambulans:6,itfaiye:8.5,ekip:4}[t];setTimeout(()=>{if(!aktif())return;const son=t==='jandarma'?S('son')[G.yakala?'jandarmaY':'jandarmaK']:S('son')[t];toast(son,'#8ff0a4',2.6);blip(523,784,.3)},sure*1000);
@@ -230,8 +232,11 @@ function ideal(){let s=0;const ds=ROADLEN/(NS-1);for(let i=0;i<NS-1;i+=4){const 
 function bitisAdim(dt){const t=tip(),b=G.acilB,k=kisiler();
  if(t==='servis'){if(b>3.2&&k.tek.visible)k.tek.visible=false;if(ARIZA&&ARIZA.r)ARIZA.r.s=Math.min(ARIZA.s0,ARIZA.s0*Math.max(0,(b-3)/4))}
  else if(t==='ambulans'&&G.ambA){/* sağlık ekibi yaralıya gider, sedyeyle getirir, ambulansa alır */const y=k.yarali.position,a=G.ambA;const q=Math.min(1,Math.max(0,(b-1.8)/3.2));
-  if(b<1.8){k.saglik.forEach((s,n)=>{s.position.x=lerp(s.position.x,y.x+(n?1:-1)*.5,dt*2);s.position.z=lerp(s.position.z,y.z,dt*2);s.position.y=getH(s.position.x,s.position.z)})}
-  else if(q<1){if(!G.ambY0)G.ambY0={x:y.x,z:y.z};const x=lerp(G.ambY0.x,a.x,q),z=lerp(G.ambY0.z,a.z,q);y.x=x;y.z=z;y.y=getH(x,z)+.55;k.sedye.position.set(x,getH(x,z),z);k.sedye.rotation.y=Math.atan2(a.x-G.ambY0.x,a.z-G.ambY0.z);k.sedye.visible=true;k.saglik.forEach((s,n)=>{s.position.set(x+(n?1:-1)*.45,getH(x,z),z+(n?.9:-.9)*0)})}
+  /* Emre: "sedyeyle aracın içinden geçtiler": yol aracın arka köşesinden dolaşır (W: arka kapının biraz gerisi, yaralının tarafına açık) */
+  if(!G.ambW){const c0=ileriNokta(0);let ox=a.x-c0.x,oz=a.z-c0.z;const ol=Math.hypot(ox,oz)||1;ox/=ol;oz/=ol;const px=-oz,pz=ox,yan=((y.x-a.x)*px+(y.z-a.z)*pz)>=0?1:-1;G.ambW={x:a.x+ox*1.6+px*yan*2.1,z:a.z+oz*1.6+pz*yan*2.1}}
+  const W=G.ambW;
+  if(b<1.8){const h=b<.9?W:y;k.saglik.forEach((s,n)=>{s.position.x=lerp(s.position.x,h.x+(n?1:-1)*.5,dt*3);s.position.z=lerp(s.position.z,h.z,dt*3);s.position.y=getH(s.position.x,s.position.z)})}
+  else if(q<1){if(!G.ambY0)G.ambY0={x:y.x,z:y.z};const P0=q<.7?G.ambY0:W,P1=q<.7?W:a,qq=q<.7?q/.7:(q-.7)/.3;const x=lerp(P0.x,P1.x,qq),z=lerp(P0.z,P1.z,qq);y.x=x;y.z=z;y.y=getH(x,z)+.55;k.sedye.position.set(x,getH(x,z),z);k.sedye.rotation.y=Math.atan2(P1.x-P0.x,P1.z-P0.z);k.sedye.visible=true;k.saglik.forEach((s,n)=>{s.position.set(x+(n?1:-1)*.45,getH(x,z),z+(n?.9:-.9)*0)})}
   else if(b>5.4){k.yarali.visible=false;k.sedye.visible=false;k.saglik.forEach(s=>s.visible=false)}}
  else if(t==='itfaiye'&&Y){if(b<8){suSik(dt);Y.sondur=Math.min(1,b/7);Y.r=Math.max(.2,Y.r*(1-dt*.25))}else{Y.sondur=Math.min(2,Y.sondur+dt*.3);Y.on=false;const V=VEH();if(V&&V.top)V.top.rotation.y=lerp(V.top.rotation.y,0,dt*2)}
   if(ARIZA&&ARIZA.r&&b>9)ARIZA.r.s=Math.min(ARIZA.s0,ARIZA.s0*Math.max(0,(b-9)/4))}
