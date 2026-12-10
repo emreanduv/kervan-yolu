@@ -13,7 +13,7 @@ const Q=new URLSearchParams(location.search);if(!Q.has('vitrin'))return;
 window.VITRIN=true;
 const css=document.createElement('style');css.textContent=`body.vitrin #cl,body.vitrin #cr,body.vitrin #adas,body.vitrin #hPause,body.vitrin #bcam,body.vitrin #bHorn,body.vitrin #bHaz,body.vitrin #hFM,body.vitrin #hSnd,body.vitrin #act,body.vitrin #coach,body.vitrin #rateBox,body.vitrin .pedal,body.vitrin [data-vgizle]{display:none!important}body.vitrin{cursor:none}`;document.head.appendChild(css);
 const REGS=()=>{const k=(typeof REG_KEYS!=='undefined'?REG_KEYS:['marmara']).slice();const g=Math.floor(Date.now()/864e5);for(let i=k.length-1;i>0;i--){const j=(g*7+i*13)%(i+1);[k[i],k[j]]=[k[j],k[i]]}return k};
-let sira=0,bitT=-1,durT=0,sonI=-1,kurtar=0,kamT=0,kamS=-1,yeni=0,btT=-1;
+let sira=0,bitT=-1,durT=0,sonI=-1,kurtar=0,kamT=0,kamS=-1,yeni=0,btT=-1,araT=-1;
 const $=id=>document.getElementById(id);
 function gizle(){/* dokunmatik pedallar ve oklar: kimlikleri sürüme göre değişebilir, metinden bulunur */for(const id of['gasT','brkT']){const e=$(id);if(e){let p=e;for(let k=0;k<3&&p&&p.parentElement&&p.parentElement!==document.body;k++)p=p.parentElement;(p||e).setAttribute('data-vgizle','1')}}}
 function basla(){if(typeof pickLang!=='function'||typeof startGame!=='function'||typeof SAVE==='undefined')return setTimeout(basla,200);
@@ -37,6 +37,15 @@ function dumen(v,ds){const y=yon(),i=roadIdx(v);const Ld=Math.max(10,Math.abs(v.
  const ms=p.steer/(1+Math.abs(v.speed)*p.steerFall);let ist=Math.atan(2*p.wb*(-sn)/L2);ist=Math.max(-ms,Math.min(ms,ist));
  /* vehStep direksiyon yokken açıyı sıfıra çeker; istenen açı sönümden sonra kalsın diye önceden büyütülür (js/surucu.js ile aynı) */
  const kk=Math.min(.9,(1/60)*4.5);v.steer=(v.steer+(ist-v.steer)*.2)/(1-kk);input.left=input.right=0}
+/* ara ekranlar (4 Hz; oyun döngüsü dururken de çalışır): evrak penceresi kapanır; sürüş dışında takılırsa (rapor, final, oyun sonu 12 sn; canlı işler ve aktarma 90 sn)
+ sıradaki bölgeye geçilir. 10 Aralık 2026: bu işlev çağrılıyordu ama hiç yazılmamıştı (tanımsız isim denetimi). */
+function araEkran(){if(typeof state==='undefined')return;const now=performance.now();
+ if($('docs')&&$('docs').classList.contains('on')){const o=$('docsOk');if(o)o.click()}
+ const surus=state==='play'&&typeof phase!=='undefined'&&phase==='drive';
+ if(surus){araT=-1;return}if(araT<0){araT=now;return}
+ /* canlı işler (forklift, tahliye, montaj, drone, boğaz, acil) ve yol aktarması kendi süresince sürsün; yalnız gerçekten takılırsa geçilir */
+ const uzun=(state==='play'&&['fork','tahliye','montaj','drone','bogaz','acilT'].includes(phase))||state==='kisa'||state==='otoyol';
+ if(now-araT>(uzun?90000:12000)){araT=-1;sonraki()}}
 function adim(){if(typeof G==='undefined'||!G||state!=='play'||phase!=='drive'||!truck||!truck.v)return;
  const v=truck.v,A=window.ADAS,ds=ROADLEN/(NS-1),i=roadIdx(v),y=yon();const now=G.t*1000;
  if(G.fuel!=null)G.fuel=Math.max(G.fuel,250);
