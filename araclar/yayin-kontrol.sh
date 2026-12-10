@@ -45,4 +45,6 @@ if command -v node >/dev/null 2>&1; then python3 - <<'PY' && node --check /tmp/k
 import re;h=open('www/index.html',encoding='utf-8').read();open('/tmp/ky-ana.js','w',encoding='utf-8').write(max(re.findall(r'<script>(.*?)</script>',h,re.S),key=len))
 PY
 fi
+# Tanımsız isim (10 Aralık 2026; Malazgirt dersi: 8 Aralık'ta silinen bir tanım 696 bölümü açılmaz yapmıştı, node --check görmez)
+if bash araclar/testler/tanimsiz-denetimi.sh www; then echo "✓ tanımsız isim yok"; else echo "::error::Tanımsız isim var (araclar/testler/tanimsiz-denetimi.sh)"; hata=1; fi
 [ $hata -eq 0 ] && echo "Yayın kontrolü geçti." || { echo "Yayın kontrolü BAŞARISIZ — derleme durduruldu."; exit 1; }
