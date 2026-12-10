@@ -1,10 +1,5 @@
-1.3.4:
-- Roadside shops, buildings, trees and signs no longer spill onto the asphalt; on divided roads, buildings placed on the opposite carriageway were moved to the roadside.
-- Straps on the drive train load now wrap over the housing; on site, blade racks stay clear of the foundation pit.
-- The insurance note in the trip report matches the amounts; alerts appear below the status bar.
-- Real mountains on the horizon: the real terrain up to 75 km around each region now rises on the horizon. Mount Erciyes in Cappadocia, ridge after ridge on the Black Sea coast, the Nur Mountains in Hatay, the sea in Thrace and Marmara. Distant peaks fade into the haze and turn into dark silhouettes at night.
-- Living roadside: grass tufts, bushes and rocks sway gently in the wind, coloured by each region's soil.
-- A new sky: fluffy clouds travel with you all the way; pink in the morning, orange in the evening, dark in the rain.
-- Radio: on heavy loads the escort chief reads the road ahead (bends, level crossings, climbs, oncoming traffic). Without an escort, your company's dispatch calls about fuel, tachograph, rain, speed and delivery.
-- Raindrops on the windscreen in the cab, cleared where the wipers sweep. At night oncoming headlights dazzle and the gauges reflect in the glass.
-- Air-brake hiss, a muffled engine in the cab and a photo option at delivery.
+1.3.5:
+- "Skip guide" on tip cards: skip all tips with one tap; replay them from How to Play.
+- Emergency jobs: the turbine at the scene depends on the trip; oncoming vehicles only give way to your truck and to emergency vehicles with sirens on; the stretcher goes round the back corner of the vehicle.
+- Pause button during play; the game pauses itself when your phone goes to the background, and sound resumes when you come back.
+- Small fixes and improvements.

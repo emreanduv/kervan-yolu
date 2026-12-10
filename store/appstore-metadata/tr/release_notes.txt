@@ -1,10 +1,5 @@
-1.3.4:
-- Yol kenarındaki dükkânlar, binalar, ağaçlar ve levhalar artık asfalta taşmıyor; bölünmüş yolda karşı şeride kurulan yapılar kenara alındı.
-- Güç aktarma yükünde spanzetler gövdenin üstünden sarılıyor; sahada kanat rafları temel çukurundan uzak duruyor.
-- Sefer raporundaki sigorta notu tutarla uyumlu; uyarılar saat çubuğunun altında görünüyor.
-- Gerçek dağlar ufukta: her bölgenin çevresindeki 75 km'lik gerçek arazi ufukta silsile olarak görünür. Kapadokya'da Erciyes, Karadeniz'de sıradağlar, Hatay'da Nur Dağları, Trakya ve Marmara'da deniz. Uzak dağlar havanın içinde soluklaşır, gece koyu silüet olur.
-- Yol kenarında canlı doğa: ot tutamları, çalılar ve kayalar rüzgârda hafifçe sallanır; renkleri bölgenin toprağından gelir.
-- Yeni gökyüzü: kabarık bulutlar yolculuk boyunca seninle gelir; sabah pembe, akşam turuncu, yağmurda koyu.
-- Telsiz: ağır yüklerde refakat şefi yolu telsizden anlatır (viraj, hemzemin geçit, yokuş, karşı araç). Eskortsuz seferlerde firmanın sevkiyat merkezi arar: yakıt, takograf, yağış, hız ve teslim için.
-- Kabin içinde camda yağmur damlaları, silecek süpürdüğü yeri temizler. Gece karşı farlar göz kamaştırır, göstergeler camda yansır.
-- Havalı fren tıslaması, kabinde boğuk motor sesi ve teslimde fotoğraf çekme.
+1.3.5:
+- İpucu kartında "Rehberi atla": bütün ipuçlarını bir dokunuşla geçebilirsin; Nasıl Oynanır'dan baştan açılır.
+- Acil görevler: olay yerindeki türbin sefere göre değişir; karşıdan gelen araçlar yalnız tıra ve sireni açık acil araca yol verir; sedye aracın arka köşesinden dolaşır.
+- Oyun sırasında mola düğmesi; telefon arka plana gidince oyun kendiliğinden molaya girer, döndüğünde ses kaldığı yerden sürer.
+- Küçük düzeltmeler ve iyileştirmeler.
