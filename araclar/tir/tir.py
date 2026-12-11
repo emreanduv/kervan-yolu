@@ -45,16 +45,33 @@ def uygula(o, tip, **kw):
     bpy.ops.object.modifier_apply(modifier=m.name)
 def kutu(sx, sy, sz, x, y, z, m, bev=.01, seg=2, rx=0., ry=0., ad='parca'):
     bpy.ops.mesh.primitive_cube_add(size=1, location=T(x, y, z)); o = bpy.context.active_object; o.name = ad
-    o.scale = (sx, sz, sy); bpy.ops.object.transform_apply(scale=True)
+    o.scale = (sx, sz, sy); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     if bev > 0: uygula(o, 'BEVEL', width=min(bev, min(sx, sy, sz) * .49), segments=seg, limit_method='NONE')
-    o.rotation_euler = (rx, ry, 0); bpy.ops.object.transform_apply(rotation=True)
+    o.rotation_euler = (rx, ry, 0); bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
     o.data.materials.append(m); sec(o); bpy.ops.object.shade_smooth(); return o
 def silindir(r, d, x, y, z, m, eksen='x', seg=32, bev=0., ad='sil'):
     rot = {'x': (0, math.pi / 2, 0), 'y': (0, 0, 0), 'z': (math.pi / 2, 0, 0)}[eksen]
     bpy.ops.mesh.primitive_cylinder_add(vertices=seg, radius=r, depth=d, location=T(x, y, z), rotation=rot); o = bpy.context.active_object; o.name = ad
-    bpy.ops.object.transform_apply(rotation=True)
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
     if bev > 0: uygula(o, 'BEVEL', width=bev, segments=3, limit_method='NONE')
     o.data.materials.append(m); sec(o); bpy.ops.object.shade_smooth(); return o
+
+def kemer(x, y, z, ri, ro, gen, m, a0=-0.35, a1=math.pi + 0.35, n=28, ad='kemer'):
+    """Teker kemeri: x ekseni boyunca 'gen' kalınlığında yarım halka (z-y düzleminde), a0..a1 açı aralığı (0 = ön)."""
+    me = bpy.data.meshes.new(ad); o = bpy.data.objects.new(ad, me); bpy.context.collection.objects.link(o)
+    bm = bmesh.new(); hal = []
+    for i in range(n + 1):
+        a = a0 + (a1 - a0) * i / n; c, sn = math.cos(a), math.sin(a)
+        hal.append([bm.verts.new(T(x + dx, y + r * sn, z - r * c)) for dx in (-gen / 2, gen / 2) for r in (ri, ro)])
+    for i in range(n):
+        p, q = hal[i], hal[i + 1]
+        bm.faces.new((p[1], q[1], q[3], p[3]))   # dış yüz
+        bm.faces.new((p[0], p[2], q[2], q[0]))   # iç yüz
+        bm.faces.new((p[0], q[0], q[1], p[1]))   # iç yan
+        bm.faces.new((p[2], p[3], q[3], q[2]))   # dış yan
+    for h in (hal[0], hal[-1]): bm.faces.new((h[0], h[1], h[3], h[2]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+    me.materials.append(m); sec(o); bpy.ops.object.shade_smooth(); uygula(o, 'BEVEL', width=.015, segments=2, limit_method='NONE'); return o
 
 # ---------------- kabin ----------------
 ZF, ZB = -5.36, -2.95  # kabin önü / arkası
@@ -92,19 +109,15 @@ for s in (-1, 1):
     kutu(.02, .9, .04, s * 1.25, 3.25, -4.84, M_SIYAH, .01, 1, ad='camDikme')
     kutu(.04, .06, .24, s * 1.26, 2.35, -3.6, M_KROM, .015, 2, ad='kapiKolu')
     kutu(.02, 1.1, .05, s * 1.26, 2.9, -3.12, M_KROM, .01, 1, ad='tutamak')
-    for k, y in enumerate((.58, 1.0)): kutu(.5, .06, .46, s * 1.08, y, -3.95, M_ALU, .02, 2, ad='basamak')
-    kutu(.08, .6, .5, s * 1.28, .8, -3.95, M_PLAS, .03, 2, ad='basamakYan')
+    for k, y in enumerate((.62, 1.02)): kutu(.42, .06, .3, s * 1.1, y, -3.13, M_ALU, .02, 2, ad='basamak')
+    kutu(.08, .7, .34, s * 1.29, .85, -3.13, M_PLAS, .03, 2, ad='basamakYan')
     # aynalar: kol, ana ayna ve geniş açı ayna
     kutu(.5, .05, .05, s * 1.5, 3.55, -5.0, M_SIYAH, .015, 2, ad='aynaKol'); kutu(.5, .05, .05, s * 1.5, 2.95, -5.0, M_SIYAH, .015, 2, ad='aynaKol')
     kutu(.1, .7, .3, s * 1.76, 3.2, -5.02, M_PLAS, .05, 3, ad='ayna'); kutu(.012, .62, .24, s * 1.71, 3.2, -4.86, M_KROM, .01, 1, ad='aynaCam')
     kutu(.1, .3, .26, s * 1.74, 2.68, -5.02, M_PLAS, .05, 3, ad='aynaGenis')
-    # ön çamurluk uzantısı (kemeri çevreler)
-    bpy.ops.mesh.primitive_torus_add(major_radius=.7, minor_radius=.05, major_segments=40, minor_segments=8, location=T(s * 1.1, .56, -4.1), rotation=(0, math.pi / 2, 0))
-    t = bpy.context.active_object; t.data.materials.append(M_PLAS); bpy.ops.object.transform_apply(rotation=True)
-    sec(t); bpy.ops.object.mode_set(mode='EDIT'); bm = bmesh.from_edit_mesh(t.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < .52], context='VERTS'); bmesh.update_edit_mesh(t.data); bpy.ops.object.mode_set(mode='OBJECT')
-    t.scale = (2.2, 1, 1)
-# tavan rüzgârlığı ve yan uzatmaları
-kutu(2.3, .5, .9, 0, 4.72, -3.75, M_BOYA, .2, 5, rx=-.12, ad='ruzgarlik')
+    # ön çamurluk uzantısı: kemeri çevreleyen yarım halka (yanda kalın, öne ve arkaya iner)
+    kemer(s * 1.13, .56, -4.1, .69, .80, .2, M_PLAS, ad='camurlukOn')
+# kabin arkası yan uzatmaları (yüksek tavan rüzgârlık işini görür)
 for s in (-1, 1): kutu(.06, 2.0, .5, s * 1.23, 3.4, -2.82, M_BOYA, .03, 3, ad='yanSpoyler')
 kutu(1.5, .1, .1, 0, 4.58, -5.12, M_SIYAH, .03, 2, ad='tavanLambaYuva')
 for k in range(5): kutu(.16, .07, .06, -.6 + k * .3, 4.58, -5.18, M_SINYAL if k in (0, 4) else M_FAR, .02, 2, ad='sinyal' if k in (0, 4) else 'far')
@@ -116,7 +129,8 @@ for s in (-1, 1):
     silindir(.15, .9, s * .8, .75, -1.45, M_SASI, 'z', 20, .02, ad='havaTanki')
     kutu(.08, .7, 1.1, s * 1.22, .95, -1.35, M_PLAS, .03, 2, ad='yanEtek')
     # arka çamurluklar (tandem üstü) ve çamurluk lastikleri
-    kutu(.75, .08, 2.6, s * 1.0, 1.32, .08, M_PLAS, .03, 3, ad='camurluk')
+    kutu(.78, .06, 2.0, s * 1.0, 1.3, .08, M_PLAS, .03, 3, ad='camurluk')
+    for z, r in ((-1.08, -.6), (1.24, .6)): kutu(.78, .06, .55, s * 1.0, 1.18, z, M_PLAS, .03, 3, rx=r, ad='camurluk')
     for z in (-1.32, 1.48): kutu(.7, .5, .02, s * 1.0, .62, z, M_ALT, .01, 1, ad='camurLastik')
     # egzoz: kabin arkasında dikey krom baca
     silindir(.09, 2.3, s * 1.1, 3.45, -2.85, M_KROM, 'y', 20, .01, ad='egzoz')
