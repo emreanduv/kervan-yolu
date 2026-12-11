@@ -163,9 +163,14 @@ teker('teker_on_sol', -1.04, -4.1, False); teker('teker_on_sag', 1.04, -4.1, Fal
 for z, n in ((-.6, 'orta'), (.75, 'arka')):
     teker('teker_' + n + '_sol', -1.0, z, True); teker('teker_' + n + '_sag', 1.0, z, True)
 
-bpy.ops.object.select_all(action='DESELECT')
-for o in bpy.context.scene.objects:
-    if not o.name.startswith('teker'): o.select_set(True)
-bpy.context.view_layer.objects.active = kab; bpy.ops.object.join(); kab.name = 'govde'
+# üç gövde parçası: oyunda kabin içi kamerada camlar gizlenir, oyunun kendi (gerçek yansıyan) aynaları varsa model aynaları gizlenir
+def birlestir(ad, secici):
+    ob = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('teker') and secici(o)]
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in ob: o.select_set(True)
+    bpy.context.view_layer.objects.active = ob[0]; bpy.ops.object.join(); ob[0].name = ad; return ob[0]
+birlestir('camlar', lambda o: o.name.startswith(('onCam', 'yanCam', 'camCerceve')))
+birlestir('aynalar', lambda o: o.name.startswith('ayna'))
+birlestir('govde', lambda o: not o.name.startswith(('camlar', 'aynalar')))
 bpy.ops.export_scene.gltf(filepath=CIKTI, export_format='GLB', use_selection=False, export_apply=True, export_yup=True)
 print('yazıldı', CIKTI)
