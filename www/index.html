@@ -1440,7 +1440,7 @@ function resetGame(m,n){katiSifirla();katiSifirla2();if(trailer){trailer.ext=0;t
  if(start==='site'){const i=NS-14;const a=RS[i+1],b=RS[i];truck.v=newVeh(RS[i].x,RS[i].z,Math.atan2(-(b.x-a.x),-(b.z-a.z)),TRUCKP);const a2=RS[i-3];truck.v.h=Math.atan2(-(a2.x-RS[i].x),-(a2.z-RS[i].z))}else truck.v=newVeh(0,2,0,TRUCKP);
  trailer.th=truck.v.h;fork.v=newVeh(FPARK.x,FPARK.z,FPARK.h,FORKP);G.fpark=null;fork.car.position.y=.12;
  pickRing.visible=pickBeam.visible=false;const showRing=m==='career';ring.visible=ringBeam.visible=showRing;const ty=getH(G.target.x,G.target.z);ring.position.set(G.target.x,ty+.35,G.target.z);ringBeam.position.set(G.target.x,ty+13,G.target.z);
- if(m==='career'){if(t==='kasa'){phase='fork';setObj(T('o_fork')+' (0/3)')}else{phase='drive';setObj(T('o_prep'))}}else{phase='drive';G.strapped=false;G.fj=0;freeJob()}
+ if(m==='career'){if(t==='kasa'){/* Emre, 12 Aralık 2026: "forkliftle başlamasın, direkt tır sürelim": kasalar dorsede hazır, forklift gizli (ileride ayrıca değerlendirilecek) */crates.forEach((c,i)=>{trailer.g.add(c);c.position.copy(trailer.slots[i]);c.rotation.set(0,0,0);c.visible=true});G.loaded=3;G.carry=-1;fork.g.visible=false;arrow.visible=false}phase='drive';setObj(T('o_prep'))}else{phase='drive';G.strapped=false;G.fj=0;freeJob()}
  trailer.cargo.position.set(0,0,0);if(PORTOPS.rope)PORTOPS.rope.visible=false;G.thCam=false;portSetup();
  TRAF.forEach(c=>{c.on=false;c.g.visible=false;c.cur=undefined;c.yield=false});if(ESC)ESC.g.visible=false;if(ESC2)ESC2.g.visible=false;G.trT=3;$('limB').hidden=true;
  G.oem=job.oem||OEMS[Math.floor(Math.random()*OEMS.length)];G.inv=job.inv||INV[REG][0];drawOem(G.oem);drawSiteSign(G.inv,G.oem);
