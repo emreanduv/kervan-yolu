@@ -84,8 +84,11 @@ window.agacParca=function(){try{resKur()}catch(e){console.log('res',e)}const N0=
   crown.count=c1;crown2.count=c2;trunk.count=ct;trunk.userData.ince=1;/* gövde yeniden oturtulunca tepe de onunla kayar */trunk.userData.kol=KOL.map(k=>[k[0]?crown2:crown,k[1]]);const g=new THREE.Group();for(const m of[crown,crown2,trunk]){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;if(m.instanceColor)m.instanceColor.needsUpdate=true;g.add(m)}
   /* gerçek ağaç kartı (js/agac.js, G136): yapraklı ağaçlar fotoğraf gerçekliğinde; gövdesi kartın içinde, eski gövde örneği sıfırlanır */
   if(window.AGAC&&AGAC.var('yaprak')&&!RG().snow&&c2){const L2=[],M=new THREE.Matrix4(),pp=new THREE.Vector3(),qq=new THREE.Quaternion(),ss=new THREE.Vector3(),E=new THREE.Euler();
-   for(let k=0;k<c2;k++){crown2.getMatrixAt(k,M);M.decompose(pp,qq,ss);const s=ss.x/.95;E.setFromQuaternion(qq);L2.push({x:pp.x,h:pp.y-(2.4+1.8)*s,z:pp.z,s,r:E.y,col:new THREE.Color().setHSL(.22+rnd()*.06,.2,.84+rnd()*.12)})}
+   for(let k=0;k<c2;k++){crown2.getMatrixAt(k,M);M.decompose(pp,qq,ss);const s=ss.x/.95;E.setFromQuaternion(qq);L2.push({x:pp.x,h:pp.y-(2.4+1.8)*s,z:pp.z,s,r:E.y,col:new THREE.Color().setHSL(.27+rnd()*.05,.34,.86+rnd()*.1)})}
    const kY=AGAC.kur('yaprak',L2);if(kY){kY.frustumCulled=false;g.add(kY);crown2.count=0;const Z=new THREE.Matrix4().makeScale(0,0,0);KOL.forEach((kl,t)=>{if(kl[0]===1)trunk.setMatrixAt(t,Z)});trunk.instanceMatrix.needsUpdate=true}}
+  if(window.AGAC&&AGAC.var('cam')&&!RG().snow&&c1){const L1=[],M=new THREE.Matrix4(),pp=new THREE.Vector3(),qq=new THREE.Quaternion(),ss=new THREE.Vector3(),E=new THREE.Euler();
+   for(let k=0;k<c1;k++){crown.getMatrixAt(k,M);M.decompose(pp,qq,ss);const s=ss.x;E.setFromQuaternion(qq);L1.push({x:pp.x,h:pp.y-(2.4+3.2)*s,z:pp.z,s,r:E.y,col:new THREE.Color().setHSL(.28+rnd()*.04,.3,.84+rnd()*.12)})}
+   const kC=AGAC.kur('cam',L1);if(kC){kC.traverse(o=>{o.frustumCulled=false});g.add(kC);crown.count=0;const Z=new THREE.Matrix4().makeScale(0,0,0);KOL.forEach((kl,t)=>{if(kl[0]===0)trunk.setMatrixAt(t,Z)});trunk.instanceMatrix.needsUpdate=true}}
   scene.add(g);PARCA.push({i0,i1,g})}};
 
 /* ---------- Yerleşim (gerçek veri: OSM bina dokusu) ----------
