@@ -92,7 +92,9 @@ window.agacParca=function(){try{resKur()}catch(e){console.log('res',e)}const N0=
 window.KENT=null;const DOLU=new Set();const dk=(x,z)=>Math.floor(x/20)+','+Math.floor(z/20);
 let facTex=null;function cephe(){if(facTex)return facTex;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,64,64);
  g.fillStyle='#e6e2da';g.fillRect(0,58,64,6);g.fillStyle='#3d4a57';g.fillRect(8,16,18,26);g.fillRect(38,16,18,26);g.fillStyle='#8fa3b4';g.fillRect(9,17,8,12);g.fillRect(39,17,8,12);
- g.fillStyle='#c9c4ba';g.fillRect(4,42,26,4);g.fillRect(34,42,26,4);facTex=new THREE.CanvasTexture(c);facTex.wrapS=facTex.wrapT=THREE.RepeatWrapping;return facTex}
+ g.fillStyle='#c9c4ba';g.fillRect(4,42,26,4);g.fillRect(34,42,26,4);facTex=new THREE.CanvasTexture(c);facTex.wrapS=facTex.wrapT=THREE.RepeatWrapping;
+ /* G136 (12 Ara 2026): sıva fotoğrafı (Poly Haven CC0) üstüne PVC çerçeveli pencere, denizlik, perde; 4 kat çözünürlük */
+ if(typeof fotoDoku==='function')fotoDoku('doku/cephe.jpg',facTex,(q,w,h,im)=>{const k=q.canvas;k.width=k.height=256;k.getContext('2d').drawImage(im,0,0,256,256);facTex.anisotropy=4});return facTex}
 function kutuGeo(kat,yatay){const g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);const uv=g.attributes.uv,n=g.attributes.normal;
  for(let k=0;k<uv.count;k++){if(Math.abs(n.getY(k))>.5){uv.setXY(k,.02,.95);continue}uv.setXY(k,uv.getX(k)*yatay,uv.getY(k)*kat)}uv.needsUpdate=true;return g}
 const RENK=['#f1e6cf','#efe2c8','#f4efe6','#e9d3b5','#f0d9c4','#e7e0d2','#ddd3c0','#f2e0cf','#e8d9b8'];
