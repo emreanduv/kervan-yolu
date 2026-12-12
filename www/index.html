@@ -1773,7 +1773,7 @@ function driveLogic(dt){const v=truck.v;forkParkAdim(dt);const sp=Math.abs(v.spe
  if(G.bhitT>0||(v.ice&&!G.chain)||G.chT>0){if(G.bhitT>0)G.bhitT-=dt;G.stuckT=0;if(actFn===rescue&&v.ice)setAct(null)}else if((mode==='free'||G.strapped)&&(input.gas||input.brake)&&sp<.3)G.stuckT=(G.stuckT||0)+dt;else if(sp>1)G.stuckT=0;if(G.stuckT===0&&actFn===rescue)setAct(null);
  if(G.stuckT>2.5&&(!actFn||actFn.blade&&!actFn.dozer&&!actFn.chain&&!actFn.man)){setAct(T('rescue'),rescue);return}/* dozer, zincir ve manevra düğmesinin üstüne kurtarma yazılmaz: o yerin kendi çözümü öndedir */
  if(mode==='free'){portLogic(dt);if(yakitLogic(dt))return;G.score=Math.floor(G.dist/100)+(G.bonus||0);freeLogic();return}
- if(!G.strapped){if(sp<.5&&G.job.type!=='kasa'){setAct(T('strap'),doStrap);coach('strap')}if(input.gas&&G.warnT<=0){toast(T('t_strapFirst'),'#ffe08a');G.warnT=2}return}
+ if(!G.strapped){if(sp<.5){setAct(T('strap'),doStrap);coach('strap')}if(input.gas&&G.warnT<=0){toast(T('t_strapFirst'),'#ffe08a');G.warnT=2}return}
  if(portLogic(dt))return;if(yakitLogic(dt))return;if(takoLogic(dt))return;
  let add=0;if(v.off&&sp>2){/* acil araç yük taşımaz: toprak yolda gövdesi çok az yıpranır, uyarı yük için değil */const ac=G.job.type==='acil';add+=sp*.045*dt*(ac?.06:1);if(!ac){coach('off');if(G.warnT<=0){toast(T('t_off'),'#ffb36b');G.warnT=2.5;titre(1)}}}
  // Yanal ivme: kısa direksiyon dokunuşları sayılmaz (süzülmüş değer); sınır gerçek tır yükü için ~3.2-3.6 m/s²

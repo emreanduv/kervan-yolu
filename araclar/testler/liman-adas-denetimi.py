@@ -25,7 +25,7 @@ with sync_playwright() as p:
     n=pg.evaluate(f"(()=>{{for(let n=5;n<900;n++){{const j=sefer(n);if(j.reg==='{REG}'&&j.type==='{typ}')return n}}return -1}})()")
     if n<0: continue
     for kip in ['gaz','sabit']:
-      pg.evaluate(f"resetGame('career',{n})");pg.wait_for_timeout(2500);pg.evaluate("doStrap()")
+      pg.evaluate(f"resetGame('career',{n})");pg.wait_for_timeout(2500);dugme=pg.evaluate("(()=>{for(let i=0;i<5;i++)driveLogic(1/30);return actFn===doStrap})()");assert dugme,'spanzet düğmesi çıkmadı (oyuncu bağlayamaz, tır kalkamaz)';pg.evaluate("actFn()")
       r=pg.evaluate(JS,[kip]);print(REG,typ,n,kip,r,flush=True)
       if not r['ok'] or r['dmg']>0: kotu.append((REG,typ,kip))
   b.close()
