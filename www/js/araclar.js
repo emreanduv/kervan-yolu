@@ -4,7 +4,7 @@
 'use strict';
 let GLS=null;
 /* trafik otomobili modeli: bir kez yüklenir, her araç kopyasını kullanır */
-try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otomobil.glb?v=2',gl=>{window.TRAFIK_OTO=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/tir.glb?v=1',gl=>{window.TRAFIK_TIR=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/dolmus.glb?v=1',gl=>{window.TRAFIK_DOLMUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otobus.glb?v=1',gl=>{window.TRAFIK_OTOBUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/pikap.glb?v=1',gl=>{window.TRAFIK_PIKAP=gl.scene},undefined,()=>{})}catch(e){}const PALET=['#f3f3f0','#f3f3f0','#f3f3f0','#c7cacd','#9aa0a6','#4b4f54','#1c1d20','#1f3a66','#8e1d1d','#e5dcc4','#2c5a3c'];
+try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otomobil.glb?v=2',gl=>{window.TRAFIK_OTO=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/tir.glb?v=1',gl=>{window.TRAFIK_TIR=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/dolmus.glb?v=1',gl=>{window.TRAFIK_DOLMUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otobus.glb?v=1',gl=>{window.TRAFIK_OTOBUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/pikap.glb?v=1',gl=>{window.TRAFIK_PIKAP=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/servis.glb?v=1',gl=>{window.TRAFIK_SERVIS=gl.scene},undefined,()=>{})}catch(e){}const PALET=['#f3f3f0','#f3f3f0','#f3f3f0','#c7cacd','#9aa0a6','#4b4f54','#1c1d20','#1f3a66','#8e1d1d','#e5dcc4','#2c5a3c'];
 const SEHIR=['34','06','35','16','01','07','42','58','10','17','59','22','55','45','31','27'];
 const HARF='ABCDEFGHJKLMNPRSTUVYZ';
 /* taksi: İstanbul ticari taksi plakası 34 T + harf + rakam */
@@ -86,23 +86,27 @@ function makeVeh2(type){const g=new THREE.Group();g.userData.dinamik=1;g.rotatio
    Tanınan çizgiler: kısa ve yüksek motor kaputu, çok yatık uzun ön cam, kutu gibi düz tavan ve dik arka, kapıların altında siyah sürtünme bandı,
    iri siyah tamponlar ve çamurluk dodikleri, ön çamurluğa doğru geriye uzanan büyük farlar, arka köşelerde dikey uzun stop lambaları, arka çift kanat kapı. */
   const w=1.83,bm=P('#f6f7f5',{shininess:90,specular:0x777777}),sy=MAT.dark2;
+  const SM=window.TRAFIK_SERVIS,FH=[],FT=[];/* Blender modeli (araclar/servis/servis.py → www/model/servis.glb); yüklenmezse eski gövde */
+  if(SM){modelTak(SM,g,W,V,.31)}else{
   paint(prof([[-2.2,.42],[-2.21,.86],[-2.1,.97],[-1.58,1.1],[-.52,1.83],[1.95,1.86],[2.14,1.8],[2.18,1.5],[2.18,.42]],w,bm,g,.09));
   prof([[-1.5,1.14],[-.55,1.79],[1.9,1.8],[1.9,1.2],[-1.0,1.2]],w+.02,glass,g,.02);camP(g,[-1.58,1.1],[-.52,1.83],w*.88,glass);
   /* kapı aralıkları ve sürgülü kapı rayı */for(const s2 of[1,-1]){addBox(.02,.95,.025,MAT.dark,s2*(w/2+.006),1.02,-.42,g);addBox(.02,.95,.025,MAT.dark,s2*(w/2+.006),1.02,.5,g);addBox(.02,.03,1.3,MAT.dark,s2*(w/2+.006),1.62,1.2,g);addBox(.04,.05,.22,sy,s2*(w/2+.02),1.05,-.3,g);addBox(.04,.05,.22,sy,s2*(w/2+.02),1.05,.65,g)
    addBox(.05,.12,3.3,sy,s2*(w/2+.015),.78,.05,g)/* sürtünme bandı */}
   for(const z of[-1.375,1.375])for(const s2 of[1,-1])arch(g,s2*(w/2),z,.36,s2);
   /* ön: siyah tampon, ızgara, büyük farlar (çamurluğa doğru geriye), sis lambaları */addBox(w+.06,.36,.18,sy,0,.6,-2.3,g);addBox(1.0,.16,.05,MAT.dark,0,.9,-2.31,g);addBox(1.05,.03,.05,MAT.chrome,0,.98,-2.31,g);
-  const FH=[],FT=[];for(const s2 of[1,-1]){const fr=addBox(.46,.17,.42,new THREE.MeshStandardMaterial({color:0xdfe6ec,roughness:.15,metalness:.3}),s2*.62,.93,-2.1,g);fr.rotation.x=.24;addBox(.47,.03,.43,MAT.dark,s2*.62,.835,-2.08,g).rotation.x=.24;FH.push(fr);addBox(.12,.08,.05,P('#f4f4ea',{emissive:0x666655}),s2*.62,.56,-2.4,g)}
+  for(const s2 of[1,-1]){const fr=addBox(.46,.17,.42,new THREE.MeshStandardMaterial({color:0xdfe6ec,roughness:.15,metalness:.3}),s2*.62,.93,-2.1,g);fr.rotation.x=.24;addBox(.47,.03,.43,MAT.dark,s2*.62,.835,-2.08,g).rotation.x=.24;FH.push(fr);addBox(.12,.08,.05,P('#f4f4ea',{emissive:0x666655}),s2*.62,.56,-2.4,g)}
   /* arka: dikey stop lambaları, çift kanat kapı, arka camlar, üçüncü stop */addBox(w+.06,.3,.16,sy,0,.55,2.3,g);
   for(const s2 of[1,-1]){FT.push(addBox(.16,.62,.05,new THREE.MeshStandardMaterial({color:0x9a1010,emissive:0x330000,roughness:.3}),s2*(w/2-.1),1.18,2.285,g));addBox(.66,.5,.03,glass,s2*.36,1.45,2.285,g)}
   addBox(.03,1.35,.04,MAT.dark,0,1.12,2.29,g);addBox(.3,.06,.04,P('#b01515',{emissive:0x440000}),0,1.83,2.28,g);addBox(.18,.05,.04,MAT.chrome,.16,1.05,2.29,g);
+  }
   /* tavan barları, merdiven, iş yazısı */for(const s2 of[1,-1])addBox(.05,.06,2.6,MAT.chrome,s2*.62,1.93,.7,g);for(const z of[-.3,.6,1.5])addBox(1.3,.04,.05,MAT.chrome,0,1.96,z,g);
   for(const s2 of[1,-1])addBox(.06,.05,2.2,P('#c9ccd0'),s2*.22,2.02,.75,g);for(let k=0;k<8;k++)addBox(.46,.04,.04,P('#c9ccd0'),0,2.02,-.25+k*.3,g);
   const st=ctex(512,64,(q,ww,h)=>{q.fillStyle='#f6f7f5';q.fillRect(0,0,ww,h);q.fillStyle='#e8701a';q.fillRect(0,40,ww,16);q.fillStyle='#22313f';q.font='800 34px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(L==='tr'?'RÜZGÂR SAHA SERVİS · 7/24':'WIND FARM FIELD SERVICE · 24/7',ww/2,32)});
   for(const s2 of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.3),new THREE.MeshBasicMaterial({map:st,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(s2*(w/2+.012),1.32,1.0);m.rotation.y=s2*Math.PI/2;g.add(m)}
   V.beac=ledBar(g,2.08,-.25,.9,[0xff9a1a,0xff9a1a,0xff9a1a]);
+  if(SM){plakaTak(g,-2.37,2.33,.55,.62)}else{
   for(const z of[-1.375,1.375])for(const x of[-.79,.79]){wheel(.31,.21,x,.31,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
-  isiklar(V,g,-2.33,2.31,.66,.72,.7);for(const h of[...V.H,...V.T])g.remove(h);V.H=FH;V.T=FT;plakaTak(g,-2.4,2.39,.55,.62);aynalar(g,.95,1.25,-1.3,sy);V.len=4.4;V.wid=1.85;V.spd0=V.spd=20}
+  isiklar(V,g,-2.33,2.31,.66,.72,.7);for(const h of[...V.H,...V.T])g.remove(h);V.H=FH;V.T=FT;plakaTak(g,-2.4,2.39,.55,.62);aynalar(g,.95,1.25,-1.3,sy);}V.len=4.4;V.wid=1.85;V.spd0=V.spd=20}
  else if(['jandarma','ambulans','arazoz','ekip'].includes(type))acilArac(type,V,g,W,glass,paint);
  else if(type==='otobus'&&window.TRAFIK_OTOBUS){/* şehirlerarası otobüs: Blender modeli (araclar/otobus/otobus.py → www/model/otobus.glb); güzergâh tabelası ve plakalar oyundan */
   modelTak(TRAFIK_OTOBUS,g,W,V,.52);
