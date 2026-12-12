@@ -1,5 +1,9 @@
-1.3.5:
-- "Skip guide" on tip cards: skip all tips with one tap; replay them from How to Play.
-- Emergency jobs: the turbine at the scene depends on the trip; oncoming vehicles only give way to your truck and to emergency vehicles with sirens on; the stretcher goes round the back corner of the vehicle.
-- Pause button during play; the game pauses itself when your phone goes to the background, and sound resumes when you come back.
+1.3.7:
+- Real photo textures: asphalt, soil, building facades and port concrete now come from real photographs.
+- Real trees: broadleaf trees and three kinds of pine, with shadows.
+- Traffic renewed: cars, taxis, SUVs, minibuses, coaches, pickups, trucks, the service van and emergency vehicles now use detailed models, with working headlights, brake lights and indicators.
+- Balconies and tiled roofs on apartment blocks.
+- Real engine sound; birds in the countryside by day and gulls at the port.
+- New cinematic main menu.
+- Career starts straight in the truck: the crates come ready on the trailer.
 - Small fixes and improvements.

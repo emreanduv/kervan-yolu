@@ -1,5 +1,9 @@
-1.3.5:
-- İpucu kartında "Rehberi atla": bütün ipuçlarını bir dokunuşla geçebilirsin; Nasıl Oynanır'dan baştan açılır.
-- Acil görevler: olay yerindeki türbin sefere göre değişir; karşıdan gelen araçlar yalnız tıra ve sireni açık acil araca yol verir; sedye aracın arka köşesinden dolaşır.
-- Oyun sırasında mola düğmesi; telefon arka plana gidince oyun kendiliğinden molaya girer, döndüğünde ses kaldığı yerden sürer.
+1.3.7:
+- Gerçek fotoğraf dokuları: asfalt, toprak, bina cepheleri ve liman betonu artık gerçek çekimlerden.
+- Gerçek ağaçlar: yapraklı ağaçlar ve üç çeşit çam, gölgeleriyle.
+- Trafik yenilendi: otomobil, taksi, SUV, dolmuş, otobüs, pikap, tır, servis aracı ve acil araçlar artık ayrıntılı modellerle; farlar, stoplar ve sinyaller yerinde.
+- Apartmanlarda balkonlar ve kiremit çatılar.
+- Gerçek motor sesi; gündüz kırda kuş, limanda martı sesleri.
+- Yeni sinematik ana menü.
+- Kariyer doğrudan tırla başlar: kasalar dorsede hazır gelir.
 - Küçük düzeltmeler ve iyileştirmeler.
