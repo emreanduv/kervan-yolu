@@ -224,7 +224,7 @@ function ledBar(g,y,z,w,cols){const h=new THREE.Group();h.position.set(0,y,z);g.
  cols.forEach((c,i)=>{const x=-w/2+.03+lw*(i+.5);const dim=new THREE.Mesh(new THREE.BoxGeometry(lw-.03,.13,.3),new THREE.MeshStandardMaterial({color:c,roughness:.15,metalness:.1,transparent:true,opacity:.55}));dim.position.set(x,.1,0);h.add(dim);
   const lit=new THREE.Mesh(new THREE.BoxGeometry(lw-.02,.135,.305),new THREE.MeshBasicMaterial({color:c}));lit.position.copy(dim.position);h.add(lit);out.push(lit)});
  return out}
-mkEsc=function(){const TP=window.TRAFIK_PIKAP;window.TRAFIK_PIKAP=null;/* refakat aracının tepe lambası ve levhaları eski gövdeye göre */let E;try{E=makeVeh('pikap')}finally{window.TRAFIK_PIKAP=TP}E.g.children.forEach(o=>{if(o.userData.paint)o.material=P('#f4f4f0',{shininess:80})});
+mkEsc=function(){const E=makeVeh('pikap');E.g.traverse(o=>{if(o.isMesh&&o.userData.paint){if(o.material&&o.material.name==='boya'){o.material=o.material.clone();o.material.color.set('#f4f4f0')}else o.material=P('#f4f4f0',{shininess:80})}});
  const L1=ledBar(E.g,1.94,-.35,1.5,[0xff9a1a,0xff9a1a,0xff9a1a,0xff9a1a]);E.beac=[{set visible(v){L1[0].visible=L1[2].visible=v}},{set visible(v){L1[1].visible=L1[3].visible=v}}];
  // kasada direkli levha çerçevesi (arkaya ve öne okunur)
  const pm=new THREE.MeshStandardMaterial({color:0x2a2d30,roughness:.6,metalness:.5});for(const x of[-.78,.78])addBox(.06,1.0,.06,pm,x,1.65,2.45,E.g);addBox(1.62,.06,.06,pm,0,2.13,2.45,E.g);
@@ -232,11 +232,11 @@ mkEsc=function(){const TP=window.TRAFIK_PIKAP;window.TRAFIK_PIKAP=null;/* refaka
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.55),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}));sg.position.set(0,1.8,2.47);E.g.add(sg);
  const sf=sg.clone();sf.position.set(0,2.44,-.35);sf.scale.set(.9,.8,1);sf.rotation.y=Math.PI;E.g.add(sf);signBacks([E.g]);
  E.g.visible=false;return E};
-mkPol=function(){const R0=Math.random,TO=window.TRAFIK_OTO;Math.random=()=>.1;window.TRAFIK_OTO=null;/* ekip aracının şeritleri eski gövdeye göre */let P2;try{P2=makeVeh('oto')}finally{Math.random=R0;window.TRAFIK_OTO=TO}P2.g.children.forEach(o=>{if(o.userData.paint)o.material=P('#f4f5f6',{shininess:90})});
- let top=1.44;P2.g.traverse(o=>{if(o.isMesh&&o.geometry){o.geometry.computeBoundingBox&&o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;if(b&&o.position.y+b.max.y>top&&o.position.y+b.max.y<2.2)top=o.position.y+b.max.y}});
- P2.band=[];for(const s of[1,-1]){const b=addBox(.03,.26,3.9,P('#1d4fa3'),s*.905,.72,0,P2.g);P2.band.push(b)}
+mkPol=function(){const R0=Math.random;Math.random=()=>.1;let P2;try{P2=makeVeh('oto')}finally{Math.random=R0}let MOD=false;P2.g.traverse(o=>{if(o.name==='govde')MOD=true;if(o.isMesh&&o.userData.paint){if(o.material&&o.material.name==='boya'){o.material=o.material.clone();o.material.color.set('#f4f5f6')}else o.material=P('#f4f5f6',{shininess:90})}});
+ let top=1.44;if(!MOD)P2.g.traverse(o=>{if(o.isMesh&&o.geometry){o.geometry.computeBoundingBox&&o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;if(b&&o.position.y+b.max.y>top&&o.position.y+b.max.y<2.2)top=o.position.y+b.max.y}});
+ if(MOD)top=1.4;P2.band=[];for(const s of[1,-1]){const b=MOD?addBox(.02,.16,3.6,P('#1d4fa3'),s*.865,.55,0,P2.g):addBox(.03,.26,3.9,P('#1d4fa3'),s*.905,.72,0,P2.g);P2.band.push(b)}
  const L2=ledBar(P2.g,top+.06,.1,1.25,[0x1e5bff,0x1e5bff,0xff2a2a,0xff2a2a]);P2.lb=[{set visible(v){L2[0].visible=L2[1].visible=v}},{set visible(v){L2[2].visible=L2[3].visible=v}}];
- const mk=(txt,bg)=>ctex(256,64,(q,w,hh)=>{q.fillStyle=bg;q.fillRect(0,0,w,hh);q.fillStyle='#fff';q.font='800 44px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(txt,w/2,48)});P2.tx={polis:mk('POLİS','#1d4fa3'),jandarma:mk('JANDARMA','#2f5a37')};P2.sides=[];for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.4),new THREE.MeshBasicMaterial({map:P2.tx.polis,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(s*.912,.95,.1);m.rotation.y=s*Math.PI/2;P2.g.add(m);P2.sides.push(m)}
+ const mk=(txt,bg)=>ctex(256,64,(q,w,hh)=>{q.fillStyle=bg;q.fillRect(0,0,w,hh);q.fillStyle='#fff';q.font='800 44px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(txt,w/2,48)});P2.tx={polis:mk('POLİS','#1d4fa3'),jandarma:mk('JANDARMA','#2f5a37')};P2.sides=[];for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.4),new THREE.MeshBasicMaterial({map:P2.tx.polis,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));if(MOD){m.scale.set(.9,.72,1);m.position.set(s*.872,.74,.05)}else m.position.set(s*.912,.95,.1);m.rotation.y=s*Math.PI/2;P2.g.add(m);P2.sides.push(m)}
  P2.g.visible=false;return P2};
 /* ACİL GÖREV ARAÇLARI (Kervan Yolu, Aralık 2026). Gerçek ölçülerle, gerçek marka yok.
    jandarma: çift kabin pikap (5,4 m, dingil arası 3,1 m), jandarma yeşili, mavi-kırmızı tepe lambası.
@@ -247,15 +247,19 @@ function acilYazi(txt,bg,fg,serit,ters){return ctex(512,96,(q,w,h)=>{q.fillStyle
 function acilYan(g,tex,x,y,z,L,H){for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(L,H),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(s*(x+.012),y,z);m.rotation.y=s*Math.PI/2;g.add(m)}}
 function acilArac(type,V,g,W,glass,paint){const tr=L==='tr';
  if(type==='jandarma'){const w=1.86,pm=P('#2f5a37',{shininess:85,specular:0x555555});
+  const JP=window.TRAFIK_PIKAP;/* Blender pikap modeli (araclar/pikap/pikap.py) jandarma yeşilinde + kasa üstü kapalı kabin; yüklenmezse eski gövde */
+  if(JP){modelTak(JP,g,W,V,.4,'#2f5a37');paint(rbox(1.8,.54,2.06,.06,pm,0,1.7,1.68,g));addBox(1.5,.32,.03,glass,0,1.72,2.715,g);for(const s2 of[1,-1])addBox(.03,.3,1.5,glass,s2*.905,1.72,1.72,g)}
+  else{
   paint(prof([[-2.7,.5],[-2.72,.98],[-2.5,1.12],[-1.75,1.2],[-1.15,1.82],[.95,1.84],[1.05,1.18],[2.7,1.18],[2.72,.5]],w,pm,g));
   prof([[-1.7,1.22],[-1.15,1.78],[.92,1.8],[.98,1.25]],w+.02,glass,g,.02);camP(g,[-1.75,1.2],[-1.15,1.82],w*.9,glass);for(const s of[1,-1]){addBox(.05,.5,.07,MAT.dark,s*(w/2+.005),1.5,-.2,g);addBox(.03,.04,.2,MAT.dark2,s*(w/2+.02),1.05,-.75,g);addBox(.03,.04,.2,MAT.dark2,s*(w/2+.02),1.05,.35,g)}
   /* kasa üstü kapalı kabin (hardtop), gövde renginde */paint(rbox(w-.04,.62,1.6,.06,pm,0,1.5,1.85,g));addBox(w-.3,.4,.03,glass,0,1.52,2.66,g);addBox(.03,.34,1.3,glass,w/2-.01,1.52,1.85,g);addBox(.03,.34,1.3,glass,-w/2+.01,1.52,1.85,g);
   addBox(w+.04,.26,.12,MAT.dark2,0,.55,-2.74,g);addBox(w+.04,.2,.12,MAT.dark2,0,.55,2.74,g);addBox(1.2,.3,.05,MAT.dark,0,.86,-2.73,g);
+  }
   acilYan(g,acilYazi('JANDARMA','#2f5a37','#ffffff','#f2f2ee'),w/2,.86,-.35,2.1,.4);
-  const k=acilYazi('JANDARMA','#2f5a37','#ffffff');const kp=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.19),new THREE.MeshBasicMaterial({map:k}));kp.position.set(0,1.0,2.735);g.add(kp);
+  const k=acilYazi('JANDARMA','#2f5a37','#ffffff');const kp=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.19),new THREE.MeshBasicMaterial({map:k}));kp.position.set(0,JP?1.25:1.0,JP?2.765:2.735);g.add(kp);
   V.beac=ledBar(g,1.9,-.45,1.25,[0x2a5bff,0xff2a2a,0x2a5bff,0xff2a2a]);
-  for(const z of[-1.55,1.55])for(const x of[-.88,.88]){wheel(.4,.27,x,.4,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
-  isiklar(V,g,-2.74,2.73,.68,.95,1.0);plakaTak(g,-2.78,2.78,.55,.56);aynalar(g,.96,1.4,-1.45,pm);V.len=5.45;V.wid=1.9;V.spd0=V.spd=20}
+  if(JP)plakaTak(g,-2.88,2.89,.55,.56);else{for(const z of[-1.55,1.55])for(const x of[-.88,.88]){wheel(.4,.27,x,.4,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
+  isiklar(V,g,-2.74,2.73,.68,.95,1.0);plakaTak(g,-2.78,2.78,.55,.56);aynalar(g,.96,1.4,-1.45,pm);}V.len=5.45;V.wid=1.9;V.spd0=V.spd=20}
  else if(type==='ambulans'){const w=2.0,bm=P('#f7f7f4',{shininess:90,specular:0x777777}),sar=P('#f2d21b',{shininess:60});
   const AM=window.TRAFIK_AMBULANS;/* Blender modeli (araclar/ambulans/ambulans.py → www/model/ambulans.glb); yüklenmezse eski gövde */
   if(AM)modelTak(AM,g,W,V,.37);else{
