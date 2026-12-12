@@ -97,7 +97,7 @@ window.agacParca=function(){try{resKur()}catch(e){console.log('res',e)}const N0=
    Yol zarfına ve kameraya yer (yoldan 12 m + yarım köşegen) ve liman/saha/tesis zeminlerine bina konmaz. Binalar katıdır (js/kati.js kendiliğinden tarar).
    KENT[i]: yolun o noktasında gerçekten kurulan binalara göre (yoldan 90 m, yol boyunca ±150 m'de 8+ bina) varsa hız sınırı 50. */
 window.KENT=null;const DOLU=new Set();const dk=(x,z)=>Math.floor(x/20)+','+Math.floor(z/20);
-let facTex=null;function cephe(){if(facTex)return facTex;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,64,64);
+let facTex=null,balkonGeo=null;function cephe(){if(facTex)return facTex;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,64,64);
  g.fillStyle='#e6e2da';g.fillRect(0,58,64,6);g.fillStyle='#3d4a57';g.fillRect(8,16,18,26);g.fillRect(38,16,18,26);g.fillStyle='#8fa3b4';g.fillRect(9,17,8,12);g.fillRect(39,17,8,12);
  g.fillStyle='#c9c4ba';g.fillRect(4,42,26,4);g.fillRect(34,42,26,4);facTex=new THREE.CanvasTexture(c);facTex.wrapS=facTex.wrapT=THREE.RepeatWrapping;
  /* G136 (12 Ara 2026): sıva fotoğrafı (Poly Haven CC0) üstüne PVC çerçeveli pencere, denizlik, perde; 4 kat çözünürlük */
@@ -134,9 +134,19 @@ window.yapiKur=function(){DOLU.clear();window.KENT=new Uint8Array(NS);const GR=R
     dm.position.y=t[0]-.8;dm.scale.set(b[2]*1.01,t[1]+.14-(t[0]-.8),b[3]*1.01);dm.updateMatrix();kim.setMatrixAt(ii,dm.matrix)});
    kim.castShadow=true;kim.receiveShadow=true;kim.frustumCulled=false;g.add(kim);
    im.userData.bina=1;im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;if(im.instanceColor)im.instanceColor.needsUpdate=true;g.add(im);
-   /* 1-2 katlı evlere kiremit kırma çatı (Hatay köy ve kasaba evleri gibi); apartman ve depo düz damlı */
-   if(key==='k1'||key==='k2'){const rg=new THREE.ConeGeometry(Math.SQRT1_2,1,4,1);rg.rotateY(Math.PI/4);rg.translate(0,.5,0);const rm=mat.cati||(mat.cati=P('#a4492f',{shininess:14}));const ri=new THREE.InstancedMesh(rg,rm,L.length);
-    L.forEach((b,ii)=>{const t=taban(b);dm.position.set(b[0],t[1]+.02+b[4],b[1]);dm.rotation.set(0,b[5],0);dm.scale.set(b[2]*1.08,1.6+Math.min(b[2],b[3])*.12,b[3]*1.08);dm.updateMatrix();ri.setMatrixAt(ii,dm.matrix);col.setHSL(.03+hash2(ii,7)*.03,.55,.36+hash2(ii,3)*.1);ri.setColorAt(ii,col)});
+   /* kiremit kırma çatı: 1-2 katlı evlerin hepsine (Hatay köy ve kasaba evleri gibi), apartmanların çoğuna (Türkiye'de apartmanların büyük kısmı kırma çatılıdır);
+      apartmanda eğim daha düşük. Depo/sanayi düz damlı. (G137, 12 Aralık 2026) */
+   const apt=key!=='s'&&kat>=3;
+   if(apt){/* balkonlar: zemin kat dükkân, üst katlarda ön cephede beton balkon döşemesi ve korkuluk (açık renk duvar + koyu demir parmaklık) */
+    const BG=balkonGeo||(balkonGeo=new THREE.BoxGeometry(1,1,1));const n=L.length*(kat-1);
+    const bd=new THREE.InstancedMesh(BG,mat.balkon||(mat.balkon=P('#d9d6cf',{shininess:8})),n),bk=new THREE.InstancedMesh(BG,mat.korkuluk||(mat.korkuluk=P('#ffffff',{shininess:8})),n),tr=new THREE.InstancedMesh(BG,mat.tirabzan||(mat.tirabzan=P('#4a4f55',{shininess:40})),n);let ii2=0;const ak=new THREE.Color('#ffffff');
+    L.forEach((b,ii)=>{const t=taban(b);const genis=Math.min(b[2]*.62,9);for(let f=1;f<kat;f++){const y=t[1]+.02+f*3+.05;
+      dm.position.set(b[0],y,b[1]);dm.rotation.set(0,b[5],0);dm.translateZ(b[3]/2+.55);dm.scale.set(genis,.16,1.1);dm.updateMatrix();bd.setMatrixAt(ii2,dm.matrix);
+      dm.translateZ(.52);dm.position.y=y+.45;dm.scale.set(genis,.72,.1);dm.updateMatrix();bk.setMatrixAt(ii2,dm.matrix);col.set(b[6]).lerp(ak,.4);bk.setColorAt(ii2,col);dm.position.y=y+.86;dm.scale.set(genis+.06,.06,.14);dm.updateMatrix();tr.setMatrixAt(ii2,dm.matrix);ii2++}});
+    if(bk.instanceColor)bk.instanceColor.needsUpdate=true;
+    for(const m of[bd,bk,tr]){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;m.userData.ince=0;g.add(m)}}
+   if(key==='k1'||key==='k2'||apt){const rg=new THREE.ConeGeometry(Math.SQRT1_2,1,4,1);rg.rotateY(Math.PI/4);rg.translate(0,.5,0);const rm=mat.cati||(mat.cati=P('#a4492f',{shininess:14}));const ri=new THREE.InstancedMesh(rg,rm,L.length);
+    L.forEach((b,ii)=>{const t=taban(b);dm.position.set(b[0],t[1]+.02+b[4],b[1]);dm.rotation.set(0,b[5],0);const ch=apt?(hash2(ii,11)<.25?0:1.2+Math.min(b[2],b[3])*.08):1.6+Math.min(b[2],b[3])*.12;dm.scale.set(b[2]*1.08,ch||.001,b[3]*1.08);dm.updateMatrix();ri.setMatrixAt(ii,dm.matrix);col.setHSL(.03+hash2(ii,7)*.03,.55,.36+hash2(ii,3)*.1);ri.setColorAt(ii,col)});
     ri.castShadow=true;ri.frustumCulled=false;ri.instanceColor.needsUpdate=true;g.add(ri)}}
   scene.add(g);PARCA.push({i0:+k*500,i1:+k*500+500,g})}
  /* camiler: gerçek konum; ışıkla değil yapı olarak (saygı kuralı: yalnız durağan yapı, etkileşim yok) */
