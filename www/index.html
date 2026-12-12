@@ -744,7 +744,15 @@ function buildMola(){const ri=PLAN.ri||Math.round(NS*.5);const pd=PADS[0];const 
  for(const z of[8,13.2]){const pt=new THREE.Group();pt.position.set(-11,0,z);pt.rotation.y=Math.PI/2;g.add(pt);const TM=window.TRAFIK_TIR;/* çekici: oyuncunun tırıyla aynı Blender modeli (G137); yoksa eski kutu kabin */
   if(TM){const m=TM.clone(true);m.position.z=.6;m.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;if(o.material&&o.material.name==='boya'){o.material=o.material.clone();o.material.color.set(z>10?'#2f62b3':'#e9e9e6')}});pt.add(m)}
   else rbox(2.4,2.6,2.2,.2,P(z>10?'#2f62b3':'#e9e9e6',{shininess:60}),0,2.2,-5.2,pt);
-  addBox(2.5,1.2,TM?9:12,P('#7c8288'),0,1.6,TM?3.3:1.8,pt);rbox(2.5,2.6,TM?9.6:11.5,.1,P(z>10?'#d9dbd6':'#3d7d4a',{shininess:30}),0,3.6,TM?3.4:2,pt);for(const zz of(TM?[5.6,7.0]:[-5.2,0,4,5.4]))for(const s of[-1,1]){const w=addCyl(.5,.5,.35,12,MAT.tyre,s*1.05,.5,zz,pt);w.rotation.z=Math.PI/2}}
+  if(TM){/* tenteli dorse (G137): perde gibi dikey kayışlı branda, alüminyum çerçeve, şasi, ayaklar, üç dingil, arka kapı ve lambalar */
+   const bc=z>10?'#d9dbd6':'#3d7d4a',tt=ctex(512,128,(q,w,h)=>{q.fillStyle=bc;q.fillRect(0,0,w,h);for(let x=0;x<w;x+=20){const gr=q.createLinearGradient(x,0,x+20,0);gr.addColorStop(0,'rgba(0,0,0,.10)');gr.addColorStop(.5,'rgba(255,255,255,.07)');gr.addColorStop(1,'rgba(0,0,0,.12)');q.fillStyle=gr;q.fillRect(x,0,20,h)}
+    q.fillStyle='rgba(30,30,30,.55)';for(let x=10;x<w;x+=42)q.fillRect(x,0,3,h);q.fillStyle='rgba(0,0,0,.18)';q.fillRect(0,h-10,w,10)});tt.wrapS=THREE.RepeatWrapping;
+   const yan=P('#ffffff',{map:tt,shininess:18}),al=P('#b9bdc0',{shininess:70});const bd=new THREE.Mesh(new THREE.BoxGeometry(2.48,2.7,10.4),[yan,yan,P(bc,{shininess:20}),al,al,al]);bd.position.set(0,3.0,3.6);bd.castShadow=true;pt.add(bd);
+   addBox(2.52,.12,10.5,al,0,4.4,3.6,pt);addBox(2.52,.18,10.5,al,0,1.62,3.6,pt);addBox(1.0,.3,10.2,MAT.dark2,0,1.35,3.6,pt);
+   for(const s of[-1,1]){addBox(.1,.9,.1,MAT.dark2,s*.8,.9,.5,pt);addBox(.25,.06,.4,MAT.dark2,s*.8,.45,.5,pt);addBox(.04,.8,4.2,MAT.dark2,s*1.15,1.0,4.5,pt)}
+   for(const zz of[5.9,7.2,8.5])for(const s of[-1,1]){const w=addCyl(.5,.5,.35,14,MAT.tyre,s*1.02,.5,zz,pt);w.rotation.z=Math.PI/2;const j=addCyl(.3,.3,.36,12,MAT.steel,s*1.03,.5,zz,pt);j.rotation.z=Math.PI/2}
+   addBox(2.4,.5,.06,MAT.dark2,0,1.2,8.85,pt);for(const s of[-1,1])addBox(.36,.14,.05,P('#c0221c',{emissive:0x400000}),s*.9,1.25,8.9,pt);addBox(.04,2.6,.06,MAT.dark2,0,3.0,8.82,pt)}
+  else{addBox(2.5,1.2,12,P('#7c8288'),0,1.6,1.8,pt);rbox(2.5,2.6,11.5,.1,P(z>10?'#d9dbd6':'#3d7d4a',{shininess:30}),0,3.4,2,pt);for(const zz of[-5.2,0,4,5.4])for(const s of[-1,1]){const w=addCyl(.5,.5,.35,12,MAT.tyre,s*1.05,.5,zz,pt);w.rotation.z=Math.PI/2}}}
  // yüksek fiyat direği (uzaktan görünür, gece ışıklı)
  const pl=new THREE.Group();pl.position.set(11,0,-30);g.add(pl);addBox(.7,13,.7,MAT.steel,0,6.5,0,pl);
  const ptx=ctex(256,512,(q,w,hh)=>{q.fillStyle=B.c1;q.fillRect(0,0,w,hh);q.fillStyle='#fff';q.fillRect(14,170,w-28,320);q.fillStyle=B.c2;q.font='800 '+(B.ad.length>6?46:58)+'px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(B.ad,w/2,70);q.font='700 40px "Barlow Condensed",sans-serif';q.fillText(L==='tr'?'24 SAAT':'24 H',w/2,128);
