@@ -4,7 +4,7 @@
 'use strict';
 let GLS=null;
 /* trafik otomobili modeli: bir kez yüklenir, her araç kopyasını kullanır */
-try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otomobil.glb?v=2',gl=>{window.TRAFIK_OTO=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/tir.glb?v=1',gl=>{window.TRAFIK_TIR=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/dolmus.glb?v=1',gl=>{window.TRAFIK_DOLMUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otobus.glb?v=1',gl=>{window.TRAFIK_OTOBUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/pikap.glb?v=1',gl=>{window.TRAFIK_PIKAP=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/servis.glb?v=1',gl=>{window.TRAFIK_SERVIS=gl.scene},undefined,()=>{})}catch(e){}const PALET=['#f3f3f0','#f3f3f0','#f3f3f0','#c7cacd','#9aa0a6','#4b4f54','#1c1d20','#1f3a66','#8e1d1d','#e5dcc4','#2c5a3c'];
+try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otomobil.glb?v=2',gl=>{window.TRAFIK_OTO=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/tir.glb?v=1',gl=>{window.TRAFIK_TIR=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/dolmus.glb?v=1',gl=>{window.TRAFIK_DOLMUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otobus.glb?v=1',gl=>{window.TRAFIK_OTOBUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/pikap.glb?v=1',gl=>{window.TRAFIK_PIKAP=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/servis.glb?v=1',gl=>{window.TRAFIK_SERVIS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/ambulans.glb?v=1',gl=>{window.TRAFIK_AMBULANS=gl.scene},undefined,()=>{})}catch(e){}const PALET=['#f3f3f0','#f3f3f0','#f3f3f0','#c7cacd','#9aa0a6','#4b4f54','#1c1d20','#1f3a66','#8e1d1d','#e5dcc4','#2c5a3c'];
 const SEHIR=['34','06','35','16','01','07','42','58','10','17','59','22','55','45','31','27'];
 const HARF='ABCDEFGHJKLMNPRSTUVYZ';
 /* taksi: İstanbul ticari taksi plakası 34 T + harf + rakam */
@@ -256,19 +256,22 @@ function acilArac(type,V,g,W,glass,paint){const tr=L==='tr';
   for(const z of[-1.55,1.55])for(const x of[-.88,.88]){wheel(.4,.27,x,.4,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
   isiklar(V,g,-2.74,2.73,.68,.95,1.0);plakaTak(g,-2.78,2.78,.55,.56);aynalar(g,.96,1.4,-1.45,pm);V.len=5.45;V.wid=1.9;V.spd0=V.spd=20}
  else if(type==='ambulans'){const w=2.0,bm=P('#f7f7f4',{shininess:90,specular:0x777777}),sar=P('#f2d21b',{shininess:60});
+  const AM=window.TRAFIK_AMBULANS;/* Blender modeli (araclar/ambulans/ambulans.py → www/model/ambulans.glb); yüklenmezse eski gövde */
+  if(AM)modelTak(AM,g,W,V,.37);else{
   paint(prof([[-2.9,.42],[-2.95,.85],[-2.8,1.02],[-2.3,1.16],[-1.7,1.98],[-1.55,2.02],[-1.55,2.7],[3.1,2.72],[3.12,.42]],w,bm,g));
   prof([[-2.25,1.19],[-1.72,1.92],[-1.6,1.92],[-1.6,1.22]],w+.02,glass,g,.02);camP(g,[-2.3,1.16],[-1.7,1.98],w*.92,glass);
   for(const s of[1,-1]){addBox(.03,.5,.75,glass,s*(w/2+.002),2.05,.2,g);addBox(.02,1.75,.03,MAT.dark,s*(w/2+.008),1.55,-.45,g);addBox(.02,1.75,.03,MAT.dark,s*(w/2+.008),1.55,.8,g)}
+  }
   /* sarı-kırmızı dama (battenburg) şerit ve 112 yazısı */
   const dama=ctex(512,64,(q,ww,h)=>{const n=16;for(let i=0;i<n;i++)for(let j=0;j<2;j++){q.fillStyle=(i+j)%2?'#d4232b':'#f2d21b';q.fillRect(i*ww/n,j*h/2,ww/n,h/2)}});
   for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(4.6,.42),new THREE.MeshBasicMaterial({map:dama,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(s*(w/2+.012),1.12,.75);m.rotation.y=s*Math.PI/2;g.add(m)}
   acilYan(g,acilYazi(tr?'112 ACİL':'112 EMERGENCY','#f7f7f4','#d4232b'),w/2,2.32,1.15,2.4,.42);
-  const ar=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.42),new THREE.MeshBasicMaterial({map:dama}));ar.position.set(0,1.12,3.135);g.add(ar);addBox(.03,2.1,.04,MAT.dark,0,1.5,3.13,g);
-  const on=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.2),new THREE.MeshBasicMaterial({map:acilYazi(tr?'AMBULANS':'AMBULANCE','#f7f7f4','#d4232b',null,true)}));on.position.set(0,1.1,-2.83);on.rotation.y=Math.PI;on.rotation.x=-.35;g.add(on);
-  addBox(w+.04,.3,.12,MAT.dark2,0,.5,-2.96,g);addBox(w+.04,.3,.12,MAT.dark2,0,.5,3.14,g);addBox(1.0,.24,.05,MAT.dark,0,.8,-2.95,g);
-  V.beac=ledBar(g,2.08,-1.75,1.3,[0x2a5bff,0xff2a2a,0x2a5bff,0xff2a2a]);const b2=ledBar(g,2.76,3.0,1.2,[0x2a5bff,0xff9a1a,0x2a5bff]);V.beac.push(...b2);
-  for(const z of[-1.83,1.83])for(const x of[-.86,.86]){wheel(.36,.24,x,.36,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
-  isiklar(V,g,-2.96,3.14,.72,.86,1.25);plakaTak(g,-3.0,3.17,.5,.5);aynalar(g,1.02,1.65,-1.65,bm);V.len=6.05;V.wid=2.02;V.spd0=V.spd=20}
+  const ar=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.42),new THREE.MeshBasicMaterial({map:dama}));ar.position.set(0,1.12,AM?3.022:3.135);g.add(ar);if(!AM)addBox(.03,2.1,.04,MAT.dark,0,1.5,3.13,g);
+  const on=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.2),new THREE.MeshBasicMaterial({map:acilYazi(tr?'AMBULANS':'AMBULANCE','#f7f7f4','#d4232b',null,true)}));on.position.set(0,AM?1.2:1.1,AM?-2.72:-2.83);on.rotation.y=Math.PI;on.rotation.x=AM?-.5:-.35;g.add(on);
+  if(!AM){addBox(w+.04,.3,.12,MAT.dark2,0,.5,-2.96,g);addBox(w+.04,.3,.12,MAT.dark2,0,.5,3.14,g);addBox(1.0,.24,.05,MAT.dark,0,.8,-2.95,g)}
+  V.beac=AM?ledBar(g,2.66,-1.2,1.3,[0x2a5bff,0xff2a2a,0x2a5bff,0xff2a2a]):ledBar(g,2.08,-1.75,1.3,[0x2a5bff,0xff2a2a,0x2a5bff,0xff2a2a]);const b2=ledBar(g,2.76,3.0,1.2,[0x2a5bff,0xff9a1a,0x2a5bff]);V.beac.push(...b2);
+  if(AM)plakaTak(g,-3.13,3.12,.5,.6);else{for(const z of[-1.83,1.83])for(const x of[-.86,.86]){wheel(.36,.24,x,.36,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
+  isiklar(V,g,-2.96,3.14,.72,.86,1.25);plakaTak(g,-3.0,3.17,.5,.5);aynalar(g,1.02,1.65,-1.65,bm)}V.len=6.05;V.wid=2.02;V.spd0=V.spd=20}
  else if(type==='arazoz'){const w=2.35,rm=P('#c8161d',{shininess:85,specular:0x666666}),gm=P('#c9ccd0',{shininess:70});
   paint(prof([[-3.15,.8],[-3.2,1.55],[-3.12,2.5],[-2.95,2.88],[-1.75,2.92],[-1.75,.8]],w,rm,g,.1));
   prof([[-3.17,1.75],[-3.1,2.48],[-2.93,2.8],[-2.6,2.8],[-2.6,1.75]],w+.02,glass,g,.03);camP(g,[-3.2,1.7],[-3.1,2.55],w*.9,glass);
