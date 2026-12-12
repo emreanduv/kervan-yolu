@@ -4,7 +4,7 @@
 'use strict';
 let GLS=null;
 /* trafik otomobili modeli: bir kez yüklenir, her araç kopyasını kullanır */
-try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otomobil.glb?v=2',gl=>{window.TRAFIK_OTO=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/tir.glb?v=1',gl=>{window.TRAFIK_TIR=gl.scene},undefined,()=>{})}catch(e){}const PALET=['#f3f3f0','#f3f3f0','#f3f3f0','#c7cacd','#9aa0a6','#4b4f54','#1c1d20','#1f3a66','#8e1d1d','#e5dcc4','#2c5a3c'];
+try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otomobil.glb?v=2',gl=>{window.TRAFIK_OTO=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/tir.glb?v=1',gl=>{window.TRAFIK_TIR=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/dolmus.glb?v=1',gl=>{window.TRAFIK_DOLMUS=gl.scene},undefined,()=>{})}catch(e){}const PALET=['#f3f3f0','#f3f3f0','#f3f3f0','#c7cacd','#9aa0a6','#4b4f54','#1c1d20','#1f3a66','#8e1d1d','#e5dcc4','#2c5a3c'];
 const SEHIR=['34','06','35','16','01','07','42','58','10','17','59','22','55','45','31','27'];
 const HARF='ABCDEFGHJKLMNPRSTUVYZ';
 /* taksi: İstanbul ticari taksi plakası 34 T + harf + rakam */
@@ -58,6 +58,15 @@ function makeVeh2(type){const g=new THREE.Group();g.userData.dinamik=1;g.rotatio
   addBox(w+.04,.3,.12,MAT.dark2,0,.55,-2.34,g);addBox(w+.04,.3,.12,MAT.dark2,0,.55,2.33,g);for(const s of[1,-1])addBox(.06,.08,3.2,MAT.dark,s*.7,1.74,.5,g);
   for(const z of[-1.45,1.45])for(const x of[-.85,.85]){wheel(.38,.25,x,.38,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
   isiklar(V,g,-2.34,2.34,.66,.92,1.1);plakaTak(g,-2.4,2.4,.55,.6);aynalar(g,.95,1.2,-.85,pm);V.len=4.7;V.wid=1.9;V.spd0=V.spd=19+Math.random()*3}
+ else if(type==='dolmus'&&window.TRAFIK_DOLMUS){/* dolmuş: Blender modeli (araclar/dolmus/dolmus.py → www/model/dolmus.glb), tabela ve plakalar oyundan */
+  const m=TRAFIK_DOLMUS.clone(true);const H=[],T=[],I=[];
+  m.traverse(o=>{if(/^teker/.test(o.name)){o.rotation.order='YXZ';W.push({g:o,r:.37});if(/_on_/.test(o.name))V.FW.push(W[W.length-1])}
+   if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;const mt=o.material,ad=mt&&mt.name;
+   if(ad==='boya'){o.userData.paint=true}else if(ad==='far'){o.material=mt.clone();H.push(o)}else if(ad==='stop'){o.material=mt.clone();T.push(o)}
+   else if(ad==='sinyal'){o.material=mt.clone();const b=new THREE.Box3().setFromObject(o);I.push([(b.min.x+b.max.x)>0?1:-1,o])}else if(ad==='cam'){o.castShadow=false;/* koyu füme yolcu camı: içi boş gövde görünmesin */o.material=mt.clone();o.material.transparent=false;o.material.opacity=1;o.material.depthWrite=true;o.material.color.setHex(0x0d1418);o.material.roughness=.06;o.material.metalness=.55}});
+  g.add(m);V.H=H;V.T=T;V.I=I;
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.3),new THREE.MeshBasicMaterial({map:ctex(256,64,(q,ww,h)=>{q.fillStyle='#f2c230';q.fillRect(0,0,ww,h);q.fillStyle='#111';q.font='800 40px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(L==='tr'?'DOLMUŞ':'MINIBUS',ww/2,48)})}));sg.position.set(0,2.84,-1.2);sg.rotation.y=Math.PI;g.add(sg);addBox(1.24,.34,.08,MAT.dark,0,2.84,-1.15,g);addBox(.06,.2,.06,MAT.dark,-.4,2.66,-1.15,g);addBox(.06,.2,.06,MAT.dark,.4,2.66,-1.15,g);
+  plakaTak(g,-3.13,3.12,.5,.6);V.len=6.2;V.wid=2.3;V.spd0=V.spd=16+Math.random()*2}
  else if(type==='dolmus'){const w=2.0,cm=P('#f1ead2',{shininess:80});
   paint(prof([[-2.95,.42],[-3.0,1.0],[-2.75,1.25],[-2.2,1.55],[-1.75,2.55],[2.9,2.6],[2.98,2.4],[2.98,.42]],w,cm,g));
   prof([[-2.15,1.58],[-1.75,2.48],[-1.2,2.5],[-1.2,1.6]],w+.02,glass,g,.02);camP(g,[-2.2,1.55],[-1.75,2.55],w*.92,glass);for(let k=0;k<4;k++)addBox(w+.02,.62,.92,glass,0,2.02,-.5+k*.95,g);addBox(w-.3,.7,.05,glass,0,1.95,2.99,g);
