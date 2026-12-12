@@ -82,6 +82,10 @@ window.agacParca=function(){try{resKur()}catch(e){console.log('res',e)}const N0=
    else if(c2<N){d.position.set(x,h+2.4*s+1.8*s,z);d.scale.set(s*.95,s*.85,s*.95);d.rotation.set(0,rnd()*6,0);d.updateMatrix();crown2.setMatrixAt(c2,d.matrix);col.setHSL(.2+rnd()*.08,.5,.24+rnd()*.1);crown2.setColorAt(c2,col);kol=[1,c2];c2++}else continue;
    d.position.set(x,h+1.2*s,z);d.scale.set(s,s,s);d.rotation.set(0,0,0);d.updateMatrix();KOL.push(kol);trunk.setMatrixAt(ct++,d.matrix)}
   crown.count=c1;crown2.count=c2;trunk.count=ct;trunk.userData.ince=1;/* gövde yeniden oturtulunca tepe de onunla kayar */trunk.userData.kol=KOL.map(k=>[k[0]?crown2:crown,k[1]]);const g=new THREE.Group();for(const m of[crown,crown2,trunk]){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;if(m.instanceColor)m.instanceColor.needsUpdate=true;g.add(m)}
+  /* gerçek ağaç kartı (js/agac.js, G136): yapraklı ağaçlar fotoğraf gerçekliğinde; gövdesi kartın içinde, eski gövde örneği sıfırlanır */
+  if(window.AGAC&&AGAC.var('yaprak')&&!RG().snow&&c2){const L2=[],M=new THREE.Matrix4(),pp=new THREE.Vector3(),qq=new THREE.Quaternion(),ss=new THREE.Vector3(),E=new THREE.Euler();
+   for(let k=0;k<c2;k++){crown2.getMatrixAt(k,M);M.decompose(pp,qq,ss);const s=ss.x/.95;E.setFromQuaternion(qq);L2.push({x:pp.x,h:pp.y-(2.4+1.8)*s,z:pp.z,s,r:E.y,col:new THREE.Color().setHSL(.22+rnd()*.06,.2,.84+rnd()*.12)})}
+   const kY=AGAC.kur('yaprak',L2);if(kY){kY.frustumCulled=false;g.add(kY);crown2.count=0;const Z=new THREE.Matrix4().makeScale(0,0,0);KOL.forEach((kl,t)=>{if(kl[0]===1)trunk.setMatrixAt(t,Z)});trunk.instanceMatrix.needsUpdate=true}}
   scene.add(g);PARCA.push({i0,i1,g})}};
 
 /* ---------- Yerleşim (gerçek veri: OSM bina dokusu) ----------
