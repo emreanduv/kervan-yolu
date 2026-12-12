@@ -4,7 +4,7 @@
 'use strict';
 let GLS=null;
 /* trafik otomobili modeli: bir kez yüklenir, her araç kopyasını kullanır */
-try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otomobil.glb?v=2',gl=>{window.TRAFIK_OTO=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/tir.glb?v=1',gl=>{window.TRAFIK_TIR=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/dolmus.glb?v=1',gl=>{window.TRAFIK_DOLMUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otobus.glb?v=1',gl=>{window.TRAFIK_OTOBUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/pikap.glb?v=1',gl=>{window.TRAFIK_PIKAP=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/servis.glb?v=1',gl=>{window.TRAFIK_SERVIS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/ambulans.glb?v=1',gl=>{window.TRAFIK_AMBULANS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/suv.glb?v=1',gl=>{window.TRAFIK_SUV=gl.scene},undefined,()=>{})}catch(e){}const PALET=['#f3f3f0','#f3f3f0','#f3f3f0','#c7cacd','#9aa0a6','#4b4f54','#1c1d20','#1f3a66','#8e1d1d','#e5dcc4','#2c5a3c'];
+try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otomobil.glb?v=2',gl=>{window.TRAFIK_OTO=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/tir.glb?v=1',gl=>{window.TRAFIK_TIR=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/dolmus.glb?v=1',gl=>{window.TRAFIK_DOLMUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otobus.glb?v=1',gl=>{window.TRAFIK_OTOBUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/pikap.glb?v=1',gl=>{window.TRAFIK_PIKAP=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/servis.glb?v=1',gl=>{window.TRAFIK_SERVIS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/ambulans.glb?v=1',gl=>{window.TRAFIK_AMBULANS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/suv.glb?v=1',gl=>{window.TRAFIK_SUV=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/arazoz.glb?v=1',gl=>{window.TRAFIK_ARAZOZ=gl.scene},undefined,()=>{})}catch(e){}const PALET=['#f3f3f0','#f3f3f0','#f3f3f0','#c7cacd','#9aa0a6','#4b4f54','#1c1d20','#1f3a66','#8e1d1d','#e5dcc4','#2c5a3c'];
 const SEHIR=['34','06','35','16','01','07','42','58','10','17','59','22','55','45','31','27'];
 const HARF='ABCDEFGHJKLMNPRSTUVYZ';
 /* taksi: İstanbul ticari taksi plakası 34 T + harf + rakam */
@@ -278,10 +278,13 @@ function acilArac(type,V,g,W,glass,paint){const tr=L==='tr';
   if(AM)plakaTak(g,-3.13,3.12,.5,.6);else{for(const z of[-1.83,1.83])for(const x of[-.86,.86]){wheel(.36,.24,x,.36,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
   isiklar(V,g,-2.96,3.14,.72,.86,1.25);plakaTak(g,-3.0,3.17,.5,.5);aynalar(g,1.02,1.65,-1.65,bm)}V.len=6.05;V.wid=2.02;V.spd0=V.spd=20}
  else if(type==='arazoz'){const w=2.35,rm=P('#c8161d',{shininess:85,specular:0x666666}),gm=P('#c9ccd0',{shininess:70});
+  const AZ=window.TRAFIK_ARAZOZ;/* kabin ve şasi Blender modelinden (araclar/arazoz/arazoz.py → www/model/arazoz.glb); ekipman gövdesi aşağıda */
+  if(AZ)modelTak(AZ,g,W,V,.52);else{
   paint(prof([[-3.15,.8],[-3.2,1.55],[-3.12,2.5],[-2.95,2.88],[-1.75,2.92],[-1.75,.8]],w,rm,g,.1));
   prof([[-3.17,1.75],[-3.1,2.48],[-2.93,2.8],[-2.6,2.8],[-2.6,1.75]],w+.02,glass,g,.03);camP(g,[-3.2,1.7],[-3.1,2.55],w*.9,glass);
   addBox(w+.02,.42,.14,MAT.dark2,0,1.05,-3.24,g);addBox(1.6,.5,.06,MAT.chrome,0,1.5,-3.22,g);addBox(w+.04,.08,.08,P('#f4f4f0'),0,1.78,-3.21,g);
   for(const s of[1,-1]){addBox(.06,.9,.05,MAT.dark,s*(w/2+.01),1.65,-2.2,g);addBox(.3,.08,.5,MAT.dark2,s*(w/2+.05),.95,-2.5,g)}
+  }
   /* arka gövde: ekipman dolapları (kepenk), üstte su tankı ve merdiven */
   const gv=rbox(w,2.05,4.95,.05,rm,0,1.88,.88,g);gv.userData.paint=true;for(let k=0;k<3;k++)for(const s of[1,-1]){const kp=addBox(.02,1.4,1.5,gm,s*(w/2+.005),1.72,-.75+k*1.62,g);kp.userData.paint=false;for(let j=0;j<7;j++)addBox(.025,.02,1.46,P('#a8acb0'),s*(w/2+.012),1.1+j*.2,-.75+k*1.62,g)}
   addBox(w+.04,.22,4.95,P('#f4f4f0',{shininess:40}),0,.98,.88,g);acilYan(g,acilYazi(tr?'İTFAİYE':'FIRE BRIGADE','#c8161d','#ffffff','#f4f4f0'),w/2,2.62,.88,3.1,.46);
@@ -292,9 +295,9 @@ function acilArac(type,V,g,W,glass,paint){const tr=L==='tr';
   const ay=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.3,12),gm);ay.position.y=.15;top.add(ay);const nl=new THREE.Mesh(new THREE.CylinderGeometry(.05,.08,.9,10),P('#d8dadc',{shininess:90}));nl.rotation.x=Math.PI/2-.35;nl.position.set(0,.42,-.4);top.add(nl);
   const agiz=new THREE.Object3D();agiz.position.set(0,.58,-.86);top.add(agiz);top.userData.agiz=agiz;V.top=top;
   V.beac=ledBar(g,2.98,-2.85,1.6,[0xff2a2a,0x2a5bff,0xff2a2a,0x2a5bff]);
-  addBox(.4,.65,4.9,MAT.dark2,0,.62,.4,g);
-  for(const z of[-1.95,1.95])for(const x of[-.96,.96]){wheel(.52,.36,x,.52,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
-  isiklar(V,g,-3.25,3.38,.82,1.05,1.0,true);plakaTak(g,-3.33,3.4,.72,.72);aynalar(g,1.2,2.2,-2.9,rm);V.len=7.2;V.wid=2.4;V.spd0=V.spd=17}
+  if(!AZ)addBox(.4,.65,4.9,MAT.dark2,0,.62,.4,g);
+  if(AZ)plakaTak(g,-3.44,3.4,.78,.72);else{for(const z of[-1.95,1.95])for(const x of[-.96,.96]){wheel(.52,.36,x,.52,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
+  isiklar(V,g,-3.25,3.38,.82,1.05,1.0,true);plakaTak(g,-3.33,3.4,.72,.72);aynalar(g,1.2,2.2,-2.9,rm);}V.len=7.2;V.wid=2.4;V.spd0=V.spd=17}
  else if(type==='ekip'){/* saha ekibinin kompakt SUV'u (4,34 m, en 1,80, boy 1,69, dingil arası 2,67, yerden yükseklik 21 cm). Tanınan çizgiler: yüksek ve küt burun,
    farları birleştiren yatay ızgara, alt gövdeyi saran kalın siyah dodik ve iri çamurluk kemerleri, gümüş ön ve arka koruma plakası, yükselen bel çizgisi,
    kalın C direği, dik arka kapak, tavan barları, köşelerde kare stoplar. */
