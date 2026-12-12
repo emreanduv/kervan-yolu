@@ -1715,12 +1715,17 @@ function placeRing(r,b,p){const y=getH(p.x,p.z);r.position.set(p.x,y+.35,p.z);b.
 function freeJob(){FPTS.site={x:SITE.x,z:SITE.z};if(G.fj%2===0){G.oem=OEMS[Math.floor(hash2(G.fj+7,REG.length)*OEMS.length)];drawOem(G.oem);drawSiteSign(G.inv||INV[REG][0],G.oem)}const back=G.fj%2===1;const types=back?['raf']:['kule','kanat','nasel','kasa','hub','aktarma','ankraj','konteyner'];const cg=types[G.fj%2===1?0:(Math.floor(G.fj/2)+((REG==='ege'||REG==='trakya')?1:0))%types.length];
  G.fr={from:back?'site':'port',to:back?'port':'site',cargo:cg,loaded:false};for(const k in CARGO)CARGO[k].visible=false;crates.forEach(c=>{if(c.parent===trailer.g){scene.add(c)}c.visible=false});world.straps.forEach(s=>s.visible=false);
  placeRing(pickRing,pickBeam,FPTS[G.fr.from]);ring.visible=ringBeam.visible=false;G.target=FPTS[G.fr.from];
- setObj(T('fo_pick').replace('{from}',T(G.fr.from==='port'?'fp_port':'fp_site')))}
-function freeCargoName(c){return c==='raf'?T('j_donus'):T('j_'+c)}
-function freeLogic(){const v=truck.v,sp=Math.abs(v.speed),f=G.fr;if(!f){if(actFn&&actFn!==rescue&&!actFn.kantar&&!actFn.yakit&&!actFn.dozer)setAct(null);return}const p=f.loaded?FPTS[f.to]:FPTS[f.from];const d=Math.hypot(v.x-p.x,v.z-p.z);
- if(d<12&&sp<.8){if(!f.loaded)setAct(T('fpick'),()=>{f.loaded=true;const c=f.cargo;if(c==='kasa'){crates.forEach((cr,i)=>{trailer.g.add(cr);cr.position.copy(trailer.slots[i]);cr.rotation.set(0,0,0);labelCrate(cr,G.oem+'|'+T(['cr1','cr2','cr3'][i]));cr.visible=true})}else CARGO[c==='raf'?'raf':c].visible=true;
+ setObj(T('fo_pick').replace('{from}',T(G.fr.from==='port'?'fp_port':'fp_site')))
+ /* Emre, 12 Aralık 2026: serbest modda oyuncular yükünü almadan limandan çıkıyordu (çok şikâyet). Tır yükleme noktasının yakınındaysa
+    (açılışta limanda, teslimden sonra aynı yerde) yük vinçle kendiliğinden dorseye konur; oyuncu boş dorseyle yola çıkamaz. */
+ G.otoYuk=1}
+function freePick(){const f=G&&G.fr;if(!f)return;if(f.loaded)return;f.loaded=true;const c=f.cargo;if(c==='kasa'){crates.forEach((cr,i)=>{trailer.g.add(cr);cr.position.copy(trailer.slots[i]);cr.rotation.set(0,0,0);labelCrate(cr,G.oem+'|'+T(['cr1','cr2','cr3'][i]));cr.visible=true})}else CARGO[c==='raf'?'raf':c].visible=true;
    G.job={type:c==='raf'?'donus':c};doStrapFree();if(f.from==='port')freePortExit(G.job.type);pickRing.visible=pickBeam.visible=false;placeRing(ring,ringBeam,FPTS[f.to]);G.target=FPTS[f.to];setAct(null);toast(T('ft_loaded'),'#ffe08a',2);blip(400,700,.2);
-   G.frObj=T('fo_drop').replace('{cargo}',freeCargoName(c)).replace('{to}',T(f.to==='port'?'fp_port':'fp_site'));setObj(G.frObj)});
+   G.frObj=T('fo_drop').replace('{cargo}',freeCargoName(c)).replace('{to}',T(f.to==='port'?'fp_port':'fp_site'));setObj(G.frObj)}
+function freeOtoYukle(){const f=G&&G.fr,v=truck&&truck.v;if(!f||f.loaded||!v)return;const p=FPTS[f.from];if(p&&Math.hypot(v.x-p.x,v.z-p.z)<90)freePick()}
+function freeCargoName(c){return c==='raf'?T('j_donus'):T('j_'+c)}
+function freeLogic(){const v=truck.v,sp=Math.abs(v.speed),f=G.fr;if(G.otoYuk&&f){G.otoYuk=0;freeOtoYukle()}if(!f){if(actFn&&actFn!==rescue&&!actFn.kantar&&!actFn.yakit&&!actFn.dozer)setAct(null);return}const p=f.loaded?FPTS[f.to]:FPTS[f.from];const d=Math.hypot(v.x-p.x,v.z-p.z);
+ if(d<12&&sp<.8){if(!f.loaded)setAct(T('fpick'),freePick);
   else setAct(T('fdrop'),()=>{G.bl=G.blT=0;CARGO.kanat.rotation.x=0;const pts=150+Math.round(ROADLEN/20);G.bonus=(G.bonus||0)+pts;for(const k in CARGO)CARGO[k].visible=false;crates.forEach(c=>{scene.add(c);c.visible=false});world.straps.forEach(s=>s.visible=false);
    setAct(null);toast(T('ft_done').replace('{p}',pts),'#8ff0a4',2.2);blip(523,784,.3);G.job={type:'free'};G.fj++;const gg=G;setTimeout(()=>{if(mode==='free'&&G===gg&&!G.fr){freeJob();toast(T('fnext'),'#ffe08a',1.6)}},1600);G.fr=null})}
  else bladeAct()}
