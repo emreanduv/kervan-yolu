@@ -4,7 +4,7 @@
 'use strict';
 let GLS=null;
 /* trafik otomobili modeli: bir kez yüklenir, her araç kopyasını kullanır */
-try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otomobil.glb?v=2',gl=>{window.TRAFIK_OTO=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/tir.glb?v=1',gl=>{window.TRAFIK_TIR=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/dolmus.glb?v=1',gl=>{window.TRAFIK_DOLMUS=gl.scene},undefined,()=>{})}catch(e){}const PALET=['#f3f3f0','#f3f3f0','#f3f3f0','#c7cacd','#9aa0a6','#4b4f54','#1c1d20','#1f3a66','#8e1d1d','#e5dcc4','#2c5a3c'];
+try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otomobil.glb?v=2',gl=>{window.TRAFIK_OTO=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/tir.glb?v=1',gl=>{window.TRAFIK_TIR=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/dolmus.glb?v=1',gl=>{window.TRAFIK_DOLMUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otobus.glb?v=1',gl=>{window.TRAFIK_OTOBUS=gl.scene},undefined,()=>{})}catch(e){}const PALET=['#f3f3f0','#f3f3f0','#f3f3f0','#c7cacd','#9aa0a6','#4b4f54','#1c1d20','#1f3a66','#8e1d1d','#e5dcc4','#2c5a3c'];
 const SEHIR=['34','06','35','16','01','07','42','58','10','17','59','22','55','45','31','27'];
 const HARF='ABCDEFGHJKLMNPRSTUVYZ';
 /* taksi: İstanbul ticari taksi plakası 34 T + harf + rakam */
@@ -25,6 +25,14 @@ function plakaTak(g,zf,zr,y,yr){const t=plaka();for(const [z,yy,ry] of[[zf,y,Mat
 
 // ön/arka cam: profil kenarına paralel, dışa 2 cm itilmiş düzlem
 function camP(g,a,b,w,mat,out){const dz=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dz,dy);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,L),mat);const nz=-dy/L*(out||1),ny=dz/L*(out||1);/* gövde profilinin kenar yuvarlatması (.06) camı örtmesin: cam onun dışına konur */m.position.set(0,(a[1]+b[1])/2+ny*.075,(a[0]+b[0])/2+nz*.075);m.rotation.x=-Math.atan2(dy,dz)+Math.PI/2*(out||1)*0;m.lookAt(m.position.x,m.position.y+ny,m.position.z+nz);g.add(m);m.material.side=THREE.DoubleSide;return m}
+/* Blender modelini trafik aracına takar: tekerler oyunun teker listesine, far/stop/sinyal lambaları ışık listelerine; cam koyu füme ve opak (içi boş gövde görünmesin) */
+function modelTak(M,g,W,V,r,boya){const m=M.clone(true);const H=[],T=[],I=[];
+ m.traverse(o=>{if(/^teker/.test(o.name)){o.rotation.order='YXZ';W.push({g:o,r});if(/_on_/.test(o.name))V.FW.push(W[W.length-1])}
+  if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;const mt=o.material,ad=mt&&mt.name;
+  if(ad==='boya'){if(boya){o.material=mt.clone();o.material.color.set(boya)}o.userData.paint=true}else if(ad==='far'){o.material=mt.clone();H.push(o)}else if(ad==='stop'){o.material=mt.clone();T.push(o)}
+  else if(ad==='sinyal'){o.material=mt.clone();const b=new THREE.Box3().setFromObject(o);I.push([(b.min.x+b.max.x)>0?1:-1,o])}
+  else if(ad==='cam'){o.castShadow=false;o.material=mt.clone();o.material.transparent=false;o.material.opacity=1;o.material.depthWrite=true;o.material.color.setHex(0x0d1418);o.material.roughness=.06;o.material.metalness=.55}});
+ g.add(m);V.H=H;V.T=T;V.I=I;return m}
 function makeVeh2(type){const g=new THREE.Group();g.userData.dinamik=1;g.rotation.order='YXZ';const W=[];const col=type==='taksi'?'#f2c200':PALET[Math.floor(Math.random()*PALET.length)];const pm=P(col,{shininess:95,specular:0x777777});
  const V={g,W,type,len:4.4,wid:1.8,spd0:19,spd:19,i:0,dir:1,off:0,on:false,brake:false,honk:0,crashT:0,FW:[],pitch:0};const paint=m=>{m.userData.paint=true;return m};const glass=GLS||(GLS=new THREE.MeshStandardMaterial({color:0x18222a,roughness:.12,metalness:.35,envMapIntensity:.55}));
  TAKSI_P=type==='taksi'?1:0;let sub=type==='taksi'?'sedan':type;if(type==='oto'){const r=Math.random();sub=r<.45?'sedan':r<.8?'hatch':'suv'}
@@ -96,6 +104,10 @@ function makeVeh2(type){const g=new THREE.Group();g.userData.dinamik=1;g.rotatio
   for(const z of[-1.375,1.375])for(const x of[-.79,.79]){wheel(.31,.21,x,.31,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
   isiklar(V,g,-2.33,2.31,.66,.72,.7);for(const h of[...V.H,...V.T])g.remove(h);V.H=FH;V.T=FT;plakaTak(g,-2.4,2.39,.55,.62);aynalar(g,.95,1.25,-1.3,sy);V.len=4.4;V.wid=1.85;V.spd0=V.spd=20}
  else if(['jandarma','ambulans','arazoz','ekip'].includes(type))acilArac(type,V,g,W,glass,paint);
+ else if(type==='otobus'&&window.TRAFIK_OTOBUS){/* şehirlerarası otobüs: Blender modeli (araclar/otobus/otobus.py → www/model/otobus.glb); güzergâh tabelası ve plakalar oyundan */
+  modelTak(TRAFIK_OTOBUS,g,W,V,.52);
+  const ds=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.3),new THREE.MeshBasicMaterial({map:ctex(512,80,(q,ww,h)=>{q.fillStyle='#0b0d0c';q.fillRect(0,0,ww,h);q.fillStyle='#ffb21a';q.font='700 46px monospace';q.textAlign='center';q.fillText(L==='tr'?'ŞEHİRLERARASI':'INTERCITY',ww/2,58)})}));ds.position.set(0,3.2,-5.9);ds.rotation.y=Math.PI;ds.rotation.x=-.32;g.add(ds);
+  plakaTak(g,-6.21,6.19,.75,.95);V.len=12.3;V.wid=2.6;V.spd0=V.spd=21}
  else if(type==='otobus'){const w=2.52,bm=P('#f4f5f3',{shininess:85});
   paint(prof([[-6.0,.55],[-6.05,2.2],[-5.85,3.25],[-5.4,3.55],[5.8,3.55],[6.05,3.3],[6.05,.55]],w,bm,g,.1));
   prof([[-6.02,1.55],[-5.88,3.15],[-5.5,3.4],[-5.3,1.55]],w+.02,glass,g,.03);addBox(w+.03,1.05,10.4,glass,0,2.55,.55,g);for(let k=0;k<7;k++)addBox(w+.04,1.06,.08,MAT.dark,0,2.55,-4.2+k*1.6,g);
