@@ -2,7 +2,9 @@
    camlar, çamurluk boşlukları, aynalar, Türk plakaları; fren lambası, gece farı, dörtlü, ön teker dönüşü, frenle öne yatma. makeVeh'in yerine geçer. */
 (function(){
 'use strict';
-let GLS=null;const PALET=['#f3f3f0','#f3f3f0','#f3f3f0','#c7cacd','#9aa0a6','#4b4f54','#1c1d20','#1f3a66','#8e1d1d','#e5dcc4','#2c5a3c'];
+let GLS=null;
+/* trafik otomobili modeli: bir kez yüklenir, her araç kopyasını kullanır */
+try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otomobil.glb?v=2',gl=>{window.TRAFIK_OTO=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/tir.glb?v=1',gl=>{window.TRAFIK_TIR=gl.scene},undefined,()=>{})}catch(e){}const PALET=['#f3f3f0','#f3f3f0','#f3f3f0','#c7cacd','#9aa0a6','#4b4f54','#1c1d20','#1f3a66','#8e1d1d','#e5dcc4','#2c5a3c'];
 const SEHIR=['34','06','35','16','01','07','42','58','10','17','59','22','55','45','31','27'];
 const HARF='ABCDEFGHJKLMNPRSTUVYZ';
 /* taksi: İstanbul ticari taksi plakası 34 T + harf + rakam */
@@ -26,7 +28,19 @@ function camP(g,a,b,w,mat,out){const dz=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dz,d
 function makeVeh2(type){const g=new THREE.Group();g.userData.dinamik=1;g.rotation.order='YXZ';const W=[];const col=type==='taksi'?'#f2c200':PALET[Math.floor(Math.random()*PALET.length)];const pm=P(col,{shininess:95,specular:0x777777});
  const V={g,W,type,len:4.4,wid:1.8,spd0:19,spd:19,i:0,dir:1,off:0,on:false,brake:false,honk:0,crashT:0,FW:[],pitch:0};const paint=m=>{m.userData.paint=true;return m};const glass=GLS||(GLS=new THREE.MeshStandardMaterial({color:0x18222a,roughness:.12,metalness:.35,envMapIntensity:.55}));
  TAKSI_P=type==='taksi'?1:0;let sub=type==='taksi'?'sedan':type;if(type==='oto'){const r=Math.random();sub=r<.45?'sedan':r<.8?'hatch':'suv'}
- if(sub==='sedan'){const w=1.78;
+ /* Blender otomobil modeli (Emre, 12 Ara 2026: karşıdan gelen araçlar "kutu gibi" olmasın): sedan, hatchback, SUV ve taksi
+    oyuncunun Serbest Sürüş otomobilinin modelinden; her araç kendi boyası, farı, stop ve sinyal lambasıyla. Model yüklenmediyse eski gövde. */
+ if(window.TRAFIK_OTO&&(sub==='sedan'||sub==='hatch'||sub==='suv')){const m=TRAFIK_OTO.clone(true);const H=[],T=[],I=[];
+  m.traverse(o=>{if(/^teker/.test(o.name)){o.rotation.order='YXZ';W.push({g:o,r:.29});if(/_on_/.test(o.name))V.FW.push(W[W.length-1])}
+   if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;const mt=o.material,ad=mt&&mt.name;
+   if(ad==='boya'){o.material=mt.clone();o.material.color.set(col);o.material.envMapIntensity=1.1;o.userData.paint=true}
+   else if(ad==='far'){o.material=mt.clone();H.push(o)}else if(ad==='stop'){o.material=mt.clone();T.push(o)}
+   else if(ad==='sinyal'){o.material=mt.clone();const b=new THREE.Box3().setFromObject(o);I.push([(b.min.x+b.max.x)>0?1:-1,o])}
+   else if(ad==='cam'){o.castShadow=false}});
+  m.position.z=1.24;/* model 1,1 m arkadan 3,58 m öne uzanır: ortası araç merkezine */
+  if(sub==='hatch'){m.scale.set(.98,1,.88);m.position.z=1.24*.88}else if(sub==='suv'){m.scale.set(1.04,1.14,1.02);m.position.z=1.24*1.02}
+  g.add(m);V.H=H;V.T=T;V.I=I;V.len=sub==='hatch'?4.15:4.7;V.wid=sub==='suv'?2.05:1.98;V.spd0=V.spd=(sub==='suv'?20:19)+Math.random()*3;if(type==='taksi')taksiSus(g,V)}
+ else if(sub==='sedan'){const w=1.78;
   paint(prof([[-2.3,.38],[-2.32,.7],[-2.2,.82],[-1.25,.95],[-.55,1.42],[.65,1.44],[1.4,1.02],[2.25,.96],[2.32,.72],[2.28,.38]],w,pm,g));
   prof([[-1.18,.97],[-.55,1.38],[.62,1.4],[1.32,1.0]],w+.02,glass,g,.02);camP(g,[-1.25,.95],[-.55,1.42],w*.9,glass);camP(g,[.65,1.44],[1.4,1.02],w*.9,glass);addBox(.05,.42,.06,MAT.dark,w/2+.005,1.17,.05,g);addBox(.05,.42,.06,MAT.dark,-w/2-.005,1.17,.05,g);
   addBox(w+.02,.18,.1,MAT.dark2,0,.42,-2.33,g);addBox(w+.02,.18,.1,MAT.dark2,0,.42,2.3,g);addBox(.9,.18,.05,MAT.dark,0,.62,-2.33,g);
@@ -89,12 +103,19 @@ function makeVeh2(type){const g=new THREE.Group();g.userData.dinamik=1;g.rotatio
   for(const z of[-1.7,1.6])for(const x of[-.88,.88]){wheel(.4,.27,x,.4,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
   isiklar(V,g,-2.74,2.73,.68,.95,1.0);plakaTak(g,-2.78,2.78,.55,.56);aynalar(g,.96,1.4,-1.5,pm);V.len=5.4;V.wid=1.9;V.spd0=V.spd=18}
  else if(type==='tir'){const cab=P(['#f3f3f0','#2a5ea8','#b51f1f','#e7e7e2'][Math.floor(Math.random()*4)],{shininess:80});const w=2.5;
-  paint(prof([[-8.3,.75],[-8.36,2.4],[-8.2,3.55],[-7.7,3.85],[-6.2,3.85],[-6.1,.75]],w,cab,g,.12));prof([[-8.33,2.55],[-8.2,3.45],[-7.7,3.72],[-7.6,2.55]],w+.02,glass,g,.03);camP(g,[-8.36,2.5],[-8.22,3.5],w*.9,glass);
-  addBox(w+.02,.5,.14,MAT.dark2,0,1.0,-8.4,g);addBox(1.5,.6,.06,MAT.chrome,0,1.85,-8.39,g);addBox(.06,.4,1.6,MAT.dark,w/2+.02,1.0,-7.2,g);
+  /* çekici: oyuncunun tırıyla aynı Blender modeli (www/model/tir.glb), kendi boyasıyla; model yoksa eski profil gövde */
+  const TM=window.TRAFIK_TIR;let zon=-8.42;
+  if(TM){const m=TM.clone(true);m.position.z=-3.3;/* modelin ön dingili −4,1 → dorsenin önündeki −7,4 */
+   m.traverse(o=>{if(/^teker/.test(o.name)){o.rotation.order='YXZ';W.push({g:o,r:.56});if(/_on_/.test(o.name))V.FW.push(W[W.length-1])}
+    if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;const mt=o.material;if(!mt)return;
+    if(mt.name==='boya'){o.material=mt.clone();o.material.color.copy(cab.color);o.userData.paint=true}else if(mt.name==='cam')o.castShadow=false});
+   g.add(m);zon=-8.98}
+  else{paint(prof([[-8.3,.75],[-8.36,2.4],[-8.2,3.55],[-7.7,3.85],[-6.2,3.85],[-6.1,.75]],w,cab,g,.12));prof([[-8.33,2.55],[-8.2,3.45],[-7.7,3.72],[-7.6,2.55]],w+.02,glass,g,.03);camP(g,[-8.36,2.5],[-8.22,3.5],w*.9,glass);
+  addBox(w+.02,.5,.14,MAT.dark2,0,1.0,-8.4,g);addBox(1.5,.6,.06,MAT.chrome,0,1.85,-8.39,g);addBox(.06,.4,1.6,MAT.dark,w/2+.02,1.0,-7.2,g)}
   const tm=P(['#e6e6e2','#d9d9d3','#3a5f8a','#8a8f94'][Math.floor(Math.random()*4)],{shininess:30});const tr=rbox(2.52,3.0,13.4,.06,tm,0,2.55,1.0,g);tr.userData.paint=false;addBox(2.3,.22,13.2,MAT.dark2,0,.95,1.0,g);
   for(let k=0;k<14;k++)addBox(2.54,2.9,.04,P('#c9cbcd',{shininess:40}),0,2.55,-5.6+k*.98,g);
-  for(const z of[-7.4,-5.2,-4.0,5.0,6.3,7.6])for(const x of[-1.05,1.05]){wheel(.52,.36,x,.52,z,g,W);if(z<-7)V.FW.push(W[W.length-1])}
-  isiklar(V,g,-8.42,7.72,.95,1.0,1.05,true);plakaTak(g,-8.46,7.74,.85,.9);aynalar(g,1.32,2.8,-7.9,cab);V.len=16.5;V.wid=2.55;V.spd0=V.spd=17}
+  for(const z of(TM?[5.0,6.3,7.6]:[-7.4,-5.2,-4.0,5.0,6.3,7.6]))for(const x of[-1.05,1.05]){wheel(.52,.36,x,.52,z,g,W);if(z<-7)V.FW.push(W[W.length-1])}
+  isiklar(V,g,zon,7.72,.95,1.0,1.05,true);plakaTak(g,zon-.04,7.74,.85,.9);if(!TM)aynalar(g,1.32,2.8,-7.9,cab);V.len=16.5;V.wid=2.55;V.spd0=V.spd=17}
  else if(type==='kar'){/* kar küreme ve tuzlama kamyonu (karayolları turuncusu): önde açılı kar bıçağı, arkada tuz serpme kasası, tavanda turuncu tepe lambası */
   const tur=P('#f07a12',{shininess:70}),w=2.45;paint(prof([[-4.2,.75],[-4.25,2.3],[-4.1,3.15],[-3.6,3.3],[-2.4,3.3],[-2.3,.75]],w,tur,g,.1));prof([[-4.22,2.4],[-4.1,3.05],[-3.62,3.18],[-3.55,2.4]],w+.02,glass,g,.03);camP(g,[-4.25,2.35],[-4.12,3.1],w*.9,glass);
   addBox(w+.02,.45,.14,MAT.dark2,0,1.0,-4.3,g);const bc=P('#e8e2d0',{shininess:30});const bk=addBox(3.1,1.0,.12,bc,0,.72,-5.15,g);bk.rotation.y=.42;addBox(3.0,.12,.14,P('#c41818'),0,1.26,-5.12,g).rotation.y=.42;for(const x of[-.7,.7])addBox(.12,.12,.9,MAT.dark,x,.8,-4.7,g);
@@ -183,7 +204,7 @@ mkEsc=function(){const E=makeVeh('pikap');E.g.children.forEach(o=>{if(o.userData
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.55),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}));sg.position.set(0,1.8,2.47);E.g.add(sg);
  const sf=sg.clone();sf.position.set(0,2.44,-.35);sf.scale.set(.9,.8,1);sf.rotation.y=Math.PI;E.g.add(sf);signBacks([E.g]);
  E.g.visible=false;return E};
-mkPol=function(){const R0=Math.random;Math.random=()=>.1;let P2;try{P2=makeVeh('oto')}finally{Math.random=R0}P2.g.children.forEach(o=>{if(o.userData.paint)o.material=P('#f4f5f6',{shininess:90})});
+mkPol=function(){const R0=Math.random,TO=window.TRAFIK_OTO;Math.random=()=>.1;window.TRAFIK_OTO=null;/* ekip aracının şeritleri eski gövdeye göre */let P2;try{P2=makeVeh('oto')}finally{Math.random=R0;window.TRAFIK_OTO=TO}P2.g.children.forEach(o=>{if(o.userData.paint)o.material=P('#f4f5f6',{shininess:90})});
  let top=1.44;P2.g.traverse(o=>{if(o.isMesh&&o.geometry){o.geometry.computeBoundingBox&&o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;if(b&&o.position.y+b.max.y>top&&o.position.y+b.max.y<2.2)top=o.position.y+b.max.y}});
  P2.band=[];for(const s of[1,-1]){const b=addBox(.03,.26,3.9,P('#1d4fa3'),s*.905,.72,0,P2.g);P2.band.push(b)}
  const L2=ledBar(P2.g,top+.06,.1,1.25,[0x1e5bff,0x1e5bff,0xff2a2a,0xff2a2a]);P2.lb=[{set visible(v){L2[0].visible=L2[1].visible=v}},{set visible(v){L2[2].visible=L2[3].visible=v}}];
