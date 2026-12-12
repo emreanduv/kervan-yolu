@@ -203,5 +203,5 @@ const _uc=updCamera;updCamera=function(dt){_uc(dt);const A=ARABA;if(!A)return;co
 /* ---------- motor sesi: benzinli, vitesli ---------- */
 if(typeof updAudio==='function'){const _ua=updAudio;updAudio=function(){_ua();try{if(!aktif()||!eng)return;const s=Math.abs(truck.v.speed),th=input.gas?1:0,rpm=devir(s);const f=28+rpm/60*1.15;
  eng.o1.frequency.setTargetAtTime(f,AC.currentTime,.06);eng.o2.frequency.setTargetAtTime(f*2,AC.currentTime,.06);eng.f.frequency.setTargetAtTime(700+th*900+rpm*.12,AC.currentTime,.08);
- const playing=state==='play'&&phase==='drive'&&!SAVE.muted;eng.g.gain.setTargetAtTime(playing?(.028+th*.026):0,AC.currentTime,.12)}catch(e){}}}
+ const playing=state==='play'&&phase==='drive'&&!SAVE.muted;eng.g.gain.setTargetAtTime(playing?(.028+th*.026)*(eng.s?.35:1):0,AC.currentTime,.12);if(eng.s){eng.s.src.playbackRate.setTargetAtTime(clamp(f/105,.45,1.6),AC.currentTime,.06);eng.s.lp.frequency.setTargetAtTime(2200+th*1800,AC.currentTime,.08);eng.s.g.gain.setTargetAtTime(playing?(.24+th*.22):0,AC.currentTime,.12)}}catch(e){}}}
 })();

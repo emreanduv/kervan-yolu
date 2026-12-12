@@ -16,7 +16,7 @@ function adim(dt){if(typeof truck==='undefined'||!truck||typeof phase==='undefin
 }
 window.SESEK={pss,parkFreni:()=>pss(1.1,.07)};
 // kabin içi boğukluk: ana betiğin ses güncellemesinden sonra süzgeç ve rüzgâr kısılır
-function boguk(){try{if(!eng||!AC||typeof camMode==='undefined'||camMode!==1)return;const t=AC.currentTime;eng.f.frequency.cancelScheduledValues(t);eng.f.frequency.setTargetAtTime(240+(input.gas?150:0)+Math.abs(truck.v.speed)*4,t,.1)}catch(e){}}
+function boguk(){try{if(!eng||!AC||typeof camMode==='undefined'||camMode!==1)return;const t=AC.currentTime;eng.f.frequency.cancelScheduledValues(t);eng.f.frequency.setTargetAtTime(240+(input.gas?150:0)+Math.abs(truck.v.speed)*4,t,.1);if(eng.s){eng.s.lp.frequency.cancelScheduledValues(t);eng.s.lp.frequency.setTargetAtTime(520+(input.gas?260:0),t,.1)}}catch(e){}}
 addEventListener('load',()=>{if(typeof updAudio==='function'){const _u=updAudio;window.updAudio=updAudio=function(){_u();boguk()}}
  if(!window.EXT)return;const _st=EXT.step;EXT.step=function(dt,run){const r=_st?_st(dt,run):undefined;try{adim(dt||1/60)}catch(e){}return r}});
 })();
