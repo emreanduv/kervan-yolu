@@ -24,13 +24,46 @@ function govde(g,renk){// üstten bakışta tekne biçimi: kıç düz, baş yuva
  addBox(BEAM-1.2,.3,118,mat('#4b5450'),0,DECK+.15,-4,g);// güverte
  for(const sd of[-1,1]){addBox(.25,1.2,108,mat(renk),sd*(b-.15),DECK+.6,-6,g);addBox(.12,.12,108,MAT.white,sd*(b-.15),DECK+1.25,-6,g)}// küpeşte
  addBox(BEAM-2,.1,.4,MAT.white,0,DECK+.01,-62,g)}
-function koprustu(g){const z=-52,w=17;// kıçta yaşam mahalli: dört güverte, köprüüstü kanatları, baca, direk
- addBox(w,11,13,MAT.white,0,DECK+5.5,z,g);for(let k=0;k<4;k++)for(const sd of[-1,1])addBox(.1,.9,11,MAT.dark,sd*(w/2+.06),DECK+1.8+k*2.6,z,g);
- for(let k=0;k<4;k++)addBox(w-2,.9,.1,MAT.dark,0,DECK+1.8+k*2.6,z-6.56,g);
- addBox(w+5,3,6,MAT.white,0,DECK+12.5,z+2,g);addBox(w+5.1,1.2,6.1,MAT.glass,0,DECK+12.9,z+2,g);addBox(w+5.4,.25,6.4,mat('#e9ecee'),0,DECK+14.1,z+2,g);
- addBox(3.6,6,3.6,mat('#c7362b'),0,DECK+14,z+6.5,g);addBox(3.7,1,3.7,MAT.dark,0,DECK+17.2,z+6.5,g);
- addCyl(.18,.18,7,6,MAT.white,0,DECK+17.5,z+1,g);addBox(4,.15,.15,MAT.white,0,DECK+19,z+1,g);
- for(const sd of[-1,1]){const fl=new THREE.Group();addBox(1.6,.9,4,mat('#ff7a1a'),0,0,0,fl);fl.position.set(sd*(w/2+.9),DECK+7,z-1);g.add(fl)}}// filika
+let PENC=null;function pencereDoku(){// beyaz çelik cephe: panel çizgileri ve sıra sıra çerçeveli lomboz/pencere
+ if(PENC)return PENC;const c=document.createElement('canvas');c.width=256;c.height=128;const q=c.getContext('2d');
+ q.fillStyle='#eef0ee';q.fillRect(0,0,256,128);q.fillStyle='rgba(0,0,0,.05)';for(let x=0;x<256;x+=32)q.fillRect(x,0,1,128);q.fillRect(0,0,256,3);q.fillStyle='rgba(0,0,0,.08)';q.fillRect(0,122,256,6);
+ for(let x=8;x<256;x+=32){q.fillStyle='#9aa3a8';q.fillRect(x-1,41,19,29);const gr=q.createLinearGradient(0,42,0,69);gr.addColorStop(0,'#3d5e78');gr.addColorStop(.5,'#1b2c3c');gr.addColorStop(1,'#253a4e');q.fillStyle=gr;q.fillRect(x,42,17,27);q.fillStyle='rgba(255,255,255,.18)';q.fillRect(x+2,44,5,23);}
+ q.fillStyle='rgba(120,70,30,.08)';for(let x=12;x<256;x+=32)q.fillRect(x,70,4,40);// pas izi, hafif
+ PENC=new THREE.CanvasTexture(c);PENC.wrapS=THREE.RepeatWrapping;return PENC}
+function cephe(w,h,d,x,y,z,g){// pencereli dört yüz, tavanı düz beyaz
+ const t=pencereDoku(),mk=r=>{const tx=t.clone();tx.needsUpdate=true;tx.wrapS=THREE.RepeatWrapping;tx.repeat.set(r,1);return P('#ffffff',{map:tx,shininess:35})};
+ const yan=mk(Math.max(1,Math.round(d/2.4))),on=mk(Math.max(1,Math.round(w/2.4))),ust=MAT.white;
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[yan,yan,ust,ust,on,on]);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m}
+function korkuluk(w,d,x,y,z,g,acik){// güverte kenarında üç telli korkuluk (arka yüz açık bırakılabilir)
+ const m=MAT.white;for(const k of[.45,.9]){addBox(w,.05,.05,m,x,y+k,z-d/2,g);if(!acik)addBox(w,.05,.05,m,x,y+k,z+d/2,g);for(const sd of[-1,1])addBox(.05,.05,d,m,x+sd*w/2,y+k,z,g)}
+ for(let i=0;i<=Math.round(w/1.5);i++)addBox(.05,.9,.05,m,x-w/2+i*w/Math.round(w/1.5),y+.45,z-d/2,g)}
+function koprustu(g){const z=-52,w=17;// kıçta yaşam mahalli: kademeli dört güverte, eğik camlı köprüüstü ve kanatları, oval baca, radar direği, kapalı filikalar (G137)
+ const gri=mat('#8e9692'),H=2.7;
+ for(let k=0;k<4;k++){const ww=w-k*.9,dd=13-k*1.1,zz=z+k*.45,y0=DECK+k*H;
+  cephe(ww,H,dd,0,y0+H/2,zz,g);addBox(ww+1.4,.18,dd+1.2,gri,0,y0+H+.09,zz,g);// üst güverte döşemesi taşar (yürüme yolu)
+  korkuluk(ww+1.3,dd+1.1,0,y0+H+.18,zz,g,k<3)}
+ const yb=DECK+4*H+.18,zb=z+1.6;// köprüüstü
+ cephe(w-3.2,2.9,7.4,0,yb+1.45,zb,g);
+ const cam=new THREE.Mesh(new THREE.PlaneGeometry(w-3.4,1.6),MAT.glass);cam.position.set(0,yb+1.75,zb+3.75);cam.rotation.x=.16;g.add(cam);// öne (yüke ve başa) bakan, dışa eğik ön camlar
+ for(let i=0;i<8;i++)addBox(.08,1.6,.08,MAT.white,-(w-3.4)/2+i*(w-3.4)/7,yb+1.75,zb+3.8,g);
+ addBox(BEAM+.6,.2,3.2,gri,0,yb+.1,zb+2.1,g);korkuluk(BEAM+.5,3.1,0,yb+.2,zb+2.1,g,true);// köprü kanatları bordaya kadar
+ for(const sd of[-1,1]){addBox(1.6,1.2,1.8,MAT.white,sd*(BEAM/2-.6),yb+.8,zb+2.6,g);addBox(1.62,.5,1.82,MAT.glass,sd*(BEAM/2-.6),yb+1.1,zb+2.6,g)}
+ addBox(w-2.4,.3,8.2,mat('#e3e6e4'),0,yb+3.05,zb,g);// köprü tavanı (güneş siperi)
+ // radar direği: üç ayaklı direk, kol, iki radar anteni, seyir fenerleri
+ const md=new THREE.Group();md.position.set(0,yb+3.2,zb-1.4);g.add(md);
+ addCyl(.16,.2,5.5,8,MAT.white,0,2.75,0,md);for(const sd of[-1,1]){const a=addCyl(.08,.1,4.2,6,MAT.white,sd*1.1,1.9,.6,md);a.rotation.z=sd*.28}
+ addBox(5.2,.14,.14,MAT.white,0,4.4,0,md);for(const sd of[-1,1]){addBox(3.2,.12,.35,MAT.dark,sd*1.6,4.75,0,md);addBox(.25,.35,.25,MAT.dark,sd*1.6,4.55,0,md)}
+ addCyl(.12,.12,.25,8,MAT.white,0,5.6,0,md);
+ // baca: oval, kıça doğru hafif yatık, kırmızı gövde, siyah ağız, iki egzoz borusu
+ const bc=new THREE.Mesh(new THREE.CylinderGeometry(1.75,2.15,7.5,24),mat('#c7362b',{shininess:50}));bc.scale.set(1,1,1.55);bc.position.set(0,DECK+4*H+3.6,z-2.6);bc.rotation.x=.08;bc.castShadow=true;g.add(bc);
+ const ag=new THREE.Mesh(new THREE.CylinderGeometry(1.78,1.78,1.1,24),MAT.dark);ag.scale.set(1,1,1.55);ag.position.set(0,DECK+4*H+7.2,z-2.9);ag.rotation.x=.08;g.add(ag);
+ for(const sd of[-.6,.6])addCyl(.28,.28,1.6,10,mat('#3a3c3e'),sd,DECK+4*H+8.1,z-3.0,g);
+ 
+ // kapalı filikalar (turuncu, beyaz kapak) mataforalarında, iki bordada
+ for(const sd of[-1,1]){const fl=new THREE.Group();fl.position.set(sd*(w/2+1.3),DECK+2*H+1.3,z-.5);g.add(fl);
+  const gv=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),mat('#ff6a13',{shininess:60}));gv.scale.set(1.15,.75,3.6);gv.castShadow=true;fl.add(gv);
+  const kp=new THREE.Mesh(new THREE.SphereGeometry(1,20,12,0,Math.PI*2,0,Math.PI/2),MAT.white);kp.scale.set(1.05,.65,3.2);kp.position.y=.2;fl.add(kp);
+  for(const zz of[-2.3,2.3]){addBox(.18,2.6,.18,gri,-sd*.9,.6,zz,fl);addBox(1.4,.16,.16,gri,-sd*.3,1.85,zz,fl)}}}
 function guverteVinci(g,z,yon){// denize bakan bordada (-x) güverte vinci; bom seyir hâlinde yatırılmış, desteğine oturur
  const x=-BEAM/2+2.6,m=mat('#cfd2cf'),md=mat('#9ea3a0');addCyl(1.5,1.7,12,16,m,x,DECK+6,z,g);addBox(4.2,3.4,4.6,m,x,DECK+13.5,z,g);addBox(1.8,1.6,1.4,MAT.glass,x+1.2,DECK+13.9,z-2.3,g);
  const bm=new THREE.Group();bm.position.set(x,DECK+14.5,z);bm.rotation.x=yon*.06;g.add(bm);addBox(1.1,1.1,30,md,0,0,yon*15,bm);addBox(.4,.4,30,m,0,.75,yon*15,bm);
