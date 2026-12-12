@@ -2,7 +2,7 @@
 # Kervan Yolu mağaza ekran görüntüleri (App Store iPhone 6.9", iPad 13", Google Play telefon) TR + EN.
 # Kullanım: python3 araclar/magaza-gorselleri.py   (www/index.html'i açıp sahneleri kurar, kareleri store/ altına yazar)
 # WebGL için Chrome gerekir: CHROME=/usr/bin/google-chrome (varsayılan) ya da playwright chromium.
-import asyncio, os
+import asyncio, os, subprocess, sys, socket, time
 from playwright.async_api import async_playwright
 KOK=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIZES0={'iphone69':(956,440,3),'ipad13':(1376,1032,2),'play':(960,540,2),'meta':(1280,720,2)}
@@ -15,6 +15,9 @@ PLACE=r'''([job,frac,back,cam])=>{SAVE.tips={gas:1,fork:1,strap:1,drone:1,cam:1,
  const i=Math.round(frac*(NS-1));const j=back?i-1:i+1;truck.v.x=RS[i].x;truck.v.z=RS[i].z;truck.v.h=Math.atan2(-(RS[j].x-RS[i].x),-(RS[j].z-RS[i].z));trailer.th=truck.v.h+0.02;truck.v.speed=0;camMode=cam;camYaw=0.35;snapCam();setAct(null);coachHide();}'''
 async def frames(pg,n=40):
     for _ in range(n): await pg.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>r()))")
+# file:// yerine yerel sunucu: fotoğraf dokuları (doku/*.jpg, ağaç kartları) file:// altında tuvali kirletip siyah çıkıyordu (12 Ara 2026)
+_s=socket.socket();_s.bind(('',0));PORT=_s.getsockname()[1];_s.close()
+SRV=subprocess.Popen([sys.executable,'-m','http.server',str(PORT)],cwd=os.path.join(KOK,'www'),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist'])
@@ -22,7 +25,7 @@ async def main():
             for k,(w,h,d) in SIZES.items():
                 out=os.path.join(KOK,'store','meta') if k=='meta' else os.path.join(KOK,'store','screenshots',lang,k);os.makedirs(out,exist_ok=True)
                 pg=await b.new_page(viewport={'width':w,'height':h},device_scale_factor=d)
-                await pg.goto('file://'+KOK+'/www/index.html');await pg.wait_for_timeout(600)
+                await pg.goto(f'http://localhost:{PORT}/index.html');await pg.wait_for_timeout(600)
                 await pg.click(f'#lang .btn[data-lang={lang}]');await pg.wait_for_timeout(200)
                 await pg.evaluate("()=>{SAVE.tab='career';startGame('free')}");await pg.wait_for_timeout(5000)
                 ns=await pg.evaluate("()=>{const o={};for(let n=4;n<400;n++){const j=sefer(n);if(!o[j.type+j.tod])o[j.type+j.tod]=n}return o}")
