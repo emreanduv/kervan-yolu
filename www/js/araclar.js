@@ -4,7 +4,7 @@
 'use strict';
 let GLS=null;
 /* trafik otomobili modeli: bir kez yüklenir, her araç kopyasını kullanır */
-try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otomobil.glb?v=2',gl=>{window.TRAFIK_OTO=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/tir.glb?v=1',gl=>{window.TRAFIK_TIR=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/dolmus.glb?v=1',gl=>{window.TRAFIK_DOLMUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otobus.glb?v=1',gl=>{window.TRAFIK_OTOBUS=gl.scene},undefined,()=>{})}catch(e){}const PALET=['#f3f3f0','#f3f3f0','#f3f3f0','#c7cacd','#9aa0a6','#4b4f54','#1c1d20','#1f3a66','#8e1d1d','#e5dcc4','#2c5a3c'];
+try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otomobil.glb?v=2',gl=>{window.TRAFIK_OTO=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/tir.glb?v=1',gl=>{window.TRAFIK_TIR=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/dolmus.glb?v=1',gl=>{window.TRAFIK_DOLMUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/otobus.glb?v=1',gl=>{window.TRAFIK_OTOBUS=gl.scene},undefined,()=>{});if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/pikap.glb?v=1',gl=>{window.TRAFIK_PIKAP=gl.scene},undefined,()=>{})}catch(e){}const PALET=['#f3f3f0','#f3f3f0','#f3f3f0','#c7cacd','#9aa0a6','#4b4f54','#1c1d20','#1f3a66','#8e1d1d','#e5dcc4','#2c5a3c'];
 const SEHIR=['34','06','35','16','01','07','42','58','10','17','59','22','55','45','31','27'];
 const HARF='ABCDEFGHJKLMNPRSTUVYZ';
 /* taksi: İstanbul ticari taksi plakası 34 T + harf + rakam */
@@ -116,6 +116,8 @@ function makeVeh2(type){const g=new THREE.Group();g.userData.dinamik=1;g.rotatio
   const ds=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.3),new THREE.MeshBasicMaterial({map:ctex(512,80,(q,ww,h)=>{q.fillStyle='#0b0d0c';q.fillRect(0,0,ww,h);q.fillStyle='#ffb21a';q.font='700 46px monospace';q.textAlign='center';q.fillText(L==='tr'?'ŞEHİRLERARASI':'INTERCITY',ww/2,58)})}));ds.position.set(0,3.32,-6.07);ds.rotation.y=Math.PI;g.add(ds);
   for(const z of[-4.1,3.1,4.5])for(const x of[-1.1,1.1]){wheel(.52,.3,x,.52,z,g,W);if(z<0)V.FW.push(W[W.length-1])}
   isiklar(V,g,-6.08,6.08,1.0,1.0,1.2,true);plakaTak(g,-6.12,6.12,.75,.95);aynalar(g,1.32,2.6,-5.75,bm);V.len=12.1;V.wid=2.55;V.spd0=V.spd=21}
+ else if(type==='pikap'&&window.TRAFIK_PIKAP){/* çift kabin pikap: Blender modeli (araclar/pikap/pikap.py → www/model/pikap.glb), kendi boyasıyla */
+  modelTak(TRAFIK_PIKAP,g,W,V,.4,col);plakaTak(g,-2.88,2.89,.55,.56);V.len=5.6;V.wid=2.1;V.spd0=V.spd=18}
  else if(type==='pikap'){const w=1.86;
   paint(prof([[-2.7,.5],[-2.72,.98],[-2.5,1.12],[-1.75,1.2],[-1.15,1.82],[.55,1.84],[.65,1.18],[2.7,1.18],[2.72,.5]],w,pm,g));
   prof([[-1.7,1.22],[-1.15,1.78],[.52,1.8],[.56,1.25]],w+.02,glass,g,.02);camP(g,[-1.75,1.2],[-1.15,1.82],w*.9,glass);for(const s of[1,-1])addBox(.05,.5,.07,MAT.dark,s*(w/2+.005),1.5,-.35,g);
@@ -217,7 +219,7 @@ function ledBar(g,y,z,w,cols){const h=new THREE.Group();h.position.set(0,y,z);g.
  cols.forEach((c,i)=>{const x=-w/2+.03+lw*(i+.5);const dim=new THREE.Mesh(new THREE.BoxGeometry(lw-.03,.13,.3),new THREE.MeshStandardMaterial({color:c,roughness:.15,metalness:.1,transparent:true,opacity:.55}));dim.position.set(x,.1,0);h.add(dim);
   const lit=new THREE.Mesh(new THREE.BoxGeometry(lw-.02,.135,.305),new THREE.MeshBasicMaterial({color:c}));lit.position.copy(dim.position);h.add(lit);out.push(lit)});
  return out}
-mkEsc=function(){const E=makeVeh('pikap');E.g.children.forEach(o=>{if(o.userData.paint)o.material=P('#f4f4f0',{shininess:80})});
+mkEsc=function(){const TP=window.TRAFIK_PIKAP;window.TRAFIK_PIKAP=null;/* refakat aracının tepe lambası ve levhaları eski gövdeye göre */let E;try{E=makeVeh('pikap')}finally{window.TRAFIK_PIKAP=TP}E.g.children.forEach(o=>{if(o.userData.paint)o.material=P('#f4f4f0',{shininess:80})});
  const L1=ledBar(E.g,1.94,-.35,1.5,[0xff9a1a,0xff9a1a,0xff9a1a,0xff9a1a]);E.beac=[{set visible(v){L1[0].visible=L1[2].visible=v}},{set visible(v){L1[1].visible=L1[3].visible=v}}];
  // kasada direkli levha çerçevesi (arkaya ve öne okunur)
  const pm=new THREE.MeshStandardMaterial({color:0x2a2d30,roughness:.6,metalness:.5});for(const x of[-.78,.78])addBox(.06,1.0,.06,pm,x,1.65,2.45,E.g);addBox(1.62,.06,.06,pm,0,2.13,2.45,E.g);
