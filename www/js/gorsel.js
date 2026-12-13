@@ -14,7 +14,7 @@ const U={det:{value:1}};
 function dusuk(){try{return GRAFIK.seviye()==='dus'}catch(e){return false}}
 function yamaVertex(s){
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 gWp;varying vec3 gWn;')
-  .replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 gw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\ngw=instanceMatrix*gw;\n#endif\ngWp=(modelMatrix*gw).xyz;gWn=normalize(mat3(modelMatrix)*objectNormal);}');
+  .replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 gw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\ngw=instanceMatrix*gw;\n#endif\ngWp=(modelMatrix*gw).xyz;gWn=normalize(mat3(modelMatrix)*objectNormal);\n#ifdef USE_INSTANCING\ngWn=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*objectNormal);\n#endif\n}');
 }
 // arazi: çim lekeleri, ton, yamaçta toprak
 function araziYama(m){if(!m||m.userData.gorsel)return;m.userData.gorsel=1;m.onBeforeCompile=s=>{s.uniforms.gDet=U.det;yamaVertex(s);
@@ -25,7 +25,7 @@ function araziYama(m){if(!m||m.userData.gorsel)return;m.userData.gorsel=1;m.onBe
    float cim=smoothstep(.0,.06,c.g-max(c.r,c.b)*.9);
    vec3 kuru=c*vec3(1.3,1.12,.66),gur=c*vec3(.74,.98,.84);
    c=mix(c,m>0.?mix(c,kuru,min(1.,m*1.7)):mix(c,gur,min(1.,-m*1.7)),cim);
-   float n5=gN(q/2.3+17.);c*=1.+m*.26+(n4-.5)*.12+(n5-.5)*.1*cim;
+   float n5=gN(q/2.3+17.);c*=1.+m*.26+(n4-.5)*.12+(n5-.5)*.1*cim;float ince=gN(q*3.5+29.);c*=1.+(ince-.5)*.09;
    float yam=1.-clamp(gWn.y,0.,1.);float lum=dot(c,vec3(.3,.59,.11));
    c=mix(c,vec3(lum)*vec3(1.08,.96,.8),smoothstep(.28,.55,yam)*.6);
    diffuseColor.rgb=c;}`)};
@@ -39,7 +39,7 @@ function asfaltYama(m){if(!m||m.userData.gorsel)return;m.userData.gorsel=1;m.onB
     c*=.93+a*.14;
     float yama=smoothstep(.735,.745,yb);c=mix(c,c*.72+vec3(.012),yama);
     float cat=1.-smoothstep(.0,.012,abs(gN(q/3.1+2.)-.5));cat*=smoothstep(.55,.75,gN(q/14.+1.));c*=1.-cat*.45;
-    c*=.97+yk*.06;}
+    float ince=gN(q*18.);float orta=gN(q*3.7+13.);c*=.97+yk*.06+(ince-.5)*.075+(orta-.5)*.045;}
    diffuseColor.rgb=c;}`)};
  m.customProgramCacheKey=()=>'gAsfalt1';m.needsUpdate=true}
 
