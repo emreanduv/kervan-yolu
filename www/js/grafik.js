@@ -8,7 +8,7 @@ function seviye(){const s=(typeof SAVE!=='undefined'&&SAVE.grafik)||'oto';if(s==
  if(!MOBILE)return 'yuk';return 'orta'}/* telefonda iOS çekirdek sayısını gizler; otomatik bugünkü dengeli ayar, Yüksek isteyene */
 const AYAR={dus:{pr:1,sm:1024,sk:45,sis:.8},orta:{pr:1.5,sm:1024,sk:55,sis:1},yuk:{pr:MOBILE?2.25:2,sm:2048,sk:55,sis:1.35}};
 let sisK=1;
-// Shadow texel density stays higher in the high tier; avoid excessive mobile fill rate.
+// Yüksek grafikte gölge alanı dar (55 m), gölge daha keskin; telefonda dolgu yükü artmasın.
 
 function uygula(){const a=AYAR[seviye()];renderer.setPixelRatio(Math.min(devicePixelRatio||1,a.pr));
  if(sun.shadow.mapSize.x!==a.sm){sun.shadow.mapSize.set(a.sm,a.sm);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
