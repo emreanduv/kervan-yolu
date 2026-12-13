@@ -1,9 +1,7 @@
-1.3.7:
-- Real photo textures: asphalt, soil, building facades and port concrete now come from real photographs.
-- Real trees: broadleaf trees and three kinds of pine, with shadows.
-- Traffic renewed: cars, taxis, SUVs, minibuses, coaches, pickups, trucks, the service van and emergency vehicles now use detailed models, with working headlights, brake lights and indicators.
-- Balconies and tiled roofs on apartment blocks.
-- Real engine sound; birds in the countryside by day and gulls at the port.
-- New cinematic main menu.
-- Career starts straight in the truck: the crates come ready on the trailer.
+1.3.8:
+- Crate jobs in career fixed: the strap button appears, so you can secure the load and set off right away.
+- In free mode the cargo is loaded onto the trailer at the port automatically; you can no longer leave with an empty trailer.
+- More realistic trip report: diesel counts only the fuel burned on the road, losses are shown as they are, and stars follow your earnings.
+- The cargo ship in the port has a new bridge.
+- Parked trucks and curtain-side trailers at the rest area now use detailed models.
 - Small fixes and improvements.
