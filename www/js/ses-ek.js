@@ -3,12 +3,12 @@
    Kabin içi: kabin kamerasında motor sesi dışarıdan daha boğuk (alçak geçiren süzgecin tepesi iner).
    Bütün sesler AudioContext ile üretilir, dosya yok; ses kapalıysa çalmaz. */
 (function(){
-let hizEski=0,fren=0,sonPss=-9;
+let hizEski=0,fren=0,sonPss=-9,noiseCache=new Map();
 function pss(sure,ses){if(typeof AC==='undefined'||!AC||SAVE.muted)return;try{const t=AC.currentTime;if(t-sonPss<1.5)return;sonPss=t;
- const n=AC.createBufferSource(),b=AC.createBuffer(1,Math.floor(AC.sampleRate*sure),AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;
+ const n=AC.createBufferSource(),key=AC.sampleRate+':'+sure;let b=noiseCache.get(key);if(!b){b=AC.createBuffer(1,Math.floor(AC.sampleRate*sure),AC.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;if(noiseCache.size>=8)noiseCache.clear();noiseCache.set(key,b)}n.buffer=b;
  const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(3200,t);f.frequency.exponentialRampToValueAtTime(1500,t+sure);f.Q.value=.9;
  const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(ses,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+sure);
- n.connect(f);f.connect(g);g.connect(AC.destination);n.start();n.stop(t+sure+.05)}catch(e){}}
+ n.connect(f);f.connect(g);g.connect(AC.destination);n.onended=()=>{n.disconnect();f.disconnect();g.disconnect()};n.start();n.stop(t+sure+.05)}catch(e){}}
 function adim(dt){if(typeof truck==='undefined'||!truck||typeof phase==='undefined'||phase!=='drive'||state!=='play')return;
  const sp=Math.abs(truck.v.speed);if(input.brake&&sp>1)fren=Math.min(3,fren+dt);else if(sp>2)fren=Math.max(0,fren-dt*.5);
  if(hizEski>.6&&sp<=.25&&fren>.25){pss(.55,.09);fren=0}
