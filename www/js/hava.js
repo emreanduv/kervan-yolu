@@ -23,8 +23,8 @@ function havuzTex(){if(HAVUZ_T)return HAVUZ_T;HAVUZ_T=ctex(256,256,(q,w,h)=>{con
 function farlar(c){if(c._far||!c.H||!c.H.length)return;const g=c.g;const F={sp:[],h:null};for(const h of c.H){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.soft,color:0xfff0cc,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(1.6,1.6,1);sp.position.copy(h.position);sp.position.z-=.12;g.add(sp);F.sp.push(sp)}
  const z0=c.H[0].position.z;const pl=new THREE.Mesh(new THREE.PlaneGeometry(26,30),new THREE.MeshBasicMaterial({map:havuzTex(),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-8}));
  pl.rotation.x=-Math.PI/2;pl.position.set(0,.1,z0-14.6);pl.userData.gecirgen=1;pl.renderOrder=2;g.add(pl);F.h=pl;c._far=F}
-let ESKI=null;function yolMat(){const r=world&&world.roadMesh;if(!r||r.material.isMeshPhongMaterial)return;const o=r.material;
- const n=new THREE.MeshPhongMaterial({map:o.map,color:o.color.clone(),shininess:4,specular:0x0c0c0c,polygonOffset:true,polygonOffsetFactor:o.polygonOffsetFactor,polygonOffsetUnits:o.polygonOffsetUnits});
+let ESKI=null;function yolMat(){const r=world&&world.roadMesh;if(!r||r.material.userData.kyWetRoad)return;const o=r.material;
+ const n=new THREE.MeshStandardMaterial({map:o.map,color:o.color.clone(),roughness:.92,metalness:0,bumpMap:o.map,bumpScale:.018,polygonOffset:true,polygonOffsetFactor:o.polygonOffsetFactor,polygonOffsetUnits:o.polygonOffsetUnits});n.userData.kyWetRoad=true;n.userData.dryColor=o.color.clone();
  scene.traverse(m=>{if(m.isMesh&&m.material===o)m.material=n});ESKI=o}
 const _br=buildRegion;buildRegion=function(r){_br(r);try{pencereler()}catch(e){console.warn('hava.js pencere',e)}try{yolMat()}catch(e){console.warn('hava.js yol',e)}};
 const _st=setTOD;setTOD=function(k){_st(k);U.gece.value=PENC[k]||0;try{if(truck&&truck.spot){truck.spot.intensity=k==='gece'?7.5:4.5;truck.spot.distance=k==='gece'?190:140;truck.spot.angle=k==='gece'?.52:.45}}catch(e){}};
@@ -34,7 +34,7 @@ addEventListener('load',()=>{if(!window.EXT)return;const _s=EXT.step;EXT.step=fu
   for(const c of TRAF){if(!c.on||!c.g.visible)continue;farlar(c);const F=c._far;if(!F)continue;for(const s of F.sp)s.material.opacity=.85*fo;F.h.material.opacity=fo;F.h.visible=fo>0}
   for(const c of[typeof ESC!=='undefined'?ESC:null,typeof ESC2!=='undefined'?ESC2:null,typeof POL!=='undefined'?POL:null]){if(!c||!c.g||!c.g.visible)continue;farlar(c);const F=c._far;if(F){for(const s of F.sp)s.material.opacity=.85*fo;F.h.material.opacity=fo;F.h.visible=fo>0}}
   // ıslak asfalt: yağmurda parlak ve koyu, yansıma
-  const rm=world&&world.roadMesh&&world.roadMesh.material;if(rm&&rm.isMeshPhongMaterial){const w=G&&G.rain;rm.shininess+=((w?85:4)-rm.shininess)*Math.min(1,dt*.6);const sp=w?.42:.05;rm.specular.setScalar(rm.specular.r+(sp-rm.specular.r)*Math.min(1,dt*.6))}
+  const rm=world&&world.roadMesh&&world.roadMesh.material;if(rm&&rm.userData.kyWetRoad){const w=G&&G.rain,k=Math.min(1,dt*.6);rm.roughness+=((w?.28:.92)-rm.roughness)*k;const dry=rm.userData.dryColor,shade=w?.72:1;rm.color.r+=(dry.r*shade-rm.color.r)*k;rm.color.g+=(dry.g*shade-rm.color.g)*k;rm.color.b+=(dry.b*shade-rm.color.b)*k}
   // su sisi: yağmurda tekerleklerden
   if(run&&G&&G.rain&&phase==='drive'&&truck&&Math.abs(truck.v.speed)>7){sisT-=dt;if(sisT<=0){sisT=.03;const k=Math.min(1,(Math.abs(truck.v.speed)-7)/12);truck.g.updateMatrixWorld();
     for(const s of[1,-1]){_hv.set(s*1.05,.35,1.6).applyMatrix4(truck.g.matrixWorld);emit(_hv.x,_hv.y,_hv.z,(Math.random()-.5)*.8+s*.4,.8+Math.random()*.6,(Math.random()-.5)*.8,1.1+k*1.2,.9,gece?'#5a6068':'#c9d0d6',.18+k*.16);
