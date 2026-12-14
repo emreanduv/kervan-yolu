@@ -8,9 +8,18 @@
 (function(){
 const GURULTU=`
 float gH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float gP(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}
 `;
-const U={det:{value:1}};
+const U={det:{value:1},k:{value:0},rot:{value:.4},tTop:{value:null},tCay:{value:null},tKaya:{value:null},tCak:{value:null}};
+/* ARAZİ KATMANLARI (Emre, 14 Aralık 2026: "ne kadar kaliteli, ne kadar gerçekçi, ne kadar kusursuz"): tek çim dokusunun yerine gerçek fotoğraf
+   dokuları (Poly Haven CC0: çayır, tarla toprağı, kaya, çakıl) ve ovada tarla parselleri: sürülmüş toprak (iz sıraları), kışlık ekin (toprakta yeşil sıralar),
+   anız, nadas; parsellerin arası çim sınır. Parseller dünya koordinatında, 640 m'lik bölgelerde kendi yönünde; köşe ağırlığı (dunya.js → katman:
+   tarla, kaya, banket) nerede tarla olacağını söyler. Doku yüklenmeden (file:// denetimleri) eski görünüm kalır. Düşük grafikte kapalı. */
+const DOKU2={tTop:'doku/tarla-toprak.jpg',tCay:'doku/cayir.jpg',tKaya:'doku/kaya.jpg',tCak:'doku/cakil.jpg'};
+function doku2Yukle(){if(location.protocol==='file:'||U.k.value||doku2Yukle.b)return;doku2Yukle.b=1;const L=new THREE.TextureLoader();let n=0;const hepsi=Object.keys(DOKU2).length;
+ for(const k in DOKU2){const t=L.load(DOKU2[k],()=>{if(++n===hepsi)U.k.value=1});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy?renderer.capabilities.getMaxAnisotropy():4);U[k].value=t}}
+function bolgeYonu(){if(window.parselYon)U.rot.value=parselYon()}
 function dusuk(){try{return GRAFIK.seviye()==='dus'}catch(e){return false}}
 function yamaVertex(s){
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 gWp;varying vec3 gWn;')
@@ -18,7 +27,9 @@ function yamaVertex(s){
 }
 // arazi: çim lekeleri, ton, yamaçta toprak
 function araziYama(m){if(!m||m.userData.gorsel)return;m.userData.gorsel=1;m.onBeforeCompile=s=>{s.uniforms.gDet=U.det;yamaVertex(s);
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 gWp;varying vec3 gWn;uniform float gDet;'+GURULTU)
+ for(const k of['k','rot','tTop','tCay','tKaya','tCak'])s.uniforms['u'+k]=U[k];
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 katman;varying vec3 vKat;').replace('#include <begin_vertex>','#include <begin_vertex>\nvKat=katman;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 gWp;varying vec3 gWn;uniform float gDet;varying vec3 vKat;uniform float uk,urot;uniform sampler2D utTop,utCay,utKaya,utCak;'+GURULTU)
   .replace('#include <color_fragment>',`#include <color_fragment>
   if(gDet>.5){vec2 q=gWp.xz;float n1=gN(q/170.),n2=gN(q/43.+7.3),n3=gN(q/9.+3.1),n4=gN(q*.55+11.);
    float m=(n1-.5)*.95+(n2-.5)*.55+(n3-.5)*.3;vec3 c=diffuseColor.rgb;
@@ -28,8 +39,27 @@ function araziYama(m){if(!m||m.userData.gorsel)return;m.userData.gorsel=1;m.onBe
    float n5=gN(q/2.3+17.);c*=1.+m*.26+(n4-.5)*.12+(n5-.5)*.1*cim;float ince=gN(q*3.5+29.);c*=1.+(ince-.5)*.09;
    float yam=1.-clamp(gWn.y,0.,1.);float lum=dot(c,vec3(.3,.59,.11));
    c=mix(c,vec3(lum)*vec3(1.08,.96,.8),smoothstep(.28,.55,yam)*.6);
+   if(uk>.5){float uz=distance(cameraPosition,gWp);float yak=1.-smoothstep(30.,110.,uz);
+    /* çayır: bölgenin rengi kalır, fotoğraf dokusunun yapısı (iki ölçek, biri dönük: tekrar görünmez) */
+    vec3 cy=texture2D(utCay,q/8.5).rgb,cy2=texture2D(utCay,vec2(q.y,-q.x)/31.+.37).rgb;vec3 cyO=mix(cy,cy2,.5)/vec3(.431,.377,.244);
+    c*=mix(vec3(1.),cyO,.85*cim);{float l2=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(l2)*vec3(1.04,1.02,.9),.16*cim);}
+    /* tarla parselleri */
+    float tw=vKat.x;
+    if(tw>.2){vec2 z0=floor(q/640.);float za=urot+(gP(z0)-.5)*1.1;float cs=cos(za),sn=sin(za);vec2 r=vec2(cs*q.x+sn*q.y,-sn*q.x+cs*q.y);
+     float sy=55.+gP(z0+3.)*45.;float row=floor(r.y/sy);float sx=80.+gP(vec2(row,z0.x+7.))*130.;float rx=r.x+gP(vec2(row,z0.y+1.))*sx;float kol=floor(rx/sx);
+     vec2 id=vec2(kol,row)+z0*31.;float hh=gP(id);float esik=.3+.35*gP(id+11.);tw=smoothstep(esik-.05,esik+.05,tw);vec2 f=vec2(fract(rx/sx)*sx,fract(r.y/sy)*sy);float kenar=min(min(f.x,sx-f.x),min(f.y,sy-f.y));float ic=smoothstep(1.3,2.8,kenar);
+     float sat=sx>sy?r.y:rx;float iz=sin(sat*6.2832/.9)*.5+.5;
+     vec3 top=texture2D(utTop,q/6.5).rgb*mix(.92,1.08,gP(id+2.));vec3 cy3=texture2D(utCay,q/7.).rgb;vec3 ek;
+     if(hh<.36){ek=top*(1.-.3*yak*iz)*(1.-.08*(1.-yak));}
+     else if(hh<.64){vec3 yes=vec3(.27,.40,.14)*(.8+.45*cy3.g/.377);float yk=mix(.62,smoothstep(.25,.75,iz),yak)*(.5+.4*gP(id+5.));ek=mix(top,yes,yk);}
+     else if(hh<.84){ek=cy3*vec3(1.24,1.12,.8)*(1.-.14*yak*iz);}
+     else{ek=cy3*vec3(1.02,1.06,.9);}
+     ek*=.9+.2*gP(id+9.);c=mix(c,ek,tw*ic);c*=mix(1.,.84,tw*(1.-ic));}
+    /* dik yamaç: kaya; yol kenarı: çakıllı banket */
+    vec3 ky=texture2D(utKaya,q/12.).rgb*vec3(.95,.97,1.05);c=mix(c,ky,vKat.y*.78);
+    vec3 ck=texture2D(utCak,q/4.5).rgb*.78;c=mix(c,ck,vKat.z*.72);}
    diffuseColor.rgb=c;}`)};
- m.customProgramCacheKey=()=>'gArazi1';m.needsUpdate=true}
+ m.customProgramCacheKey=()=>'gArazi2';m.needsUpdate=true}
 // asfalt: yama, çatlak, aşınma
 function asfaltYama(m){if(!m||m.userData.gorsel)return;m.userData.gorsel=1;m.onBeforeCompile=s=>{s.uniforms.gDet=U.det;yamaVertex(s);
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 gWp;varying vec3 gWn;uniform float gDet;'+GURULTU)
@@ -79,11 +109,11 @@ if(typeof setTOD==='function'){const _st=setTOD;setTOD=function(k){_st(k);/* gö
 
 // ---------- kare döngüsü: yeni kurulan arazi/yol/ağaç malzemelerini yakala ----------
 let sayac=0;
-function tara(){U.det.value=dusuk()?0:1;
+function tara(){U.det.value=dusuk()?0:1;doku2Yukle();bolgeYonu();
  const t=world&&world.terrain;if(t){if(t.isMesh)araziYama(t.material);else t.traverse(o=>{if(o.isMesh&&o.userData.zemin&&o.material&&o.material.vertexColors)araziYama(o.material)})}
  if(world&&world.roadMesh)asfaltYama(world.roadMesh.material);
  scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map===TEX.road)asfaltYama(o.material)});
  agacMalzeme()}
 addEventListener('load',()=>{vinyet();renk(typeof CUR_TOD!=='undefined'?CUR_TOD:'aksam');if(!window.EXT)return;const _st=EXT.step;EXT.step=function(dt,run){const r=_st?_st(dt,run):undefined;try{if((sayac++%45)===0)tara()}catch(e){}return r}});
-window.GORSEL={tara};
+window.GORSEL={tara,U};
 })();
