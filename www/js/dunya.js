@@ -121,7 +121,23 @@ window.agacParca=function(){try{resKur()}catch(e){console.log('res',e)}const N0=
      if(yardMask(x,z)>0.01||siteMask(x,z)>0.01||onPad(x,z)||Math.hypot(x-SITE.x,z-SITE.z)<150||DOLU.has(dk(x,z))||world.turbines.some(q=>Math.hypot(q.x-x,q.z-z)<14))continue;
      L3.push({x,h,z,s:sc,r:rnd()*6,col:new THREE.Color().setHSL(.25+rnd()*.06,.32,.8+rnd()*.14)})}}
    const kH=AGAC.kur('yaprak',L3);if(kH){kH.frustumCulled=false;kH.userData.cit=1;g.add(kH)}}
+  /* orman kümeleri (14 Aralık 2026): tepeler çıplak kalmasın. Tarla olmayan yerde, yoldan 45 m ötede, gürültüyle seçilmiş kümeler; bölgenin orman payına göre
+     (Karadeniz, Bolu, Çanakkale çam ormanı; Marmara karışık; Trakya ve İç Anadolu seyrek). Yüksekte çam, aşağıda yapraklı ağırlıklı. */
+  {const OP=ormanPay();if(window.AGAC&&OP>0&&!RG().snow){const ON=Math.round((MOBILE?650:1100)*OP*((window.GRAFIK&&GRAFIK.seviye&&GRAFIK.seviye()==='dus')?.45:1)),LY=[],LC=[];let dn=0;
+   while(LY.length+LC.length<ON&&dn<ON){dn++;const i=i0+Math.floor(rnd()*(i1-i0));const off=(rnd()<.5?-1:1)*(55+rnd()*360);const c0=sideAt(i,off);
+    if(fbm(c0.x*.0042+13,c0.z*.0042-4,3)<-.08)continue;const R=30+rnd()*55,n=45+Math.floor(rnd()*90);const camPay=clamp(OP_CAM()+(getH(c0.x,c0.z)>260?.4:0),0,1);
+    for(let k=0;k<n&&LY.length+LC.length<ON;k++){const a=rnd()*6.283,r=R*Math.sqrt(rnd());const x=c0.x+Math.cos(a)*r,z=c0.z+Math.sin(a)*r;const h=getH(x,z);if(h<3.5)continue;
+     const rd=(r0=>r0<60?Math.min(r0,yakin(x,z).rd):r0)(getRD(x,z));if(rd<40)continue;if(tarlaW(x,z)>.5)continue;
+     if(yardMask(x,z)>0.01||siteMask(x,z)>0.01||onPad(x,z)||Math.hypot(x-SITE.x,z-SITE.z)<160||DOLU.has(dk(x,z))||world.turbines.some(q=>Math.hypot(q.x-x,q.z-z)<16))continue;
+     const sc=.75+rnd()*.55;if(rnd()<camPay)LC.push({x,h,z,s:sc*1.05,r:rnd()*6,col:new THREE.Color().setHSL(.28+rnd()*.04,.3,.78+rnd()*.14)});
+     else LY.push({x,h,z,s:sc,r:rnd()*6,col:new THREE.Color().setHSL(.24+rnd()*.07,.3,.76+rnd()*.16)})}}
+   if(LY.length&&AGAC.var('yaprak')){const k=AGAC.kur('yaprak',LY);if(k){k.frustumCulled=false;k.userData.orman=1;g.add(k)}}
+   if(LC.length&&AGAC.var('cam')){const k=AGAC.kur('cam',LC);if(k){k.traverse(o=>{o.frustumCulled=false;o.userData.orman=1});g.add(k)}}}}
   scene.add(g);PARCA.push({i0,i1,g})}};
+const ORMAN_PAY={karadeniz:1,bolu:.9,canakkale:.75,marmara:.6,hatay:.55,ege:.45,trakya:.25,sivas:.2,kapadokya:.12},ORMAN_CAM={karadeniz:.55,bolu:.6,canakkale:.65,marmara:.35,hatay:.5,ege:.55,trakya:.15,sivas:.6,kapadokya:.4};
+function bolgeAdi(){const R=RG();for(const a in REGIONS)if(REGIONS[a]===R)return a;return ''}
+function ormanPay(){const k=bolgeAdi();return ORMAN_PAY[k]!=null?ORMAN_PAY[k]:.4}
+function OP_CAM(){const k=bolgeAdi();return ORMAN_CAM[k]!=null?ORMAN_CAM[k]:.4}
 
 /* ---------- Yerleşim (gerçek veri: OSM bina dokusu) ----------
    80 m'lik hücrelerdeki gerçek bina sayısı, taban alanı ve yönüyle binalar kurulur. Kat sayısı yoğunluktan:
