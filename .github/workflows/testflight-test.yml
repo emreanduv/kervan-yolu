@@ -7,6 +7,8 @@ on:
     workflows: ["iOS (App Store Connect / TestFlight)"]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      min_build: { description: 'Beklenen en düşük derleme numarası (boşsa son iOS derlemesi)', required: false }
   schedule:
     - cron: '23 */6 * * *'   # önceki derleme beta incelemesindeyse sonrakini yeniden göndermek için
   push:
@@ -26,5 +28,15 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install pyjwt cryptography requests
       - name: Test ekibine aç
-        env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
-        run: python3 araclar/testflight-ac.py
+        # Beklenen derleme: az önce biten iOS derlemesinin numarası (CURRENT_PROJECT_VERSION = run_number).
+        # 15 Aralık 2026: store/DERLEME eski kaldı (133); adım işlenmekte olan 136 yerine bir önceki 135'i "bitti" sayıp çıktı.
+        env:
+          P8: "${{ secrets.ASC_KEY_P8 }}"
+          MIN_BUILD: "${{ github.event.workflow_run.run_number || inputs.min_build }}"
+          GH_TOKEN: "${{ github.token }}"
+        run: |
+          if [ -z "$MIN_BUILD" ]; then
+            MIN_BUILD=$(gh api "repos/${{ github.repository }}/actions/workflows/ios.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].run_number' 2>/dev/null || true)
+            export MIN_BUILD
+          fi
+          python3 araclar/testflight-ac.py
