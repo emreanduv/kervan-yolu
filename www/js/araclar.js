@@ -159,9 +159,9 @@ function makeVeh2(type){const g=new THREE.Group();g.userData.dinamik=1;g.rotatio
   const rm=new THREE.Group();rm.position.z=1.6;g.add(rm);addBox(.08,.08,1.0,MAT.dark,0,.7,.4,rm);const yes=P('#3d6b3a',{shininess:20});addBox(2.2,.12,4.2,P('#7a5a32',{shininess:8}),0,.95,3.0,rm);
   for(const x of[-1.1,1.1])addBox(.06,.5,4.2,yes,x,1.25,3.0,rm);addBox(2.2,.5,.06,yes,0,1.25,5.1,rm);wheel(.52,.3,1.25,.52,3.0,rm,W);wheel(.52,.3,-1.25,.52,3.0,rm,W);
   const bal=P('#d8b45a',{shininess:6});for(let y=0;y<3;y++)for(let k=0;k<(y===2?3:4);k++)for(const x of[-.52,.52]){const b=addBox(1.0,.48,.95,bal,x,1.26+y*.49,1.35+k*1.0+(y===2?.5:0),rm);b.rotation.y=(hash2(k,y)-.5)*.06}
-  isiklar(V,g,-2.15,6.8,.26,1.34,1.0);V.len=8.8;V.wid=2.3;V.spd0=V.spd=7}
+  isiklar(V,g,-2.15,6.8,.26,1.34,1.0);traktorIsik(V,false);V.len=8.8;V.wid=2.3;V.spd0=V.spd=7}
  else{ // traktör (kırmızı, arkası römorklu değil)
-  makeTraktor(g,W,V,glass);isiklar(V,g,-2.15,1.37,.26,1.34,1.2);V.len=3.6;V.wid=2.1;V.spd0=V.spd=7.5}
+  makeTraktor(g,W,V,glass);isiklar(V,g,-2.15,1.37,.26,1.34,1.2);traktorIsik(V,true);V.len=3.6;V.wid=2.1;V.spd0=V.spd=7.5}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.visible=false;scene.add(g);return V}
 /* İstanbul taksisi: sarı sedan, tavanda yeşil yanan TAKSİ lambası; arka camda taksicilerin gerçekte yazdığı vefa yazısı ve küçük ay yıldız */
 function taksiSus(g,V){const tr=L==='tr';
@@ -176,11 +176,17 @@ function taksiSus(g,V){const tr=L==='tr';
 /* Klasik kırmızı Türk traktörü (köylerin 1970'lerden beri bildiği iki çeker biçim; marka adı ve logosu yok, HUKUK kural 4).
    Gerçeğe yakın ölçü: boy ≈3,6 m, dingil arası 2,1 m, arka lastik ≈1,56 m, ön lastik ≈0,8 m. Kırmızı kaput ve çamurluk,
    gri motor ve şanzıman gövdesi, ön ağırlıklar, dik egzoz, hava filtresi kabı, açık oturak ve dört direkli güneşlik. */
+/* Blender traktörde far yuvaları z=-2,19'da (ön yüz -2,215), stop yuvaları x=±0,95 y=1,25 z=1,43: oyunun lambaları yuvaların önüne alınır
+   (ChatGPT incelemesi, PR #13). Hasat römorkunun arka lambaları römorkta kalır. */
+function traktorIsik(V,arka){if(!V.trkModel)return;for(const h of V.H)h.position.z=-2.25;
+ for(const [s,o] of V.I)if(o.position.z<0)o.position.z=-2.25;if(!arka)return;
+ for(const t of V.T){t.position.x=Math.sign(t.position.x)*.95;t.position.y=1.25;t.position.z=1.47}
+ for(const [s,o] of V.I)if(o.position.z>0){o.position.x=s*.72;o.position.y=1.25;o.position.z=1.471}}
 function makeTraktor(g,W,V,glass){
   /* Blender modeli (araclar/traktor/traktor.py → www/model/traktor.glb; kalite taraması 15 Ara 2026): kaput, ızgara, döküm motor, kavisli çamurluk,
      V tırnaklı lastik, krem jant, güneşlik, üç nokta askı. Far ve stop lambalarını isiklar() takar. Model yüklenmediyse aşağıdaki eski gövde. */
   if(window.TRAFIK_TRAKTOR){const n=W.length;modelTak(TRAFIK_TRAKTOR,g,W,V,.78);for(let i=n;i<W.length;i++)if(/_on_/.test(W[i].g.name))W[i].r=.40;
-   try{if(window.YASAM_KOYLU){const d=YASAM_KOYLU(g,0,.62,0);d.position.y=.9;d.userData.surucu=1}}catch(e){}return}
+   try{if(window.YASAM_KOYLU){const d=YASAM_KOYLU(g,0,.62,0);d.position.y=.9;d.userData.surucu=1}}catch(e){}V.trkModel=1;return}
   const rd=P('#c3261a',{shininess:70,specular:0x553333}),gr=P('#8d9296',{shininess:45}),dk=MAT.dark;
   const kp=prof([[-2.12,.95],[-2.17,1.40],[-2.02,1.53],[-.36,1.60],[-.30,.95]],.80,rd,g,.05);kp.userData.paint=false;
   addBox(.64,.44,1.85,gr,0,.76,-1.17,g);addBox(.74,.58,1.05,gr,0,.80,.18,g);addBox(.70,.32,.5,gr,0,.86,.85,g);
