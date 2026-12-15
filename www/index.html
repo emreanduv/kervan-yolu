@@ -609,19 +609,26 @@ function worker(par,x,z,ry=0){const g=new THREE.Group();g.position.set(x,0,z);g.
  addBox(.22,.85,.22,dk,-.13,.43,0,g);addBox(.22,.85,.22,dk,.13,.43,0,g);addBox(.55,.7,.32,vest,0,1.2,0,g);addBox(.6,.08,.34,P('#e8f0a0'),0,1.1,0,g);addBox(.16,.62,.16,vest,-.36,1.2,0,g);addBox(.16,.62,.16,vest,.36,1.2,0,g);
  addCyl(.15,.15,.26,10,sk,0,1.7,0,g);addCyl(.19,.21,.12,12,MAT.yellow,0,1.86,0,g);return g}
 function coneAt(par,x,y,z){addCyl(.05,.25,.75,10,P('#ff6a13'),x,y+.38,z,par);addCyl(.12,.17,.12,10,MAT.white,x,y+.45,z,par)}
+/* Liman kulübesi Blender modeli (araclar/kulube/kulube.py → www/model/kulube.glb; kalite taraması 15 Ara 2026): sandviç panel, alüminyum doğrama,
+   yola bakan kapı ve geniş cam, renkli saçak, klima, lamba, çarpma direkleri. Model gelince eski kutular gizlenir; gelmezse kutular kalır. */
+function kulubeTak(par,x,sx,sy,sz,renk,eski){const tak=()=>{if(!par.parent&&par!==scene)return;const m=window.KULUBE_GLB.clone(true);
+  m.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;if(o.material&&o.material.name==='boya'){o.material=o.material.clone();o.material.color.set(renk)}});
+  m.position.set(x,0,0);m.scale.set(sx/2.6,sy/2.8,sz/2.6);par.add(m);for(const b of eski)b.visible=false};
+ if(window.KULUBE_GLB)tak();else(window.KULUBE_BEKLE=window.KULUBE_BEKLE||[]).push(tak)}
+try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/kulube.glb?v=1',gl=>{window.KULUBE_GLB=gl.scene;const b=window.KULUBE_BEKLE||[];window.KULUBE_BEKLE=[];for(const f of b)try{f()}catch(e){}},undefined,()=>{})}catch(e){}
 function buildPortOps(){const g=new THREE.Group();scene.add(g);
  // Gümrük muayene kanopisi (yolun üstünde) ve kulübe
  let s0=0,sd=1e9;for(let i=0;i<80;i++){const d=Math.hypot(RS[i].x,RS[i].z-2);if(d<sd){sd=d;s0=i}}const fw=Math.hypot(RS[s0+3].x,RS[s0+3].z-2)>Math.hypot(RS[Math.max(0,s0-3)].x,RS[Math.max(0,s0-3)].z-2)?1:1;let ci=s0+4;for(let i=s0;i<s0+60;i++)if(Math.hypot(RS[i].x,RS[i].z-2)>24){ci=i;break}
  const cp=sideAt(ci,0),cy=getH(cp.x,cp.z);const can=new THREE.Group();can.userData.yolYapisi=1;can.position.set(cp.x,cy,cp.z);can.rotation.y=cp.ang;g.add(can);
  for(const s of[-1,1])for(const z of[-4,4])addBox(.5,9.2,.5,MAT.steel,s*7,4.6,z,can);can.roof=[addBox(15,.7,10,P('#e9ecef',{shininess:30,transparent:true}),0,9.4,0,can),addBox(15.2,.25,10.2,P('#1f5aa6',{transparent:true}),0,9.85,0,can)];
  const gs=new THREE.Mesh(new THREE.PlaneGeometry(9,1.3),new THREE.MeshBasicMaterial({map:ctex(512,74,(q,w,h)=>{q.fillStyle='#1f5aa6';q.fillRect(0,0,w,h);q.fillStyle='#fff';q.font='800 50px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(L==='tr'?'GÜMRÜK MUAYENE':'CUSTOMS INSPECTION',w/2,56)}),side:THREE.DoubleSide}));gs.position.set(0,8.55,-5.06);gs.rotation.y=Math.PI;can.add(gs);
- addBox(3,3,3.4,P('#dfe3e6'),9.2,1.5,0,can);addBox(3.2,.3,3.6,P('#1f5aa6'),9.2,3.15,0,can);addBox(2.2,1,.1,MAT.glass,9.2,1.9,-1.72,can);
+ kulubeTak(can,9.2,3,3,3.4,'#1f5aa6',[addBox(3,3,3.4,P('#dfe3e6'),9.2,1.5,0,can),addBox(3.2,.3,3.6,P('#1f5aa6'),9.2,3.15,0,can),addBox(2.2,1,.1,MAT.glass,9.2,1.9,-1.72,can)]);
  const off=worker(can,5.2,0,-Math.PI/2);obsC(sideAt(ci,9.2).x,sideAt(ci,9.2).z,2.4);
  PORTOPS.ci=ci;PORTOPS.off=off;PORTOPS.can=can;
  // Liman çıkış kapısı: bariyer + kulübe
  let gi=ci+8;for(let i=ci+4;i<ci+120;i++)if(Math.hypot(RS[i].x,RS[i].z-2)>52){gi=i;break}PORTOPS.s0=s0;
  const gp=sideAt(gi,0),gy=getH(gp.x,gp.z);const gate=new THREE.Group();gate.userData.yolYapisi=1;/* yolun üstüne bilerek kurulan yapı: zarf temizliği itmez (bariyer kolu yola değil kenara gidiyordu) */gate.position.set(gp.x,gy,gp.z);gate.rotation.y=gp.ang;g.add(gate);
- addBox(2.6,2.8,2.6,P('#dfe3e6'),6.6,1.4,0,gate);addBox(2.8,.3,2.8,P('#c0392b'),6.6,2.95,0,gate);addBox(.6,1.1,.6,MAT.dark2,5,.55,0,gate);
+ kulubeTak(gate,6.6,2.6,2.8,2.6,'#c0392b',[addBox(2.6,2.8,2.6,P('#dfe3e6'),6.6,1.4,0,gate),addBox(2.8,.3,2.8,P('#c0392b'),6.6,2.95,0,gate)]);addBox(.6,1.1,.6,MAT.dark2,5,.55,0,gate);
  const arm=new THREE.Group();arm.userData.gecirgen=1;arm.position.set(5,1.05,0);gate.add(arm);for(let k=0;k<9;k++)addBox(1.1,.16,.16,k%2?MAT.white:P('#d32f2a'),-.55-k*1.1,0,0,arm);
  const gt=new THREE.Mesh(new THREE.PlaneGeometry(4.2,.9),new THREE.MeshBasicMaterial({map:ctex(256,56,(q,w,h)=>{q.fillStyle='#c0392b';q.fillRect(0,0,w,h);q.fillStyle='#fff';q.font='800 36px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(L==='tr'?'LİMAN ÇIKIŞ':'PORT EXIT',w/2,41)}),side:THREE.DoubleSide}));gt.position.set(7.4,3.7,0);gate.add(gt);
  worker(gate,4.4,1.6,Math.PI);obsC(sideAt(gi,6.6).x,sideAt(gi,6.6).z,2);
