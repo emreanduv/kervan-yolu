@@ -15,6 +15,7 @@
 #  K10 forklift (Emre, 1.1.8 Karadeniz: yükleme bitince forklift tırın yanında kaldı, tır limandan çıkamadı): yükleme biter, sürücü tıra biner;
 #     forklift altı ayrı yerde bırakılmış olsa da (tırın sol arkası, yük yeri, kabin önü, yolda, kapıda…) kendi park cebine çekilir, tıra değmez,
 #     tır hareket ederken tırın önündeki sürüş zarfında hiçbir an bulunmaz; tır limandan çarpmadan, hasarsız ve takılmadan (≤1,5 s) çıkar.
+#     Forklift gizliyse (12 Aralık 2026'dan beri kariyer kasa seferi forkliftsiz) yalnız tırın kesintisiz, hasarsız çıkışı sınanır.
 #  K11 akıcı hareket (Emre, 1.1.8: trafik "kare kare donarak" gidiyordu): trafik, eskort, polis ve tren 60 kare/sn'de kare kare ölçülür:
 #     kare başına yol / (hız × dt) 0,85–1,15 (eskort/polis/tren yalnız üst sınır: sıçrama yok), hareket yönünün kare başına değişimindeki sıçrama
 #     ≤ 0,03 rad, gövde yönündeki sıçrama ≤ 0,02 rad, düşey sıçrama ≤ 1 cm.
@@ -47,7 +48,7 @@ J=r"""(async()=>{const uyu=ms=>new Promise(r=>setTimeout(r,ms));const R={};const
  {scene.updateMatrixWorld(true);const M=new THREE.Matrix4(),W=new THREE.Matrix4(),v3=new THREE.Vector3();let gom=0,hav=0,n=0,orn=[];let ig=0,ih=0,inn=0,iorn=[];
   const kose=(geo,mw,cb)=>{if(!geo.boundingBox)geo.computeBoundingBox();const b=geo.boundingBox;for(const[x,z]of[[b.min.x,b.min.z],[b.min.x,b.max.z],[b.max.x,b.min.z],[b.max.x,b.max.z]]){v3.set(x,b.min.y,z).applyMatrix4(mw);cb(v3.x,v3.y,v3.z)}};
   scene.traverse(o=>{if(!o.isMesh||!o.visible)return;const u=o.userData||{};
-   if(u.bina||u.kaide){const N=o.isInstancedMesh?o.count:1;for(let k=0;k<N;k++){if(o.isInstancedMesh){o.getMatrixAt(k,M);W.multiplyMatrices(o.matrixWorld,M)}else W.copy(o.matrixWorld);n++;kose(o.geometry,W,(x,y,z)=>{const g=getH(x,z);if(u.bina&&g>y+.15){gom++;if(orn.length<4)orn.push(['gömülü',Math.round(x),Math.round(z),+(g-y).toFixed(2)])}if(u.kaide&&g<y-.05){hav++;if(orn.length<4)orn.push(['havada',Math.round(x),Math.round(z),+(y-g).toFixed(2)])}})}return}
+   if(u.bina||u.kaide){const N=o.isInstancedMesh?o.count:1;for(let k=0;k<N;k++){if(o.isInstancedMesh){o.getMatrixAt(k,M);W.multiplyMatrices(o.matrixWorld,M)}else W.copy(o.matrixWorld);{const e=W.elements;if(Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10]))<.05)continue}/* kenarSerbest'in kaldırdığı örnek (500 m aşağı, ölçek 0,001) */n++;kose(o.geometry,W,(x,y,z)=>{const g=getH(x,z);if(u.bina&&g>y+.15){gom++;if(orn.length<4)orn.push(['gömülü',Math.round(x),Math.round(z),+(g-y).toFixed(2)])}if(u.kaide&&g<y-.05){hav++;if(orn.length<4)orn.push(['havada',Math.round(x),Math.round(z),+(y-g).toFixed(2)])}})}return}
    if(u.ince){const N=o.isInstancedMesh?Math.min(o.count,4000):1;for(let k=0;k<N;k++){if(o.isInstancedMesh){o.getMatrixAt(k,M);W.multiplyMatrices(o.matrixWorld,M)}else W.copy(o.matrixWorld);if(Math.abs(W.determinant())<1e-6)continue;/* kaldırılmış (ölçeği sıfır) örnek */if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;v3.set((b.min.x+b.max.x)/2,b.min.y,(b.min.z+b.max.z)/2).applyMatrix4(W);inn++;const g=getH(v3.x,v3.z);if(v3.y>g+.15){ih++;if(iorn.length<4)iorn.push(['havada',Math.round(v3.x),Math.round(v3.z),+(v3.y-g).toFixed(2)])}else if(v3.y<g-.6){ig++;if(iorn.length<4)iorn.push(['gömülü',Math.round(v3.x),Math.round(v3.z),+(g-v3.y).toFixed(2)])}}}});
   R.K4={yapi_kose:n*4,gomulu:gom,havada:hav,ornek:orn,ok:n>0&&gom===0&&hav===0};R.K5={nesne:inn,havada:ih,gomulu:ig,ornek:iorn,ok:inn>0&&ih===0&&ig===0}}
  /* K6 su */
@@ -86,7 +87,7 @@ K10=r"""(async()=>{const uyu=ms=>new Promise(r=>setTimeout(r,ms));const n=G.job.
    if(inp.gas&&!kapi&&v.speed<.3&&t>3){dur+=dt;durEn=Math.max(durEn,dur)}else dur=0;if(G.stuckT>1.5)takil++;
    if(parkT<0&&!G.fpark&&FORK_PARK().park)parkT=t;
    if(ri>PORTOPS.gi+6)cik=true;if(cik&&!G.fpark)break;if((t*30|0)%300===0)await uyu(0)}
-  const r={durum:ad,park_sn:+parkT.toFixed(1),tira_en_yakin:+yakin.toFixed(2),zarfta_kare:zarf,carpma:sek,en_uzun_takilma:+durEn.toFixed(1),cikti:cik,sure:+t.toFixed(1)};r.hasar=+G.dmg.toFixed(1);r.ok=cik&&parkT>=0&&yakin>.3&&zarf===0&&sek===0&&durEn<1.5&&G.dmg===0;sonuc.push(r)}
+  const r={durum:ad,park_sn:+parkT.toFixed(1),tira_en_yakin:+yakin.toFixed(2),zarfta_kare:zarf,carpma:sek,en_uzun_takilma:+durEn.toFixed(1),cikti:cik,sure:+t.toFixed(1)};r.hasar=+G.dmg.toFixed(1);r.forkGizli=!fork.g.visible;/* 12 Ara 2026: kariyer forkliftle başlamaz, forklift gizli; o zaman yalnız tırın limandan kesintisiz ve hasarsız çıkışı sınanır */r.ok=r.forkGizli?(cik&&sek===0&&durEn<1.5&&G.dmg===0):(cik&&parkT>=0&&yakin>.3&&zarf===0&&sek===0&&durEn<1.5&&G.dmg===0);sonuc.push(r)}
  return {durumlar:sonuc,ok:sonuc.every(r=>r.ok)}})()"""
 K11=r"""(async()=>{const uyu=ms=>new Promise(r=>setTimeout(r,ms));const ds=ROADLEN/(NS-1);phase='drive';G.pst='yolda';G.strapped=true;G.docs=true;G.gumruk=true;G.gateOk=true;
  const v=truck.v;const sonuc={};const dt=1/60;const tip0=G.job.type,ref0=G.job.refakat;
