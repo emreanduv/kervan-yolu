@@ -760,7 +760,7 @@ function buildMola(){const ri=PLAN.ri||Math.round(NS*.5);const pd=PADS[0];const 
  for(const s of[-1,1]){const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.2,6.4),new THREE.MeshBasicMaterial({map:ptx}));pm.position.set(0,12.2,s*.36);pm.rotation.y=s>0?0:Math.PI;pl.add(pm)}addBox(3.3,6.5,.66,P(B.c3===B.c2?B.c1:B.c3),0,12.2,0,pl);
  // yol üstü yön levhaları (mavi hizmet levhası): 500 m ve 200 m önce
  const st=(m)=>ctex(256,256,(q,w,hh)=>{q.fillStyle='#1f5aa6';q.fillRect(0,0,w,hh);q.strokeStyle='#fff';q.lineWidth=8;q.strokeRect(8,8,w-16,hh-16);q.fillStyle='#fff';q.fillRect(78,46,64,100);q.fillRect(150,70,14,8);q.fillRect(160,70,8,70);q.fillStyle='#1f5aa6';q.fillRect(90,60,40,28);q.fillStyle='#fff';q.fillRect(64,146,92,14);q.font='800 50px "Barlow Condensed",sans-serif';q.textAlign='center';q.fillText(m,w/2,222)});
- const dsm=ROADLEN/(NS-1);for(const m of[500,200]){const si=Math.max(4,ri-Math.round(m/dsm)-10);const sp=sideAt(si,7.5),sy=getH(sp.x,sp.z);const sg=new THREE.Group();sg.position.set(sp.x,sy,sp.z);sg.rotation.y=sp.ang+Math.PI;scene.add(sg);addBox(.12,3.4,.12,MAT.steel,0,1.7,0,sg);const pn=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.9),new THREE.MeshBasicMaterial({map:st(m+' m'),side:THREE.DoubleSide}));pn.position.set(0,3.9,.08);sg.add(pn)}
+ const dsm=ROADLEN/(NS-1);for(const m of[500,200]){const si=Math.max(4,ri-Math.round(m/dsm)-10);const sp=sideAt(si,7.5),sy=getH(sp.x,sp.z);const sg=new THREE.Group();sg.position.set(sp.x,sy,sp.z);sg.rotation.y=sp.ang+Math.PI;scene.add(sg);const pn=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.9),new THREE.MeshBasicMaterial({map:st(m+' m'),side:THREE.DoubleSide}));pn.position.set(0,3.9,.08);sg.add(pn);if(window.levhaDirek)levhaDirek(sg,2.95,1.9,1.9,pn,false);else addBox(.12,3.4,.12,MAT.steel,0,1.7,0,sg)}
 
  PORTOPS.mola={ri,g,ring:stopRing(0xff9a1f,L==='tr'?'⛽︎ YAKIT':'⛽︎ FUEL')};ringAt(PORTOPS.mola.ring,ri,CEP.yakit)}
 // ===== YAKIT VE KANTAR (1.1) =====
@@ -857,7 +857,7 @@ const HEAVY=['kanat','nasel','kule','aktarma','hub'];
 function baseLimit(i){if(i<45||i>NS-45)return 30;if(VZ&&i>=VZ.v0-8&&i<=VZ.v1+8)return 50;return 80}
 function curLimit(){if(!G)return 80;let l=baseLimit(G.ri||0);if(HEAVY.includes(G.job.type))l=l<=50?30:50;if(G.alcak)l=Math.min(l,40);if(G.chain)l=Math.min(l,40);if(G.bl>.03)l=Math.min(l,window.blHiz?Math.round(blHiz()*3.6):18);return l}
 function limTex(n){return ctex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.strokeStyle='#d0141a';g.lineWidth=16;g.beginPath();g.arc(64,64,52,0,7);g.stroke();g.fillStyle='#111';g.font='800 56px "Barlow Condensed",sans-serif';g.textAlign='center';g.fillText(n,64,84)})}
-function buildTrafficSigns(){CAMS.length=0;const post=(i,off,mat,w,h,y)=>{const p=sideAt(i,off);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);addBox(.12,y,.12,MAT.steel,0,y/2,0,g);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.y=y+h/2-.1;g.add(m);obsC(p.x,p.z,.5);return g};
+function buildTrafficSigns(){CAMS.length=0;const post=(i,off,mat,w,h,y)=>{const p=sideAt(i,off);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.y=y+h/2-.1;/* yol kenarı model seti: galvaniz boru direk, levha arkası sac (js/yolkenari.js) */if(window.levhaDirek){m.position.z=.02;g.add(m);levhaDirek(g,y-.1,w,h,m,!!mat.transparent)}else{addBox(.12,y,.12,MAT.steel,0,y/2,0,g);g.add(m)}obsC(p.x,p.z,.5);return g};
  let prev=null;for(let i=2;i<NS-2;i++){const l=baseLimit(i);if(l!==prev){if(prev!==null||i<5){const n=l;post(Math.max(3,i),6.4,new THREE.MeshBasicMaterial({map:limTex(n),transparent:true,side:THREE.DoubleSide}),1.2,1.2,2.4)}prev=l}}
  // EDS (elektronik denetleme) kameraları: tabela + direk
  /* firketeli dağ yolunda (bölge edsDuz) EDS kamerası düz kesime alınır: firketede direk, kanadın savrulduğu yere düşer; ±400 örnek içinde en düz yer */const duzluk=i=>{let k=0;for(let q=-40;q<=40;q+=8){const a=RS[Math.max(0,i+q-12)],b=RS[Math.max(0,Math.min(NS-1,i+q))],c=RS[Math.min(NS-1,i+q+12)];k=Math.max(k,Math.abs(angDiff(Math.atan2(c.x-b.x,c.z-b.z),Math.atan2(b.x-a.x,b.z-a.z))))}return k};
@@ -2039,7 +2039,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/duvar.js?v=2"></script>
 <script src="js/yasam.js?v=4"></script>
 <script src="js/tesis.js?v=4"></script>
-<script src="js/kenar.js"></script><script src="js/korkuluk.js?v=1"></script><script src="js/sis.js?v=1"></script>
+<script src="js/kenar.js"></script><script src="js/korkuluk.js?v=1"></script><script src="js/sis.js?v=1"></script><script src="js/yolkenari.js?v=1"></script>
 <script src="js/grafik.js"></script>
 <script src="js/bogaz.js?v=1"></script>
 <script src="js/gemi.js"></script>
