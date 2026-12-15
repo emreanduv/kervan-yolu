@@ -1,7 +1,7 @@
-1.3.8:
-- Crate jobs in career fixed: the strap button appears, so you can secure the load and set off right away.
-- In free mode the cargo is loaded onto the trailer at the port automatically; you can no longer leave with an empty trailer.
-- More realistic trip report: diesel counts only the fuel burned on the road, losses are shown as they are, and stars follow your earnings.
-- The cargo ship in the port has a new bridge.
-- Parked trucks and curtain-side trailers at the rest area now use detailed models.
-- Small fixes and improvements.
+1.3.12:
+- Long blades no longer rear up on tight mountain bends: the trailer follows the road and the lifter raises the blade on hairpins; after the halfway point the blade stays on the lifter until the site.
+- Single-lane snow corridors on snowy plateaus, with snow walls on both sides; oncoming traffic waits for you.
+- Dense fog on the high ground of the Black Sea and Bolu, morning mist in the valleys.
+- New trailer model; 12-speed gearbox, real air brake and road sounds.
+- More realistic scenery: fields, forests, guardrails, roadside posts and town street lights.
+- Lane assist now works on snow and ice.
