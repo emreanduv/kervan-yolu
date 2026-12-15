@@ -613,9 +613,11 @@ function coneAt(par,x,y,z){addCyl(.05,.25,.75,10,P('#ff6a13'),x,y+.38,z,par);add
    yola bakan kapı ve geniş cam, renkli saçak, klima, lamba, çarpma direkleri. Model gelince eski kutular gizlenir; gelmezse kutular kalır. */
 function kulubeTak(par,x,sx,sy,sz,renk,eski){const tak=()=>{if(!par.parent&&par!==scene)return;const m=window.KULUBE_GLB.clone(true);
   m.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;if(o.material&&o.material.name==='boya'){o.material=o.material.clone();o.material.color.set(renk)}});
-  m.position.set(x,0,0);m.scale.set(sx/2.6,sy/2.8,sz/2.6);par.add(m);for(const b of eski)b.visible=false};
+  m.position.set(x,0,0);m.scale.set(sx/2.6,sy/2.8,sz/2.6);par.add(m);for(const b of eski)if(b.parent)b.parent.remove(b)};/* eski kutular sahneden çıkar: gizlemek yetmiyordu, kamera örtüsü (ortuGuncelle) onları yeniden görünür yapıyordu (ChatGPT incelemesi, PR #13) */
  if(window.KULUBE_GLB)tak();else(window.KULUBE_BEKLE=window.KULUBE_BEKLE||[]).push(tak)}
-try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/kulube.glb?v=1',gl=>{window.KULUBE_GLB=gl.scene;const b=window.KULUBE_BEKLE||[];window.KULUBE_BEKLE=[];for(const f of b)try{f()}catch(e){}},undefined,()=>{})}catch(e){}
+try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/kulube.glb?v=1',gl=>{window.KULUBE_GLB=gl.scene;const b=window.KULUBE_BEKLE||[];window.KULUBE_BEKLE=[];for(const f of b)try{f()}catch(e){}
+   /* model bölge kurulduktan sonra geldiyse katı dünya ve kamera örtüsü yeniden kurulur: yeni gövde (çarpma direkleri dahil) katı sayılsın, eski kutu listeden düşsün */
+   if(b.length&&window._katiN!==undefined){try{window._katiN=katiDunyaKur()}catch(e){}try{window.ORTU_KUR&&ORTU_KUR()}catch(e){}}},undefined,()=>{window.KULUBE_BEKLE=[]})}catch(e){}
 function buildPortOps(){const g=new THREE.Group();scene.add(g);
  // Gümrük muayene kanopisi (yolun üstünde) ve kulübe
  let s0=0,sd=1e9;for(let i=0;i<80;i++){const d=Math.hypot(RS[i].x,RS[i].z-2);if(d<sd){sd=d;s0=i}}const fw=Math.hypot(RS[s0+3].x,RS[s0+3].z-2)>Math.hypot(RS[Math.max(0,s0-3)].x,RS[Math.max(0,s0-3)].z-2)?1:1;let ci=s0+4;for(let i=s0;i<s0+60;i++)if(Math.hypot(RS[i].x,RS[i].z-2)>24){ci=i;break}
