@@ -17,7 +17,7 @@ const TRg={gTir:'Tırım',gCekici:'Çekici',gGuc:'Güç',gTuk:'Tüketim',gTakas:
  u_motor:'Motor ayarı',u_retarder:'Retarder',u_tasarruf:'Yakıt paketi',u_kis:'Kış lastiği',
  ud_motor:'+%6 güç: kalkış ve yokuş çekişi artar.',ud_retarder:'Gaz ve fren bırakılınca 18 km/sa üstünde motor freni; inişte fren balatası rahatlar.',ud_tasarruf:'Aerodinamik set + düşük dirençli lastik: motorin −%8.',ud_kis:'Islak ve karlı yolda fren tutuşu, çamurda çekiş artar.',
  b_kirmizi:'Kırmızı',b_lacivert:'Lacivert',b_beyaz:'Beyaz',b_sari:'Sarı',b_yesil:'Yeşil',b_siyah:'Siyah',
- pzBaslik:'YÜK PAZARI',pzTalep:'Talep',pzNot:'Bölge talebi her iki seferde bir değişir.'};
+ pzBaslik:'YÜK PAZARI',gBg:'bg',pzTalep:'Talep',pzNot:'Bölge talebi her iki seferde bir değişir.'};
 const ENg={gTir:'My truck',gCekici:'Tractor',gGuc:'Power',gTuk:'Fuel use',gTakas:'Trade-in',gAl:'BUY',gSende:'Owned',gYuk:'Upgrades',gBoya:'Paint shop',
  gNot:'Upgrades belong to the tractor; a new tractor comes without them and the old one is traded in at half price.',
  m_kervan:'Kervan 420',m_bozkurt:'Bozkurt 500',m_tulpar:'Tulpar 580',
@@ -25,7 +25,7 @@ const ENg={gTir:'My truck',gCekici:'Tractor',gGuc:'Power',gTuk:'Fuel use',gTakas
  u_motor:'Engine tune',u_retarder:'Retarder',u_tasarruf:'Fuel pack',u_kis:'Winter tyres',
  ud_motor:'+6% power: better pull from standstill and on climbs.',ud_retarder:'Engine braking above 18 km/h when off both pedals; saves the brakes downhill.',ud_tasarruf:'Aero kit + low rolling resistance tyres: −8% diesel.',ud_kis:'Better braking grip on wet and snowy roads, more traction in mud.',
  b_kirmizi:'Red',b_lacivert:'Navy',b_beyaz:'White',b_sari:'Yellow',b_yesil:'Green',b_siyah:'Black',
- pzBaslik:'FREIGHT MARKET',pzTalep:'Demand',pzNot:'Regional demand changes every two jobs.'};
+ pzBaslik:'FREIGHT MARKET',gBg:'hp',pzTalep:'Demand',pzNot:'Regional demand changes every two jobs.'};
 Object.assign(STR.tr,TRg);Object.assign(STR.en,ENg);
 
 const MODEL={kervan:{bg:420,guc:1,tuk:1,fiyat:0},bozkurt:{bg:500,guc:1.14,tuk:1.05,fiyat:900000},tulpar:{bg:580,guc:1.26,tuk:1.09,fiyat:1600000}};
@@ -62,9 +62,9 @@ function pazarHTML(){const sec=nextSefer();return `<div style="font-family:'Barl
   return `<div class="chip ${n===sec?'on':''}" data-pz="${n}"><b>${T('j_'+j.type).split(/[,(]/)[0].trim()}${lk?' &#x2605;&#xFE0E;':''}</b><br><span style="font-size:12px;opacity:.85">${REGIONS[j.reg].name[L]}</span><br><span style="font-size:12px" class="${!j.talep||n===sec?'':k>=1?'pos':'neg'}">${fm(j.fee)}${j.talep?' '+ok(k)+Math.abs(Math.round((k-1)*100))+'%':''}</span></div>`}).join('')}</div>`}
 function tirHTML(){const t=G_(),m=MODEL[t.model],takas=Math.round(m.fiyat*.5);
  const satir=(ad,des,sag)=>`<div style="padding:8px 0;border-bottom:1px solid #1d3025"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:15px">${ad}</b>${sag}</div><div style="font-size:12px;opacity:.75;margin-top:2px">${des}</div></div>`;
- let h=`<div class="kv"><span>${T('gCekici')}</span><b>${T('m_'+t.model)}</b></div><div class="kv"><span>${T('gGuc')}</span><b>${Math.round(m.bg*(t.yk.motor?1.06:1))} bg</b></div><div class="kv"><span>${T('gTuk')}</span><b>×${tuketim().toFixed(2)}</b></div>`;
+ let h=`<div class="kv"><span>${T('gCekici')}</span><b>${T('m_'+t.model)}</b></div><div class="kv"><span>${T('gGuc')}</span><b>${Math.round(m.bg*(t.yk.motor?1.06:1))} ${T('gBg')}</b></div><div class="kv"><span>${T('gTuk')}</span><b>×${tuketim().toFixed(2)}</b></div>`;
  h+=Object.keys(MODEL).map(k=>{const x=MODEL[k];const d=x.fiyat-takas;const sag=k===t.model?`<span class="pos" style="font-weight:700">${T('gSende')} ✓</span>`:`<button class="btn sm ${d>0?'gold':''}" data-mod="${k}">${d>0?T('gAl')+' · '+fm(d):T('gTakas')+' · +'+fm(-d)}</button>`;
-  return satir(`${T('m_'+k)} · ${x.bg} bg`,T('md_'+k)+(k!==t.model&&takas?` (${T('gTakas')}: ${fm(takas)})`:''),sag)}).join('');
+  return satir(`${T('m_'+k)} · ${x.bg} ${T('gBg')}`,T('md_'+k)+(k!==t.model&&takas?` (${T('gTakas')}: ${fm(takas)})`:''),sag)}).join('');
  h+=`<div style="margin-top:10px;font-family:'Barlow Condensed';letter-spacing:.1em;color:var(--mut);font-size:13px">${T('gYuk').toUpperCase()}</div>`;
  h+=Object.keys(YUK).map(k=>satir(T('u_'+k),T('ud_'+k),t.yk[k]?`<span class="pos" style="font-weight:700">${T('gSende')} ✓</span>`:`<button class="btn sm gold" data-yk="${k}">${T('gAl')} · ${fm(YUK[k])}</button>`)).join('');
  h+=`<div style="margin-top:10px;font-family:'Barlow Condensed';letter-spacing:.1em;color:var(--mut);font-size:13px">${T('gBoya').toUpperCase()} · ${fm(BOYA_TL)}</div><div class="chips">${Object.keys(BOYA).map(k=>`<div class="chip ${t.boya===k?'on':''}" data-boya="${k}"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;background:${BOYA[k]};border:1px solid #fff4"></span>${T('b_'+k)}</div>`).join('')}</div><div style="font-size:12px;opacity:.7;margin-top:8px">${T('gNot')}</div>`;
