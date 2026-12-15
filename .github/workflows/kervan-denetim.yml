@@ -1,0 +1,23 @@
+name: Kervan Yolu denetimi
+on:
+  push:
+    branches: [chatgpt/performans-kalite]
+    paths:
+      - '.github/workflows/kervan-denetim.yml'
+      - 'araclar/testler/**'
+      - 'www/**'
+permissions:
+  contents: read
+jobs:
+  tarayici:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Ses dönüşü
+        run: python3 araclar/testler/ses-donus-denetimi.py www
