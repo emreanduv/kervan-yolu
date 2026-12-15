@@ -255,6 +255,13 @@ Emre: "mağazada her zaman en son güncel sürüm olur." Oyuncu App Store'da ve 
 - **Kayıt:** yayınlanınca `store/SON-SURUM` güncellenir. Bütün ürünlerin repo sürümü ↔ App Store ↔ Google Play durumu tek tabloda: emreanduv/emreanduv-tamga-yolu `evren/MAGAZA-DURUM.md`. Bu üründe işe başlarken o tablodaki satırına bakılır; mağaza geride kalmışsa önce o kapatılır.
 - Gönderimi Claude yürütür ("Onaydan sonra Emre'ye iş kalmaz"); yasal beyan (App Privacy, içerik derecelendirme), ödeme, şifre ve kimlik doğrulama kilidi Emre'nindir.
 
+### Yüzde yüz otomasyon (Emre'nin kuralı, 15 Aralık 2026; bütün oyun, uygulama, iş akışı ve projeler)
+Emre: "mümkünse yüzde yüz otomasyon hedefliyoruz, mümkün değilse ufak tefek manuel işler, PC başı işler bende son çare olarak." Her süreç (derleme, test, mağaza gönderimi, metin, görsel, veri) önce **insansız** çalışacak biçimde kurulur: GitHub Actions, mağaza API'leri ve komut satırı araçları (App Store Connect API, Google Play, Meta `ovr-platform-util`, Steam `steamcmd`). Bir adım bugün elle yapılıyorsa, o iş bitince "bunu nasıl otomatikleştiririm" sorulur ve otomasyonu kurulur.
+- Sıra: (1) tam otomatik iş akışı; (2) Claude'un uzaktan yürüttüğü adım (yerleşik tarayıcı, telefondan da çalışan yol); (3) en son çare Emre'nin elle yaptığı küçük iş. PC başına geçmeyi gerektiren yol en son seçilir; varsa önce telefondan yapılabilen yol.
+- Emre'ye kalan iş yalnız başkasının yapamayacağı kilittir (şifre, iki adımlı kod, bir kez girilen GitHub Secrets değeri, yasal beyan, ödeme). Bu da bir kez yapılacak biçimde kurulur; her sürümde tekrar istenmez.
+- Sır gerektiren otomasyon, sır eklenene kadar başarısız olmaz, uyarı yazıp atlar; sır gelince kendiliğinden çalışır.
+- Örnek: Kervan Yolu `.github/workflows/quest-yukle.yml` (Quest APK derlenince Meta Horizon Store LIVE kanalına kendiliğinden yükler; tek sır `META_APP_SECRET`). Gelişim Defteri G141.
+
 ### Önce açık kaynak taraması (Emre'nin kuralı, 13 Aralık 2026; bütün oyun, uygulama ve projeler)
 Emre: "Böyle açık kaynaklar varsa bir işe başlamadan önce bunların bir taramasını yap." Bir model, hareket, doku, ses, yazı tipi, ikon ya da veri üretmeden önce Açık Kaynak Defteri okunur: emreanduv/emreanduv-tamga-yolu `evren/KAYNAKLAR.md`. Hazır, lisansı uygun ve kaliteli bir varlık varsa sıfırdan üretilmez; üstüne kendi dokunuşumuz eklenir. Gelişim Defteri G138, HUKUK 16. madde.
 - Public repoya ham konabilir: CC0, CC BY (atıfla), OFL, MIT/BSD/ISC, ODbL (atıfla).

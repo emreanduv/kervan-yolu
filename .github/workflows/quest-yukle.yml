@@ -1,0 +1,89 @@
+name: Kervan Yolu (Meta Quest'e yükle)
+# Yüzde yüz otomasyon kuralı (Emre, 15 Aralık 2026): Quest derlemesi biter bitmez APK, Meta'nın kendi komut satırı
+# aracıyla (ovr-platform-util, Linux, Meta'nın sunucusundan) Meta Horizon Store'un LIVE kanalına yüklenir;
+# kimsenin Mac başına geçip dosya seçmesi gerekmez.
+# Tek sır: META_APP_SECRET (Meta geliştirici paneli → Kervan Yolu → API → App Secret). Uygulama kimliği gizli değildir.
+# Sır yoksa iş başarısız olmaz, uyarı yazıp durur (APK yine Releases'ta bekler).
+# Tetik: Quest APK iş akışı main'de başarıyla bitince; ya da elle (istenen sürüm etiketi ve kanal seçilerek).
+on:
+  workflow_run:
+    workflows: ["Kervan Yolu (Meta Quest APK)"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      etiket:
+        description: "Releases etiketi (boşsa en son quest-* sürümü)"
+        required: false
+        default: ""
+      kanal:
+        description: "Meta kanalı"
+        required: false
+        default: "LIVE"
+permissions:
+  contents: read
+concurrency:
+  group: quest-yukle
+  cancel-in-progress: false
+jobs:
+  yukle:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    env:
+      META_APP_ID: "1546350141888922"
+      KANAL: ${{ github.event.inputs.kanal || 'LIVE' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Sır var mı
+        id: sir
+        env: { S: "${{ secrets.META_APP_SECRET }}" }
+        run: |
+          if [ -z "$S" ]; then
+            echo "::warning::META_APP_SECRET sırrı yok; Quest yüklemesi atlandı. Meta paneli → API → App Secret değerini GitHub Secrets'a ekleyince kendiliğinden çalışır."
+            echo "var=0" >> $GITHUB_OUTPUT
+          else echo "var=1" >> $GITHUB_OUTPUT; fi
+      - name: APK'yı Releases'tan al
+        if: steps.sir.outputs.var == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETIKET: ${{ github.event.inputs.etiket }}
+        run: |
+          set -e
+          if [ -z "$ETIKET" ]; then
+            ETIKET=$(gh api "repos/${{ github.repository }}/releases?per_page=30" --jq '[.[]|select(.tag_name|startswith("quest-"))][0].tag_name')
+          fi
+          [ -n "$ETIKET" ] || { echo "::error::quest-* sürümü bulunamadı"; exit 1; }
+          echo "Etiket: $ETIKET"
+          mkdir -p $RUNNER_TEMP/apk
+          gh release download "$ETIKET" -R "${{ github.repository }}" -p '*.apk' -D $RUNNER_TEMP/apk
+          APK=$(ls $RUNNER_TEMP/apk/*.apk | head -1)
+          echo "APK=$APK" >> $GITHUB_ENV
+          echo "ETIKET=$ETIKET" >> $GITHUB_ENV
+          ls -l "$APK"
+      - name: Meta komut satırı aracı
+        if: steps.sir.outputs.var == '1'
+        run: |
+          set -e
+          curl -fsSL -o $RUNNER_TEMP/ovr-platform-util "https://www.oculus.com/download_app/?id=5159709737372459"
+          chmod +x $RUNNER_TEMP/ovr-platform-util
+          $RUNNER_TEMP/ovr-platform-util version
+      - name: Sürüm notu
+        if: steps.sir.outputs.var == '1'
+        run: |
+          # Meta notu: App Store İngilizce yenilikler metninin ilk bölümü (emoji yok, 1. satır sürüm başlığı)
+          awk 'NR==1{next} /^[0-9]+\.[0-9]+\.[0-9]+:/{exit} {print}' store/appstore-metadata/en-US/release_notes.txt | head -c 1800 > $RUNNER_TEMP/not.txt
+          [ -s $RUNNER_TEMP/not.txt ] || echo "Improvements and fixes." > $RUNNER_TEMP/not.txt
+          cat $RUNNER_TEMP/not.txt
+      - name: Meta Horizon Store'a yükle
+        if: steps.sir.outputs.var == '1'
+        env: { META_APP_SECRET: "${{ secrets.META_APP_SECRET }}" }
+        run: |
+          set -e
+          $RUNNER_TEMP/ovr-platform-util upload-quest-build \
+            --app-id "$META_APP_ID" --app-secret "$META_APP_SECRET" \
+            --apk "$APK" --channel "$KANAL" --age-group TEENS_AND_ADULTS \
+            --notes "$(cat $RUNNER_TEMP/not.txt)" --disable-progress-bar true
+          echo "### Quest: $ETIKET → $KANAL kanalına yüklendi" >> $GITHUB_STEP_SUMMARY
