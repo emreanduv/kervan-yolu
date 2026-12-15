@@ -40,7 +40,7 @@ function veri(ti,tj){const k=ti+','+tj;let t=DATA.get(k);if(t)return t;const H=n
 function ornek(w,x,z){const ti=Math.floor(x/TS),tj=Math.floor(z/TS);const t=veri(ti,tj);const A=t[w];let fx=(x-ti*TS)/SG,fz=(z-tj*TS)/SG;const i=Math.min(NQ-2,fx|0),j=Math.min(NQ-2,fz|0);fx-=i;fz-=j;
  const a=A[j*NQ+i],b=A[j*NQ+i+1],c=A[(j+1)*NQ+i],d=A[(j+1)*NQ+i+1];return lerp(lerp(a,b,fx),lerp(c,d,fx),fz)}
 window.tileH=(x,z)=>{const h=ornek('H',x,z),r=yolY(x,z);if(!r)return h;const W=RG().cift&&r.yan<0?17.6:6;if(r.d>=W+2)return h;return lerp(r.y,h,sstep(W,W+2,r.d))};window.tileRD=(x,z)=>ornek('D',x,z);
-const cG1=new THREE.Color(),cG2=new THREE.Color(),cDry=new THREE.Color(),cRock=new THREE.Color(),cSand=new THREE.Color('#d6c597'),cDirt=new THREE.Color('#97805c'),cCon=new THREE.Color('#8f8d86'),cGrav=new THREE.Color('#a39883'),cUW=new THREE.Color('#5d6b5a'),cHigh=new THREE.Color('#8a8a6a'),tc=new THREE.Color(),hs={};
+const cG1=new THREE.Color(),cG2=new THREE.Color(),cDry=new THREE.Color(),cRock=new THREE.Color(),cSand=new THREE.Color('#d6c597'),cDirt=new THREE.Color('#97805c'),cCon=new THREE.Color('#8f8d86'),cGrav=new THREE.Color('#a39883'),cUW=new THREE.Color('#5d6b5a'),cHigh=new THREE.Color('#8a8a6a'),cSnow=new THREE.Color('#dfe6ed'),cSlush=new THREE.Color('#b9bcbf'),tc=new THREE.Color(),hs={};
 /* Arazi katmanları (Emre, 14 Aralık 2026: Kervan Yolu'nu "ne kadar gerçekçi, ne kadar kusursuz" yapabilirsek): her köşeye üç ağırlık:
    x = tarla uygunluğu (düz, yoldan uzak, liman/saha dışı, kar çizgisinin altı, bölgenin tarım payı), y = kaya (dik yamaç), z = banket (yol kenarı toprağı/çakılı).
    Gölgelendirici (gorsel.js → ARAZI2) bunlarla tarla parselleri, kaya ve çakıl dokusu çizer. Bölgenin tarım payı gerçeğe göre: Trakya ve Marmara ovası tarla,
@@ -64,8 +64,10 @@ function agKur(ti,tj){const t=veri(ti,tj);const RC=RG().cols;cG1.set(RC.g1);cG2.
  for(let j=0;j<NQ;j++)for(let i=0;i<NQ;i++){const id=j*NQ+i,x=ti*TS+i*SG,z=tj*TS+j*SG,h=t.H[id],rd=t.D[id];pos[id*3]=x;pos[id*3+1]=h;pos[id*3+2]=z;uv[id*2]=x/7;uv[id*2+1]=z/7;
   const hx=tileH(x+SG,z)-tileH(x-SG,z),hz=tileH(x,z+SG)-tileH(x,z-SG);const nl=Math.hypot(hx,2*SG,hz);nor[id*3]=-hx/nl;nor[id*3+1]=2*SG/nl;nor[id*3+2]=-hz/nl;const sl=Math.hypot(hx,hz)/(2*SG);
   tc.copy(cG1).lerp(cG2,fbm(x*.02,z*.02,3)*.5+.5).lerp(cDry,clamp(fbm(x*.006+40,z*.006,3)*1.2+.15,0,.75));tc.lerp(cHigh,sstep(420,760,h)*.35);tc.lerp(cRock,sstep(.45,.85,sl));
+  /* kar örtüsü (eski arazi kurucusundan, 15 Ara 2026: karolara geçişte unutulmuştu; karlı bölgede kar çizgisinin üstü yeşil kalıyordu). fbm −1..1 aralığında: eşik −0,26..−0,14, kar çizgisinin üstünün ≈%70'i karlı, arada toprak lekeleri */
+  if(KAR<1e8){const sn=sstep(KAR-10,KAR+6,h)*(1-sstep(.55,1.05,sl)*.75)*(.9+fbm(x*.03,z*.03,2)*.18),pt=sstep(-.26,-.14,fbm(x*.03+11,z*.03-7,3)),ek=(1-pt)*sstep(KAR-14,KAR,h);tc.lerp(cDirt,ek*.85);tc.multiplyScalar(1-ek*.28);tc.lerp(cSnow,clamp(sn*pt,0,1));tc.multiplyScalar(.9+fbm(x*.012+5,z*.012,3)*.16)}
   if(h<2.8)tc.lerp(cSand,sstep(2.8,.6,h));if(h<-1.5)tc.copy(cUW);
-  tc.lerp(cDirt,(1-sstep(7,13,rd))*.8);tc.lerp(cCon,sstep(.4,.7,yardMask(x,z)));tc.lerp(cGrav,sstep(.3,.8,siteMask(x,z)));
+  tc.lerp(cDirt,(1-sstep(7,13,rd))*.8);if(KAR<1e8&&h>KAR-4){const pt2=sstep(-.26,-.14,fbm(x*.03+11,z*.03-7,3));tc.lerp(cSnow,sstep(7,12,rd)*(.3+.6*pt2));tc.lerp(cSlush,(1-sstep(5,9,rd))*.55)}tc.lerp(cCon,sstep(.4,.7,yardMask(x,z)));tc.lerp(cGrav,sstep(.3,.8,siteMask(x,z)));
   tc.getHSL(hs);tc.setHSL(hs.h,Math.min(1,hs.s*1.22),hs.l);const v=.92+hash2(Math.round(x/SG)*7,Math.round(z/SG)*13)*.16;col[id*3]=tc.r*v;col[id*3+1]=tc.g*v;col[id*3+2]=tc.b*v;
   {const ym=yardMask(x,z),sm=siteMask(x,z);const yama=sstep(-.12,.18,fbm(x*.0023+5,z*.0023-9,2));
    kat[id*3]=TP*(1-sstep(.09,.2,sl))*sstep(10,19,rd)*(1-sstep(.05,.3,ym))*(1-sstep(.05,.3,sm))*sstep(3,7,h)*(1-sstep(KAR-16,KAR-6,h))*yama;
