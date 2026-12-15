@@ -15,7 +15,7 @@ const TRg={gTir:'Tırım',gCekici:'Çekici',gGuc:'Güç',gTuk:'Tüketim',gTakas:
  m_kervan:'Kervan 420',m_bozkurt:'Bozkurt 500',m_tulpar:'Tulpar 580',
  md_kervan:'Firmanın ilk çekicisi. Sağlam, sade.',md_bozkurt:'Yokuşta nefes almayan orta sınıf. Ağır yükte fark edilir.',md_tulpar:'Ağır nakliyenin amiral gemisi. Kanat ve nasel seferinin çekicisi.',
  u_motor:'Motor ayarı',u_retarder:'Retarder',u_tasarruf:'Yakıt paketi',u_kis:'Kış lastiği',
- ud_motor:'+%6 güç: kalkış ve yokuş çekişi artar.',ud_retarder:'Gaz ve fren bırakılınca 18 km/sa üstünde motor freni; inişte fren balatası rahatlar.',ud_tasarruf:'Aerodinamik set + düşük dirençli lastik: motorin −%8.',ud_kis:'Islak ve karlı yolda fren tutuşu, çamurda çekiş artar.',
+ ud_motor:'+%6 güç: kalkış ve yokuş çekişi artar.',ud_retarder:'Gaz ve fren bırakılınca devreye girer: inişte hızı tutar (%10 eğime kadar), düzde ek yavaşlatır; balata ısınmaz. Hız panelinde RETARDER yanar.',ud_tasarruf:'Aerodinamik set + düşük dirençli lastik: motorin −%8.',ud_kis:'Islak ve karlı yolda fren tutuşu, çamurda çekiş artar.',
  b_kirmizi:'Kırmızı',b_lacivert:'Lacivert',b_beyaz:'Beyaz',b_sari:'Sarı',b_yesil:'Yeşil',b_siyah:'Siyah',
  pzBaslik:'YÜK PAZARI',gBg:'bg',pzTalep:'Talep',pzNot:'Bölge talebi her iki seferde bir değişir.'};
 const ENg={gTir:'My truck',gCekici:'Tractor',gGuc:'Power',gTuk:'Fuel use',gTakas:'Trade-in',gAl:'BUY',gSende:'Owned',gYuk:'Upgrades',gBoya:'Paint shop',
@@ -23,7 +23,7 @@ const ENg={gTir:'My truck',gCekici:'Tractor',gGuc:'Power',gTuk:'Fuel use',gTakas
  m_kervan:'Kervan 420',m_bozkurt:'Bozkurt 500',m_tulpar:'Tulpar 580',
  md_kervan:'The company\'s first tractor. Tough and plain.',md_bozkurt:'Mid class that never runs out of breath on a climb. You feel it with heavy loads.',md_tulpar:'Flagship of heavy haulage. Made for blade and nacelle runs.',
  u_motor:'Engine tune',u_retarder:'Retarder',u_tasarruf:'Fuel pack',u_kis:'Winter tyres',
- ud_motor:'+6% power: better pull from standstill and on climbs.',ud_retarder:'Engine braking above 18 km/h when off both pedals; saves the brakes downhill.',ud_tasarruf:'Aero kit + low rolling resistance tyres: −8% diesel.',ud_kis:'Better braking grip on wet and snowy roads, more traction in mud.',
+ ud_motor:'+6% power: better pull from standstill and on climbs.',ud_retarder:'Works when off both pedals: holds your speed downhill (up to 10% grades) and slows you on the flat; brakes stay cool. RETARDER lights up on the speed panel.',ud_tasarruf:'Aero kit + low rolling resistance tyres: −8% diesel.',ud_kis:'Better braking grip on wet and snowy roads, more traction in mud.',
  b_kirmizi:'Red',b_lacivert:'Navy',b_beyaz:'White',b_sari:'Yellow',b_yesil:'Green',b_siyah:'Black',
  pzBaslik:'FREIGHT MARKET',gBg:'hp',pzTalep:'Demand',pzNot:'Regional demand changes every two jobs.'};
 Object.assign(STR.tr,TRg);Object.assign(STR.en,ENg);
@@ -38,9 +38,17 @@ function guc(){const t=G_();return MODEL[t.model].guc*(t.yk.motor?1.06:1)}
 function tuketim(){const t=G_();return MODEL[t.model].tuk*(t.yk.tasarruf?.92:1)}
 
 /* ---------- sürüşe etkiler ---------- */
-const _vs=vehStep;vehStep=function(v,dt,inp,load){if(typeof truck==='undefined'||!truck||v!==truck.v||!tirSurulur())return _vs(v,dt,inp,load);
+const _vs=vehStep;vehStep=function(v,dt,inp,load){if(typeof truck==='undefined'||!truck||v!==truck.v||!tirSurulur()){if(_rg&&typeof truck!=='undefined'&&truck&&v===truck.v)retGoster(false);return _vs(v,dt,inp,load)}
  const t=G_();let l=(load||1)*guc();if(t.yk.kis&&inp.gas&&window.EXT&&EXT.inMud&&EXT.inMud(v))l*=1.25;const r=_vs(v,dt,inp,l);
- if(t.yk.retarder&&!inp.gas&&!inp.brake&&v.speed>5)v.speed=Math.max(5,v.speed-1.1*dt);return r};
+ /* Retarder (Gelişim Defteri G139: etkisi gerçek ve görünür): gaz ve fren bırakılınca motor/şanzıman freni. Gerçek hidrodinamik
+    retarder gibi inişte yerçekimi çekişinin çoğunu karşılar (en çok 2,2 m/s²), düz yolda 1,1 m/s² ek yavaşlatır; düşük hızda
+    etkisi söner (25 km/sa altında azalır, 18 km/sa'da biter). Hız panelinde RETARDER yanar. */
+ let ret=0;if(t.yk.retarder&&!inp.gas&&!inp.brake&&v.speed>5){const sol=Math.min(1,(v.speed-5)/2);const yer=Math.max(0,-9.8*(v.slope||0)*(v.p&&v.p.slopeK||1))*.5;
+  ret=Math.min(2.2,1.1+yer)*sol;v.speed=Math.max(5,v.speed-ret*dt)}
+ retGoster(ret>.05);return r};
+let _rg=null;function retGoster(on){let e=document.getElementById('retB');if(!e){const sp=document.getElementById('speedo');if(!sp)return;e=document.createElement('div');e.id='retB';
+ e.style.cssText="display:none;margin-top:4px;font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.14em;color:#1a1200;background:#f2b632;border-radius:3px;padding:1px 6px;text-align:center";e.textContent='RETARDER';sp.appendChild(e)}
+ if(_rg!==on){_rg=on;e.style.display=on?'block':'none'}}
 const _lp=lPerKm;lPerKm=function(){const x=_lp();return tirSurulur()?x*tuketim():x};
 function exKur(){if(!window.EXT||EXT._garaj||typeof EXT.wet!=='function')return;const _w=EXT.wet;EXT.wet=function(){const w=_w.apply(this,arguments);return G_().yk.kis&&tirSurulur()&&w<1?1-(1-w)*.6:w};EXT._garaj=1}
 
@@ -80,7 +88,7 @@ const _rm=renderMenu;renderMenu=function(){_rm();try{const b=$('mBody');if(!b)re
    fs.querySelectorAll('[data-yk]').forEach(e=>e.onclick=()=>{const t=G_(),k=e.dataset.yk;if(t.yk[k]||!al(YUK[k]))return;t.yk[k]=true;save();blip(523,784,.3);renderMenu()});
    fs.querySelectorAll('[data-boya]').forEach(e=>e.onclick=()=>{const t=G_(),k=e.dataset.boya;if(t.boya===k||!al(BOYA_TL))return;t.boya=k;save();boyaUygula();blip(659,988,.25);renderMenu()})}}}catch(e){console.log('garaj',e)}};
 
-window.GARAJ={guc,tuketim,talep,teklifler,boyaUygula,durum:()=>JSON.parse(JSON.stringify(G_()))};
+window.GARAJ={retAktif:()=>!!_rg,guc,tuketim,talep,teklifler,boyaUygula,durum:()=>JSON.parse(JSON.stringify(G_()))};
 addEventListener('load',()=>{try{exKur();boyaUygula()}catch(e){}});
 if(window.EXT){const _st=EXT.step;EXT.step=function(dt,run){exKur();return _st?_st(dt,run):undefined}}
 })();
