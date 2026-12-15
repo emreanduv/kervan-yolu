@@ -25,7 +25,7 @@ function kur(t,sahne){const tek=[];let gov=null,cam=null,ayna=null;
  sahne.traverse(o=>{if(/^teker/.test(o.name))tek.push(o);if(o.name==='govde')gov=o;if(o.name==='camlar')cam=o;if(o.name==='aynalar')ayna=o;
   if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;const m=o.material;if(!m)return;m.side=THREE.FrontSide;
   if(m.name==='cam'){m.transparent=true;m.opacity=.68;m.depthWrite=false;m.roughness=.05;m.metalness=.6;o.castShadow=false}
-  if(m.name==='boya'){m.envMapIntensity=1.1}});
+  if(m.name==='boya'){m.envMapIntensity=1.1;window.TIR_BOYA=m;if(window.GARAJ)GARAJ.boyaUygula()}});
  if(!gov)return;// acil görev/otomobil modunda tır gövdesi acil.js'in GOVDE kabında gizlenir: model de o kaba girer
  const kap=(window.ACIL&&ACIL.govde&&ACIL.govde())||t.g;gizle(t,kap);for(const o of[gov,cam,ayna])if(o)kap.add(o);tekerTak(t,tek);
  if(ayna)ayna.visible=false;// oyunda gerçek yansıyan aynalar kabin.js'ten (model aynaları yalnız tanıtım görüntüsünde)
