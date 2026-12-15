@@ -76,5 +76,5 @@ function kaplama(B){let x0=1,x1=-1,y0=1,y1=-1,n=0;for(const x of[B.min.x,B.max.x
 function sutunSondur(){if(typeof truck==='undefined'||!truck||!truck.g)return;const t=truck.g.position;for(const b of[typeof ringBeam!=='undefined'&&ringBeam,typeof pickBeam!=='undefined'&&pickBeam,typeof CZ!=='undefined'&&CZ&&CZ.beam]){if(!b)continue;const d=Math.hypot(b.position.x-t.x,b.position.z-t.z);b.layers.set(d<70?31:0);/* uzaklıkla söner: 120 m'ye kadar tam, 420 m'de tabanın %30'u */if(b.userData.isik)b.material.opacity=b.userData.isik*(b.userData.nab||1)*Math.max(.3,Math.min(1,1-(d-120)/430))}}
 const _uc=updCamera;updCamera=function(dt){_uc(dt);try{ortuGuncelle(dt||.016)}catch(e){}try{sutunSondur()}catch(e){}};
 const _br2=buildRegion;buildRegion=function(r){_br2(r);try{ortuKur()}catch(e){console.log('ortu',e)}};
-window.ORTU_SAY=()=>ORTU.length;window.ORTU_SOL=()=>_sol;window.ORTU_GIZ=()=>_giz;window.ORTU_TEST=(c)=>{camera.position.copy(c);_oT=0;ortuGuncelle(.1);return _sol.size};
+window.ORTU_KUR=ortuKur;window.ORTU_SAY=()=>ORTU.length;window.ORTU_SOL=()=>_sol;window.ORTU_GIZ=()=>_giz;window.ORTU_TEST=(c)=>{camera.position.copy(c);_oT=0;ortuGuncelle(.1);return _sol.size};
 })();
