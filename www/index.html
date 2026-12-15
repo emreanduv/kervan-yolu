@@ -1532,8 +1532,17 @@ function orient(obj,v,fz,rz,half){const fx=-Math.sin(v.h),fzz=-Math.cos(v.h),rx=
 function placeVehicles(dt){const v=truck.v;orient(truck.g,v,-4.1,.1,1.1);
  for(const w of truck.W)w.g.rotation.x-=v.speed/w.r*dt;for(const w of truck.F){w.g.rotation.x-=v.speed/w.r*dt;w.g.rotation.y=v.steer}
  trailer.th+=(v.speed/trailer.L)*Math.sin(v.h-trailer.th)*dt;const dth=angDiff(trailer.th,v.h);if(Math.abs(dth)>1.25)trailer.th=v.h+Math.sign(dth)*1.25;
- const hx=v.x,hz=v.z;const bx=Math.sin(trailer.th),bz=Math.cos(trailer.th);/* eğim gerçek arka bojinin yerinden (uzayan dorsede 56 m geride); trailer.L yalnız dümen kinematiği */const LB=trailer.bog.position.z,ax=hx+bx*LB,az=hz+bz*LB;
- const hH=truck.g.position.y,hA=getH(ax,az)+.2;const tp=Math.atan2(hH-hA,LB);const rx=Math.cos(trailer.th),rz=-Math.sin(trailer.th);const tr=Math.atan2(getH(ax+rx,az+rz)-getH(ax-rx,az-rz),2);
+ /* Uzayan dorse (kanat 56 m, kule 21 m): arka boji dümenlidir, tırın geçtiği izi izler. Düz çizgiyle 56 m geride sayılınca serpantinde boji yoldan çıkıp
+    yamaca/vadiye düşüyor, dorse havaya dikiliyordu (Emre, 14 Aralık 2026). Bağlantı noktasının izi tutulur; boji izde LB geride, yön bojiden bağlantıya. */
+ const LB0=trailer.bog.position.z;let izA=null;const izli=LB0>=12||!!(typeof G!=='undefined'&&G&&G.job&&(G.job.type==='kanat'||G.job.type==='kule')&&phase==='drive');
+ {const iz=trailer.iz||(trailer.iz=[]);const son=iz[iz.length-1];const kop=!son||Math.hypot(v.x-son[0],v.z-son[1])>6;
+  if(!izli||v.speed<-.05||kop){iz.length=0;const bx0=Math.sin(trailer.th),bz0=Math.cos(trailer.th);for(let d=LB0+12;d>=0;d-=2)iz.push([v.x+bx0*d,v.z+bz0*d])}
+  else if(Math.hypot(v.x-son[0],v.z-son[1])>.5)iz.push([v.x,v.z]);
+  if(izli&&v.speed>=-.05){/* boji izin üstünde, bağlantıya kirişle tam LB uzaklıkta: dorse katı bir kiriştir, iki ucu da yolda */const L2=LB0*LB0;for(let k=iz.length-1;k>0;k--){const q=iz[k-1],r=iz[k];const dq=(q[0]-v.x)**2+(q[1]-v.z)**2;if(dq>=L2){const dr=(r[0]-v.x)**2+(r[1]-v.z)**2;let lo=0,hi=1;for(let n=0;n<14;n++){const m=(lo+hi)/2;const x=r[0]+(q[0]-r[0])*m,z=r[1]+(q[1]-r[1])*m;if((x-v.x)**2+(z-v.z)**2<L2)lo=m;else hi=m}izA=[r[0]+(q[0]-r[0])*hi,r[1]+(q[1]-r[1])*hi];break}}
+   if(izA){const thP=Math.atan2(izA[0]-v.x,izA[1]-v.z);/* izdeki nokta makas sınırının dışındaysa (firkete) iz bırakılır, kinematik kalır */if(Math.abs(angDiff(thP,v.h))>1.25){izA=null}else trailer.th=thP}
+   if(izA){const n=iz.length;let top=0,k=n-1,px2=v.x,pz2=v.z;for(;k>0&&top<3*LB0+40;k--){top+=Math.hypot(iz[k][0]-px2,iz[k][1]-pz2);px2=iz[k][0];pz2=iz[k][1]}if(k>0)iz.splice(0,k)}}}
+ const hx=v.x,hz=v.z;const bx=Math.sin(trailer.th),bz=Math.cos(trailer.th);/* eğim gerçek arka bojinin yerinden (uzayan dorsede izdeki noktadan, yol üstünde); trailer.L yalnız dümen kinematiği */const LB=LB0,ax=izA?izA[0]:hx+bx*LB,az=izA?izA[1]:hz+bz*LB;
+ const hH=truck.g.position.y,hA=getH(ax,az)+.2;/* izdeki noktada kiriş LB'den kısadır; eğim o noktanın gerçek uzaklığıyla */const LK=izA?Math.max(1,Math.hypot(ax-hx,az-hz)):LB;const tp=Math.atan2(hH-hA,LK);const rx=Math.cos(trailer.th),rz=-Math.sin(trailer.th);const tr=Math.atan2(getH(ax+rx,az+rz)-getH(ax-rx,az-rz),2);
  trailerExt(dt);trailer.g.position.set(hx,hH,hz);trailer.g.rotation.set(tp,trailer.th,tr*.7);for(const w of trailer.W)w.g.rotation.x-=v.speed/w.r*dt;
  const f=fork.v;orient(fork.g,f,0,1.55,.6);for(const w of fork.W)w.g.rotation.x-=f.speed/w.r*dt;for(const w of fork.F){w.g.rotation.x-=f.speed/w.r*dt;w.g.rotation.y=-f.steer}}
 const _v=new THREE.Vector3();
@@ -2042,6 +2051,9 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/kisa.js?v=2"></script>
 <script src="js/gorsel.js?v=2"></script><script src="js/telsiz.js?v=1"></script><script src="js/camyagmur.js?v=1"></script><script src="js/gece.js?v=1"></script><script src="js/ses-ek.js?v=1"></script><script src="js/ufuk.js?v=1"></script><script src="js/yesil.js?v=1"></script><script src="js/bulut.js?v=1"></script><script src="js/kanatuc.js?v=1"></script>
 <script src="js/otomobil.js?v=5"></script>
+<script src="js/firkete.js?v=1"></script>
+<script src="js/kar-koridoru.js?v=1"></script>
+<script src="js/yogun-sis.js?v=1"></script>
 <script src="js/kati.js?v=2"></script>
 <script src="js/menu-guvence.js?v=1"></script>
 <script src="js/bildirim.js"></script>
