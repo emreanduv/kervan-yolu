@@ -30,6 +30,8 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
+      # Maven Central geçici 429 (çok fazla istek) veriyor (16 Ara 2026, iki derleme düştü): bağımlılıklar önbellekten gelir, kalan indirme 3 denemeyle
+      - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
       - name: Quest'e uymayan eklentileri çıkar
         run: npm uninstall --no-audit --no-fund @capgo/native-purchases @capacitor-community/in-app-review @capacitor/local-notifications
@@ -48,7 +50,9 @@ jobs:
           VERSION_NAME: ${{ env.VN }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: kervanyolu
-        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3; do ./gradlew assembleRelease --no-daemon && exit 0; echo "::warning::Gradle denemesi $i başarısız (Maven 429 olabilir), 60 sn sonra yeniden"; sleep 60; done; exit 1
       - name: Denetle ve yayınla
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
