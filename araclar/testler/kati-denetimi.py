@@ -12,6 +12,8 @@ with sync_playwright() as p:
     pg.goto(KOK);pg.wait_for_timeout(900);pg.evaluate("pickLang('tr')")
     pg.evaluate("SAVE.tips={gas:1,fork:1,strap:1,drone:1,cam:1,off:1,kanat:1,night:1,hard:1,lifter:1,chain:1,wind:1};startGame('free')");pg.wait_for_timeout(4500)
     pg.evaluate("(()=>{let n=5;for(;n<900;n++){const j=sefer(n);if(j.type==='kasa')break}resetGame('career',n)})()");pg.wait_for_timeout(2500)
+    # Kariyer kasa seferi artık kasalar dorsede başlıyor (Emre, 12 Aralık 2026); forklift denetimi için kasalar avluya indirilir, forklift açılır
+    pg.evaluate("(()=>{crates.forEach((c,i)=>{scene.add(c);c.visible=true;c.position.set(17.2,YARD_Y,-1+i*5.2);c.rotation.set(0,0,0)});G.loaded=0;G.carry=-1;fork.g.visible=true;phase='fork'})()");pg.wait_for_timeout(300)
     kotu=[]
     for hedef in ["crates.filter(c=>c.parent===scene)[1]","trailer.g","truck.g"]:
         for k in range(8):

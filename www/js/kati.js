@@ -66,9 +66,9 @@ function ortuGuncelle(dt){_oT-=dt;if(_oT>0)return;_oT=.1;if(typeof truck==='unde
  for(let k=0;k<ORTU.length;k++)if(ORTU_B[k].distanceToPoint(camera.position)<2.5)vur.add(ORTU[k]);
  /* Kazanımlar korunur: kameraya çok yakın (8 m) ya da ekranın %20'sinden fazlasını kaplayacak yüzey yarı saydam bırakılmaz, o an gizlenir
     (gümrük kanopisi/tabelası yarı saydam olunca ekranı dev bir mavi şerit kaplıyordu) */
- vur.forEach(o=>{if(_sol.has(o)||_giz.has(o))return;_B.setFromObject(o);const yakin=_B.distanceToPoint(camera.position)<8||kaplama(_B)>.2;if(yakin){_giz.add(o);o.visible=false;return}_sol.set(o,o.material);const m=o.material.clone();m.transparent=true;m.opacity=.22;m.depthWrite=false;o.material=m});
+ vur.forEach(o=>{if(_sol.has(o)||_giz.has(o))return;/* başka bir kuralın kalıcı gizlediği (kenarGizli) ya da zaten görünmeyen yapıya dokunulmaz: kamera yalnız kendi gizlediğini geri açar (ChatGPT incelemesi, PR #20) */if(!o.visible||o.userData.kenarGizli)return;_B.setFromObject(o);const yakin=_B.distanceToPoint(camera.position)<8||kaplama(_B)>.2;if(yakin){_giz.add(o);o.visible=false;return}_sol.set(o,o.material);const m=o.material.clone();m.transparent=true;m.opacity=.22;m.depthWrite=false;o.material=m});
  _sol.forEach((m,o)=>{if(!vur.has(o)){o.material.dispose&&o.material.dispose();o.material=m;_sol.delete(o)}});
- _giz.forEach(o=>{if(!vur.has(o)){o.visible=true;_giz.delete(o)}})}
+ _giz.forEach(o=>{if(!vur.has(o)){if(!o.userData.kenarGizli)o.visible=true;_giz.delete(o)}})}
 const _giz=new Set(),_B=new THREE.Box3(),_pv=new THREE.Vector3();
 function kaplama(B){let x0=1,x1=-1,y0=1,y1=-1,n=0;for(const x of[B.min.x,B.max.x])for(const y of[B.min.y,B.max.y])for(const z of[B.min.z,B.max.z]){_pv.set(x,y,z).project(camera);if(_pv.z>=1)continue;n++;x0=Math.min(x0,Math.max(-1,_pv.x));x1=Math.max(x1,Math.min(1,_pv.x));y0=Math.min(y0,Math.max(-1,_pv.y));y1=Math.max(y1,Math.min(1,_pv.y))}return n?(x1-x0)*(y1-y0)/4:1}
 // Hedef ışık sütunları (teslim, yükleme, zincir) uzaktan yer göstermek içindir; tır 70 m'ye yaklaşınca sütun söner, yerdeki halka kalır.
