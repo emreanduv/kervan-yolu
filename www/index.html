@@ -1584,12 +1584,16 @@ function slotWorld(i){trailer.g.updateMatrixWorld();return trailer.slots[i].clon
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();
 function camTarget(){let v,dist,hgt,ahead,obj;const por=innerWidth<innerHeight;const kanat=G&&G.job.type==='kanat';
  if(phase==='fork'){v=fork.v;obj=fork.g;dist=9;hgt=5;ahead=2}else{v=truck.v;obj=truck.g;const kule=G&&['kule','nasel','hub','aktarma','ankraj'].includes(G.job.type);dist=(por?25:19)+(kanat?16:0)+(G.job.type==='kule'?11:kule?4:0);hgt=(por?9.5:7.2)+(kanat?6:0)+(G.job.type==='kule'?7:kule?3.5:0);ahead=6}
- const h=v.h+camYaw;const p=new THREE.Vector3(v.x+Math.sin(h)*dist,0,v.z+Math.cos(h)*dist);p.y=Math.max(getH(p.x,p.z)+2,obj.position.y+hgt);
+ const h=v.h+camYaw;const p=new THREE.Vector3(v.x+Math.sin(h)*dist,0,v.z+Math.cos(h)*dist);
+ /* Kanat seferi (vitrin turu, 16 Ara 2026): kamera tam arkada kalınca 70 m'lik kanadın ortasının üstüne düşüyor, ekranın altını kanat kaplıyor,
+    ileri yol görünmüyordu. Uzun yük çekimi gibi: kamera yola doğru (sol) yana ve yukarı çıkar, bakış ileri kayar; yol, tır ve çapraz uzanan kanat birlikte görünür.
+    Yana kayma arazi örneklemesinden önce yapılır (ChatGPT incelemesi, kervan-yolu #23): şev ve yarma gerçek görüş hattında sınanır. */
+ const kk=kanat&&phase!=='fork'&&!KANAT_KAM_ESKI;if(kk){const yan=por?7:11;p.x+=-Math.cos(h)*yan;p.z+=Math.sin(h)*yan}
+ p.y=Math.max(getH(p.x,p.z)+2,obj.position.y+hgt);
  for(let k=1;k<=6;k++){const q=k/6,sx=lerp(v.x,p.x,q),sz=lerp(v.z,p.z,q);p.y=Math.max(p.y,getH(sx,sz)+2.5+q*1.5)}
  const l=new THREE.Vector3(v.x-Math.sin(v.h)*ahead,obj.position.y+2.2,v.z-Math.cos(v.h)*ahead);
- /* Kanat seferi (vitrin turu, 16 Ara 2026): kamera tam arkada kalınca 70 m'lik kanadın ortasının üstüne düşüyor, ekranın altını kanat kaplıyor,
-    ileri yol görünmüyordu. Uzun yük çekimi gibi: kamera yola doğru (sol) yana ve yukarı çıkar, bakış ileri kayar; yol, tır ve çapraz uzanan kanat birlikte görünür. */
- if(kanat&&phase!=='fork'&&!KANAT_KAM_ESKI){const yan=por?7:11;p.x+=-Math.cos(h)*yan;p.z+=Math.sin(h)*yan;p.y+=por?4:3.5;l.x-=Math.sin(v.h)*14;l.z-=Math.cos(v.h)*14;
+ /* Ek ileri bakış oyuncu kamerayı yana çevirdikçe söner (dikey ekranda yatay görüş ≈±22°; tam yanda 14 m ileri bakış tırı kadrajdan çıkarıyordu). */
+ if(kk){p.y+=por?4:3.5;const on=14*Math.max(0,Math.cos(camYaw));l.x-=Math.sin(v.h)*on;l.z-=Math.cos(v.h)*on;
   const gm=getH(p.x,p.z)+3;if(p.y<gm)p.y=gm}
  return{p,l}}
 let KANAT_KAM_ESKI=false;
