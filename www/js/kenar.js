@@ -16,6 +16,16 @@ const AD={LASTIK:['LASTİKÇİ','TYRES'],AKU:['AKÜCÜ','BATTERIES'],TAMIR:['OTO
 const RENK={LASTIK:['#1b1d21','#f5c518'],AKU:['#c4202a','#fff'],TAMIR:['#1d5aa6','#fff'],YIKAMA:['#1aa3d6','#fff'],SANAYI:['#20406a','#fff'],DEPO:['#3d4a55','#fff'],ANTREPO:['#3d4a55','#ffd36b'],
  FABRIKA:['#5a5f66','#fff'],DERI:['#6b3e1f','#f3e2c4'],UNI:['#0f3a6b','#fff'],CAYB:['#2f5d3a','#f3d35a'],KAFE:['#3b2a20','#f3e2c4'],MANAV:['#3f7d2a','#fff'],FIRIN:['#b86a1c','#fff'],
  LOKANTA:['#8e1d1d','#fff'],PAZAR:['#c4202a','#fff'],NAKLIYAT:['#e0a10f','#1b1d21'],KAPORTA:['#4a2a6b','#fff'],SIMIT:['#c4202a','#fff'],MISIR:['#e0a10f','#3a2a10']};
+/* istinat duvarı: kesme taş sıraları, harç derzi; kaya fotoğrafı (Poly Haven CC0) üstüne. Boyuta göre tekrar (1 doku = 4 m × 2 m) */
+let ISTT=null,AVT=null;const KOPYA=[];/* fotoğraf geç gelince kopyalar da yenilensin (klonlar aynı tuvali paylaşır ama ayrı yüklenir) */const kopyala=t=>{const c=t.clone();c.needsUpdate=true;KOPYA.push(c);return c};const yenile=()=>{for(const c of KOPYA)c.needsUpdate=true};function istinatTex(){if(ISTT)return ISTT;ISTT=ctex(256,128,(q,w,h)=>{q.fillStyle='#a39a8a';q.fillRect(0,0,w,h);const sira=6,sh=h/sira;
+ for(let r=0;r<sira;r++){let x=-(r%2)*22;while(x<w){const bw=34+hash2(x,r)*30;const l=52+hash2(x+3,r*7)*14;q.fillStyle=`hsl(${32+hash2(x,r+9)*10},${10+hash2(r,x)*8}%,${l}%)`;q.fillRect(x+1.5,r*sh+1.5,bw-3,sh-3);
+  q.fillStyle='rgba(255,255,255,.10)';q.fillRect(x+2,r*sh+2,bw-4,3);q.fillStyle='rgba(0,0,0,.16)';q.fillRect(x+2,r*sh+sh-4,bw-4,2.5);x+=bw}}
+ q.fillStyle='rgba(60,50,40,.10)';for(let i=0;i<300;i++)q.fillRect(Math.random()*w,Math.random()*h,1.5,1.5)});ISTT.wrapS=ISTT.wrapT=THREE.RepeatWrapping;
+ if(typeof fotoDoku==='function')fotoDoku('doku/kaya.jpg',ISTT,(q,w,h,im)=>{q.globalAlpha=.28;q.globalCompositeOperation='multiply';q.drawImage(im,0,0,w,h*2);q.globalAlpha=1;q.globalCompositeOperation='source-over';setTimeout(yenile,0)});return ISTT}
+function istinat(en,boy){const t=kopyala(istinatTex());t.repeat.set(Math.max(1,en/4),Math.max(.5,boy/2));return new THREE.MeshLambertMaterial({map:t})}
+function avlu(en,boy){if(!AVT){AVT=ctex(128,128,(q,w,h)=>{q.fillStyle='#9d9a93';q.fillRect(0,0,w,h);q.fillStyle='rgba(0,0,0,.18)';q.fillRect(0,0,w,1.5);q.fillRect(0,0,1.5,h)});AVT.wrapS=AVT.wrapT=THREE.RepeatWrapping;
+ if(typeof fotoDoku==='function')fotoDoku('doku/beton.jpg',AVT,(q,w,h,im)=>{q.drawImage(im,0,0,w,h);q.fillStyle='rgba(0,0,0,.18)';q.fillRect(0,0,w,1.5);q.fillRect(0,0,1.5,h);setTimeout(yenile,0)})}
+ const t=kopyala(AVT);t.repeat.set(en/6,boy/6);return new THREE.MeshLambertMaterial({map:t})}
 function levhaDoku(k){const key=k+L;if(DK[key])return DK[key];const c=RENK[k];return DK[key]=ctex(512,128,(q,w,h)=>{q.fillStyle=c[0];q.fillRect(0,0,w,h);q.strokeStyle='rgba(255,255,255,.35)';q.lineWidth=6;q.strokeRect(8,8,w-16,h-16);
  q.fillStyle=c[1];q.textAlign='center';const t=T(AD[k][0],AD[k][1]);let fs=84;const fn=s=>`800 ${s}px "Barlow Condensed",sans-serif`;q.font=fn(fs);while(q.measureText(t).width>w-50&&fs>30){fs-=4;q.font=fn(fs)}q.fillText(t,w/2,h/2+fs*.36)})}
 function levha(g,k,w,x,y,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4),new THREE.MeshLambertMaterial({map:levhaDoku(k),polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(x,y,z);m.rotation.y=ry||0;m.userData.gecirgen=1;g.add(m);
@@ -42,9 +52,23 @@ function atolye(g,k,x0,genis){const W=genis||10,D=9,H=4.4;const sv=P(SIVA[Math.f
  else if(k==='TAMIR'||k==='KAPORTA'){araba(g,x0-W*.1,D/2+3.4,0.15,['#b8bcc0','#7a2a2a','#2a4a7a'][Math.floor(hash2(x0,3)*3)]);addCyl(.3,.3,.9,10,P('#2a6a3a'),x0+W*.4,.45,D/2+.8,g)}
  else if(k==='YIKAMA'){for(const s of[-1,1])addBox(.2,4,.2,P('#c9ccd0'),x0+s*W*.42,2,D/2+4.5,g);addBox(W,.25,5,P('#1aa3d6'),x0,4.1,D/2+2.4,g);araba(g,x0,D/2+2.6,0,'#d8d8d8')}}
 function sanayi(g,x0){const S=['LASTIK','AKU','TAMIR','KAPORTA'];for(let i=0;i<4;i++)atolye(g,S[i],x0-15+i*10,9.6);direkliLevha(g,'SANAYI',7,x0+24,9,4.2)}
-function depo(g,k){sacKutu(g,32,9,20,k==='ANTREPO'?'#6f8396':'#9aa1a6',0,4.5,-2);addBox(33,.4,21,P('#5a6066'),0,9.1,-2,g);for(const x of[-9,0,9])kepenk(g,6,5.4,x,8.02);
+/* Sanayi yapıları Blender modeli (araclar/sanayi/sanayi.py → model/sanayi.glb; 16 Ara 2026 vitrin turu): depo/antrepo (sandviç panel, beşik çatı ve
+   ışıklıklar, yükleme rampası, kapı saçağı) ve fabrika (testere dişli çatı, ofis bloğu). Ölçüler eski kutularla birebir; kepenk, tabela, baca kalır.
+   Model yüklenmediyse (file:// denetimleri) eski kutular kurulur. */
+let SANAYI=null;try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/sanayi.glb?v=1',gl=>{SANAYI={};gl.scene.children.forEach(n=>{SANAYI[n.name]=n})},undefined,()=>{})}catch(e){}
+const SMAT={};function sanayiTak(g,ad,renk){if(!SANAYI||!SANAYI[ad])return false;const m=SANAYI[ad].clone(true);
+ m.traverse(o=>{if(!o.isMesh)return;const k=(o.name.split('_')[1]||'');const key=k+(k==='sac'?renk:'');
+  o.material=SMAT[key]||(SMAT[key]=(()=>{const c=o.material.color;
+   if(k==='sac'){const t=sacDoku(renk).clone();t.needsUpdate=true;t.repeat.set(1,1);return new THREE.MeshLambertMaterial({map:t})}
+   if(k==='cati'){const t=sacDoku('#aeb4b8').clone();t.needsUpdate=true;return new THREE.MeshLambertMaterial({map:t})}
+   if(k==='isik')return new THREE.MeshLambertMaterial({color:0xdfe8ea,transparent:true,opacity:.75,emissive:0x2a3236,side:THREE.DoubleSide});
+   if(k==='cam')return new THREE.MeshPhongMaterial({color:0x34495a,shininess:90,specular:0x667788});
+   return new THREE.MeshLambertMaterial({color:c})})());
+  o.castShadow=k!=='isik';o.receiveShadow=true;if(k==='isik')o.userData.gecirgen=1});
+ g.add(m);return true}
+function depo(g,k){if(!sanayiTak(g,'depo',k==='ANTREPO'?'#6f8396':'#9aa1a6')){sacKutu(g,32,9,20,k==='ANTREPO'?'#6f8396':'#9aa1a6',0,4.5,-2);addBox(33,.4,21,P('#5a6066'),0,9.1,-2,g)}for(const x of[-9,0,9])kepenk(g,6,5.4,x,8.02);
  levha(g,k,8,0,7.3,8.1);if(k==='ANTREPO'){for(let i=0;i<3;i++)sacKutu(g,6.1,2.6,2.44,['#b3402a','#2a5d9a','#3f7d2a'][i],-12+i*7.2,1.3+(i===1?0:0),12.5);for(let i=0;i<6;i++)addBox(.08,2.2,.08,P('#888'),-16+i*6.4,1.1,15.5,g)}}
-function fabrika(g,k){sacKutu(g,30,8,18,k==='DERI'?'#a28a6e':'#a7adb2',-4,4,-4);addBox(31,.4,19,P('#5a6066'),-4,8.1,-4,g);binaKutu(g,10,7.5,8,'#e8e2d6',2,14,0);levha(g,k,8,14,6.3,4.08);
+function fabrika(g,k){if(!sanayiTak(g,'fabrika',k==='DERI'?'#a28a6e':'#a7adb2')){sacKutu(g,30,8,18,k==='DERI'?'#a28a6e':'#a7adb2',-4,4,-4);addBox(31,.4,19,P('#5a6066'),-4,8.1,-4,g);binaKutu(g,10,7.5,8,'#e8e2d6',2,14,0)}levha(g,k,8,14,6.3,4.08);
  addCyl(.9,1.2,24,14,P('#9a5a48'),-14,12,-10,g);addCyl(1.0,1.0,.8,14,P('#4a4f55'),-14,24,-10,g);kepenk(g,7,5,-8,5.02);for(let i=0;i<8;i++)addBox(.08,2.2,.08,P('#888'),-20+i*6,1.1,9,g)}
 function nakliyat(g){binaKutu(g,8,3.4,6,'#efe6d6',1,6,0);levha(g,'NAKLIYAT',6,6,2.75,3.08);for(let i=0;i<2;i++){const d=sacKutu(g,2.5,2.9,12,['#c9ccd0','#2a5d9a'][i],-6+i*4,2.4,-3);addBox(2.4,.5,12,P('#2a2a2a'),-6+i*4,.7,-3,g)}}
 function uni(g){for(const s of[-1,1])addBox(1.2,6,1.2,P('#d8cfc0'),s*6,3,8,g);levha(g,'UNI',11,0,6.4,8.65);addBox(13,.6,1.3,P('#d8cfc0'),0,7.6,8,g);
@@ -81,7 +105,12 @@ function kur1(k,i,yan){const A=AYAK[k];const W=A[1],D=A[2];const r=Math.hypot(W,
   for(const[u,v]of[[-W/2,-D/2],[W/2,-D/2],[W/2,D/2],[-W/2,D/2],[0,0]]){const x=p.x+tx*u-nx*v,z=p.z+tz*u-nz*v;if(getRD(x,z)<9){ok=false;break}const h=getH(x,z);lo=Math.min(lo,h);hi=Math.max(hi,h)}
   if(!ok||hi-lo>(W>25?3.2:1.8))continue;
   const g=new THREE.Group();g.position.set(p.x,lo-.05,p.z);g.rotation.y=Math.atan2(-nx,-nz);g.userData.tur=k;ekle(g,j);
-  if(hi-lo>.3){const t=new THREE.Mesh(new THREE.BoxGeometry(W+1,hi-lo+.4,D+1),P('#9a958c'));t.position.y=(hi-lo)/2-.15;t.receiveShadow=true;g.add(t);for(const c of g.children)if(c!==t)c.position.y+=0;g.userData.kot=hi-lo}
+  if(hi-lo>.3){/* tesviye platformu: eğimli arazide işletme düz tabana oturur. Yanları kesme taş istinat duvarı, üstü beton avlu
+     (16 Ara 2026 vitrin turu: tek renk gri kutu yandan dev bir beton blok gibi görünüyordu) */
+   const yh=hi-lo+.4,t=new THREE.Mesh(new THREE.BoxGeometry(W+1,yh,D+1),[istinat(D+1,yh),istinat(D+1,yh),avlu(W+1,D+1),avlu(W+1,D+1),istinat(W+1,yh),istinat(W+1,yh)]);
+   t.position.y=(hi-lo)/2-.15;t.receiveShadow=true;t.castShadow=true;g.add(t);
+   const bas=new THREE.Mesh(new THREE.BoxGeometry(W+1.3,.22,D+1.3),P('#b9b3a6',{shininess:6}));bas.position.y=hi-lo+.16;bas.receiveShadow=true;g.add(bas);/* duvar başlığı (beton harpuşta) */
+   g.userData.kot=hi-lo}
   const icg=new THREE.Group();icg.position.y=hi-lo>.3?hi-lo:0;g.add(icg);
   ({LASTIK:()=>atolye(icg,'LASTIK',0),AKU:()=>atolye(icg,'AKU',0),TAMIR:()=>atolye(icg,'TAMIR',0),YIKAMA:()=>atolye(icg,'YIKAMA',0),SANAYI:()=>sanayi(icg,0),DEPO:()=>depo(icg,'DEPO'),ANTREPO:()=>depo(icg,'ANTREPO'),
    FABRIKA:()=>fabrika(icg,'FABRIKA'),DERI:()=>fabrika(icg,'DERI'),UNI:()=>uni(icg),CAYB:()=>cayb(icg),KAFE:()=>kafe(icg),MANAV:()=>manav(icg),FIRIN:()=>dukkan(icg,'FIRIN'),LOKANTA:()=>dukkan(icg,'LOKANTA'),

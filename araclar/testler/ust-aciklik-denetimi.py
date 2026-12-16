@@ -11,7 +11,7 @@ J="""((LIM)=>{const out=[];const B=new THREE.Box3(),v=new THREE.Vector3();scene.
  if(PORTOPS.mola)cep(PORTOPS.mola.ri,CEP.yakit);if(PLAN&&PLAN.ki)cep(PLAN.ki,CEP.kantar);if(CZ)cep(CZ.ci,CEP.zincir);
  const P=surus.concat(ek);
  scene.traverse(o=>{if(!o.isMesh||!o.geometry||o===truck.g)return;for(let q=o;q;q=q.parent){if(q===truck.g||q===trailer.g||(q.userData&&(q.userData.dinamik||q.userData.etutKotu||q.userData.gecirgen)))return}
-  if(o.geometry.type==='TubeGeometry')return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+  if(o.geometry.type==='TubeGeometry')return;/* korkuluk: yol boyunca eğri şerit (≈0,8 m boyunda); düz kutusu serpantinde alttaki kolun üstüne düşer, katı dünya da serbest şeridi saymaz (Karadeniz yol6216, 16 Ara 2026) */if(o.userData&&o.userData.korkuluk)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
   /* örnekli ağ (bina modeli, ağaç): her örnek kendi yerinde sınanır; ağın kendi matrisi tek başına dünya merkezindeki ham geometriyi verir (16 Ara 2026) */
   const MW=[];if(o.isInstancedMesh){const im=new THREE.Matrix4();for(let k=0;k<o.count;k++){o.getMatrixAt(k,im);if(Math.abs(im.determinant())<1e-6)continue;MW.push(new THREE.Matrix4().multiplyMatrices(o.matrixWorld,im))}}else MW.push(o.matrixWorld);
   for(const mw of MW){B.copy(o.geometry.boundingBox).applyMatrix4(mw);
