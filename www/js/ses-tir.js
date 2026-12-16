@@ -8,7 +8,7 @@
    4) Sinyal rölesi: gerçek röle tık-tak; dışarıda kısık.
    Dosyalar yüklenmezse (file:// denetimleri) eski sentez sesler çalar. */
 (function(){
-const DOSYA=['fren1','fren2','park','vites1','vites2','vites3','vites4','sinyal1','sinyal2','yol'];
+const DOSYA=['fren1','fren2','park','vites1','vites2','vites3','vites4','sinyal1','sinyal2','yol','carpma1','carpma2','carpma3','para1','para2','kasa1'];
 const B={},son={};let yukBasladi=false,yol=null;
 const ac=()=>typeof AC!=='undefined'&&AC;
 const ici=()=>typeof camMode!=='undefined'&&camMode===1;
@@ -64,7 +64,10 @@ function frenAdim(dt){if(!tirMi()||state!=='play')return;const sp=Math.abs(truck
 /* ---------- Sinyal rölesi ---------- */
 function tik(on){return cal(on?'sinyal1':'sinyal2',ici()?.5:.12,1)}
 
-window.SESTIR={pss,tik,gosterge,hazir:k=>!!B[k],durum:()=>({vites:S.g,rpm:Math.round(S.rpm),geri:S.geri,yuklu:Object.keys(B)})};
+/* G127 (16 Ara 2026): çarpma (üç kayıt, ±%6 perde, art arda aynısı çalmaz) ve teslim ödülü (para; kusursuz teslimde yazar kasa) */
+function carp(k){const ic=ici();return cal(['carpma1','carpma2','carpma3'],(ic?.55:.75)*(.45+.55*k),1,0,ic?1800:null)}
+function odul(kusursuz){return cal(kusursuz?'kasa1':['para1','para2'],.7,1,.15)}
+window.SESTIR={pss,tik,carp,odul,gosterge,hazir:k=>!!B[k],durum:()=>({vites:S.g,rpm:Math.round(S.rpm),geri:S.geri,yuklu:Object.keys(B)})};
 addEventListener('load',()=>{
  if(typeof initAudio==='function'){const _i=initAudio;window.initAudio=initAudio=function(){const r=_i.apply(this,arguments);try{yukle()}catch(e){}return r}}
  if(typeof updAudio==='function'){const _u=updAudio;window.updAudio=updAudio=function(){_u();try{yolGuncelle();if(!eng||!tirMi())return;const t=AC.currentTime,calsin=state==='play'&&!sessiz();

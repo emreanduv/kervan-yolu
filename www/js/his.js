@@ -13,7 +13,7 @@ let trav=0,son=null,tT=0;const o=new THREE.Vector3();
 function titre(s){const now=performance.now();if(now-tT<140)return;tT=now;
  try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H&&H.impact){H.impact({style:s>.6?'HEAVY':s>.3?'MEDIUM':'LIGHT'});return}}catch(e){}
  try{navigator.vibrate&&navigator.vibrate(Math.round(18+s*50))}catch(e){}}
-window.HIS={vur(s){if(!acik())return;s=Math.max(0,Math.min(1,s));trav=Math.min(1,trav+s);titre(s)},trav:()=>trav};
+window.HIS={vur(s){s=Math.max(0,Math.min(1,s));try{window.SESTIR&&SESTIR.carp(s)}catch(e){}if(!acik())return;trav=Math.min(1,trav+s);titre(s)},trav:()=>trav};
 function izle(){if(typeof G==='undefined'||G.dmg==null){son=null;return}
  if(son!=null&&G.dmg>son+.05){const d=G.dmg-son;HIS.vur(Math.min(1,.18+d/10))}son=G.dmg}
 const asil=window.updCamera;
@@ -22,6 +22,8 @@ if(typeof asil==='function'){window.updCamera=function(dt){camera.position.sub(o
   o.set(Math.sin(t*37.1)+Math.sin(t*23.7)*.5,Math.sin(t*41.3+1.7)*.8,Math.sin(t*29.9+.6)+Math.sin(t*17.3)*.4).multiplyScalar(a*.32);
   camera.position.add(o);camera.rotateZ(Math.sin(t*33.3)*a*.012)}
  trav=Math.max(0,trav-(dt||.016)*1.6)}}
+/* teslim ödülü sesi: rapor açılınca para, hasarsız ve cezasızsa yazar kasa */
+const rap=window.showReport;if(typeof rap==='function'){window.showReport=function(){const r=rap.apply(this,arguments);try{window.SESTIR&&SESTIR.odul((G.dmg||0)<.5&&!G.tickets)}catch(e){}return r}}
 function satir(){const pb=document.querySelector('#setp .pbody');if(!pb||document.getElementById('rowHis'))return;const r=document.createElement('div');r.className='setrow';r.id='rowHis';
  r.innerHTML='<span id="sHisL"></span><span><button class="btn sm" data-h="1"></button> <button class="btn sm" data-h="0"></button></span>';
  const dm=document.getElementById('rowDisMz')||document.getElementById('rowFM');pb.insertBefore(r,dm?dm.nextSibling:pb.firstChild);
