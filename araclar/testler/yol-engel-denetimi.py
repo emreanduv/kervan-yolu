@@ -1,7 +1,7 @@
 # Katı dünya denetimi: her bölgede yol şeridinde, cep girişlerinde ve teslim noktasında tırı durduracak katı nesne olmamalı.
 import os,sys
 from playwright.sync_api import sync_playwright
-KOK='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','www','index.html'))
+KOK=os.environ.get('DENETIM_URL') or 'file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','www','index.html'))   # DENETIM_URL=http://…/index.html: Blender modelleri (bina, tır, dorse) yüklenmiş hâliyle sınar
 REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya,bolu').split(',')
 J="""(()=>{katiDunyaKur();const dsm=ROADLEN/(NS-1);const bad=[];const ch=(nm,x,z)=>{for(const dy of[1,2.4]){const e=katiDunyaVar(x,getH(x,z)+dy,z);if(e){bad.push(nm+' '+e.tip+' '+e.boy.join('x'));return}}};
  for(let i=2;i<NS-2;i++)for(const off of[LANE,0,-LANE]){const p=sideAt(i,off);ch('yol'+i,p.x,p.z)}

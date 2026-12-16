@@ -152,6 +152,7 @@ let facTex=null,balkonGeo=null;function cephe(){if(facTex)return facTex;const c=
  g.fillStyle='#c9c4ba';g.fillRect(4,42,26,4);g.fillRect(34,42,26,4);facTex=new THREE.CanvasTexture(c);facTex.wrapS=facTex.wrapT=THREE.RepeatWrapping;
  /* G136 (12 Ara 2026): sıva fotoğrafı (Poly Haven CC0) üstüne PVC çerçeveli pencere, denizlik, perde; 4 kat çözünürlük */
  if(typeof fotoDoku==='function')fotoDoku('doku/cephe.jpg',facTex,(q,w,h,im)=>{const k=q.canvas;k.width=k.height=256;k.getContext('2d').drawImage(im,0,0,256,256);facTex.anisotropy=4});return facTex}
+window.cephe=cephe;/* bina-model.js aynı cephe dokusunu kullanır (gece pencere ışıkları aynen) */
 function kutuGeo(kat,yatay){const g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);const uv=g.attributes.uv,n=g.attributes.normal;
  for(let k=0;k<uv.count;k++){if(Math.abs(n.getY(k))>.5){uv.setXY(k,.02,.95);continue}uv.setXY(k,uv.getX(k)*yatay,uv.getY(k)*kat)}uv.needsUpdate=true;return g}
 const RENK=['#f1e6cf','#efe2c8','#f4efe6','#e9d3b5','#f0d9c4','#e7e0d2','#ddd3c0','#f2e0cf','#e8d9b8'];
@@ -176,6 +177,7 @@ window.yapiKur=function(){DOLU.clear();window.KENT=new Uint8Array(NS);const GR=R
  /* parça: yol örneğine göre 500'lük gruplar */const mat={};const dm=new THREE.Object3D(),col=new THREE.Color();const parc={};
  for(const key in grup)for(const b of grup[key]){const k=Math.floor(yakinIdx(b[0],b[1])/500);((parc[k]=parc[k]||{})[key]=parc[k][key]||[]).push(b)}
  for(const k in parc){const g=new THREE.Group();for(const key in parc[k]){const L=parc[k][key];const kat=key==='s'?3:+key.slice(1);
+   /* Blender modeli (js/bina-model.js, 16 Ara 2026): varsa en/boy modelin ölçüsüne çekilir, kaide aynı ölçüyle kurulur, kutu/balkon/çatı yerine model örneklenir */const MD=window.BINA_MODEL&&BINA_MODEL.var(key);if(MD)BINA_MODEL.olcu(MD,L,b=>{const r0=getRD(b[0],b[1]);const rd=r0<40?Math.min(r0,yakin(b[0],b[1]).rd):r0;return rd-(RG().cift&&yanOf(b[0],b[1])<0?20:12)});/* yola kalan pay: yerleşimdeki kuralla aynı (12 m + yarım köşegen; bölünmüş yolda karşı kolda 20 m) */
    const m=mat[key]||(mat[key]=new THREE.MeshLambertMaterial({map:key==='s'?null:cephe()}));const im=new THREE.InstancedMesh(kutuGeo(Math.max(1,kat),key==='s'?1:3),m,L.length);
    /* Kazanımlar korunur: yapı araziye oturur. Duvar en yüksek köşenin zeminine konur (hiçbir köşe toprağa gömülmez); alçak yanda kalan boşluğu
       taş kaide (temel) en alçak köşenin 0,8 m altına kadar kapatır (eğimli arazide gerçek evler gibi bodrum/temel duvarı). */
@@ -183,6 +185,7 @@ window.yapiKur=function(){DOLU.clear();window.KENT=new Uint8Array(NS);const GR=R
    L.forEach((b,ii)=>{const t=taban(b);dm.position.set(b[0],t[1]+.02,b[1]);dm.rotation.set(0,b[5],0);dm.scale.set(b[2],b[4],b[3]);dm.updateMatrix();im.setMatrixAt(ii,dm.matrix);col.set(b[6]);im.setColorAt(ii,col);
     dm.position.y=t[0]-.8;dm.scale.set(b[2]*1.01,t[1]+.14-(t[0]-.8),b[3]*1.01);dm.updateMatrix();kim.setMatrixAt(ii,dm.matrix)});
    kim.castShadow=true;kim.receiveShadow=true;kim.frustumCulled=false;g.add(kim);
+   if(MD){BINA_MODEL.tak(g,MD,L,taban);continue}
    im.userData.bina=1;im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;if(im.instanceColor)im.instanceColor.needsUpdate=true;g.add(im);
    /* kiremit kırma çatı: 1-2 katlı evlerin hepsine (Hatay köy ve kasaba evleri gibi), apartmanların çoğuna (Türkiye'de apartmanların büyük kısmı kırma çatılıdır);
       apartmanda eğim daha düşük. Depo/sanayi düz damlı. (G137, 12 Aralık 2026) */
@@ -262,7 +265,7 @@ window.ciftYolKur=function(roadMat){serit(-7.6,-17.2,.2,.2,roadMat,14);const med
  const bet=P('#bdb9b0',{shininess:6});serit(-5.8,-6.0,.12,.95,bet,8);serit(-6.2,-6.4,.95,.12,bet,8);serit(-6.0,-6.2,.95,.95,bet,8)};
 /* karşı yolun ve refüjün üstüne düşen küçük yapılar (tabela, pano, direk) karşı yolun dışına taşınır */
 window.ciftTemizle=function(){const B=new THREE.Box3(),S=new THREE.Vector3(),C=new THREE.Vector3();let n=0;
- for(const o of scene.children){if(o.userData.cift||o.userData.zemin||o.isInstancedMesh||o===world.roadMesh||o.isLight||o===world.sky||o===world.water)continue;B.setFromObject(o);if(B.isEmpty())continue;B.getSize(S);if(Math.max(S.x,S.z)>25)continue;B.getCenter(C);
+ for(const o of scene.children){if(o.userData.cift||o.userData.zemin||o.isInstancedMesh||window.yalnizOrnek&&yalnizOrnek(o)||o===world.roadMesh||o.isLight||o===world.sky||o===world.water)continue;B.setFromObject(o);if(B.isEmpty())continue;B.getSize(S);if(Math.max(S.x,S.z)>25)continue;B.getCenter(C);
   if(yardMask(C.x,C.z)>.01||siteMask(C.x,C.z)>.01)continue;const off=yanOf(C.x,C.z);if(!(off<-4.4&&off>-18.5))continue;const k=yakin(C.x,C.z).k;const q=sideAt(k,-21-Math.max(S.x,S.z)/2),c0=sideAt(k,off);
   o.position.x+=q.x-c0.x;o.position.z+=q.z-c0.z;o.position.y+=getH(q.x,q.z)-getH(c0.x,c0.z);n++}console.log('cift temizle',n)};
 window.parcaAdim=function(ti){for(const p of PARCA){const v=ti>p.i0-700&&ti<p.i1+700;if(p.g.visible!==v)p.g.visible=v}};
