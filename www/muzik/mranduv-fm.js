@@ -1,4 +1,4 @@
-/* Mr. Anduv! FM — ortak oyun içi radyo ve açılış müziği (v2, 15 Aralık 2026)
+/* Mr. Anduv! FM — ortak oyun içi radyo ve açılış müziği (v2.1, 16 Aralık 2026; v1.1'deki "art arda 3 hata → dur" eklendi)
  * v2 (Gelişim Defteri G140, kendi müziğinle oyna): oyuncu Spotify/YouTube dinliyorsa (ses-kurtarici.js v4
  * SesKurtarici.disMuzik()) açılış teması ve kendiliğinden açılan radyo çalmaz, çalıyorsa durur; oyuncunun
  * kendisi FM düğmesine basarsa radyo yine çalar (onun seçimi). Kayıtlı "radyo açık" tercihi silinmez.
@@ -91,8 +91,11 @@
   }
 
   a.addEventListener('ended', function () { if (mod === 'radyo') radyoCal(1, Math.random() < 0.35); });
+  var hataSay = 0;
+  a.addEventListener('playing', function () { hataSay = 0; });
   a.addEventListener('error', function () { // çevrimdışı uzak parça ya da bozuk dosya: atla
     if (mod !== 'radyo') return; var p = sira[idx]; if (p && p.uzak) sira = sira.filter(function (x) { return !x.uzak; }), idx = -1;
+    if (++hataSay >= 3) { hataSay = 0; mod = 'yok'; a.pause(); bildir(); return; } // v1.1: art arda 3 parça açılmadıysa (bağlantı yok) dur, boşuna dönme
     setTimeout(function () { radyoCal(1, false); }, 400);
   });
   function ilkDokunus() { dokunuldu = true; if (bekleyen) { var f = bekleyen; bekleyen = null; f(); } }

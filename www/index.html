@@ -621,7 +621,7 @@ function kulubeTak(par,x,sx,sy,sz,renk,eski){const tak=()=>{if(!par.parent&&par!
  if(window.KULUBE_GLB)tak();else(window.KULUBE_BEKLE=window.KULUBE_BEKLE||[]).push(tak)}
 try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('model/kulube.glb?v=1',gl=>{window.KULUBE_GLB=gl.scene;const b=window.KULUBE_BEKLE||[];window.KULUBE_BEKLE=[];for(const f of b)try{f()}catch(e){}
    /* model bölge kurulduktan sonra geldiyse katı dünya ve kamera örtüsü yeniden kurulur: yeni gövde (çarpma direkleri dahil) katı sayılsın, eski kutu listeden düşsün */
-   if(b.length&&window._katiN!==undefined){try{window._katiN=katiDunyaKur()}catch(e){}try{window.ORTU_KUR&&ORTU_KUR()}catch(e){}}},undefined,()=>{window.KULUBE_BEKLE=[]})}catch(e){}
+   if(b.length&&window._katiN!==undefined){/* önce kamera örtüsü sıfırlanır (saydamlaşmış yapı asıl malzemesine döner), sonra katı dünya: yoksa o an %22 saydam yapı katı listeden düşüyordu (ChatGPT incelemesi, PR #18) */try{window.ORTU_KUR&&ORTU_KUR()}catch(e){}try{window._katiN=katiDunyaKur()}catch(e){}}},undefined,()=>{window.KULUBE_BEKLE=[]})}catch(e){}
 function buildPortOps(){const g=new THREE.Group();scene.add(g);
  // Gümrük muayene kanopisi (yolun üstünde) ve kulübe
  let s0=0,sd=1e9;for(let i=0;i<80;i++){const d=Math.hypot(RS[i].x,RS[i].z-2);if(d<sd){sd=d;s0=i}}const fw=Math.hypot(RS[s0+3].x,RS[s0+3].z-2)>Math.hypot(RS[Math.max(0,s0-3)].x,RS[Math.max(0,s0-3)].z-2)?1:1;let ci=s0+4;for(let i=s0;i<s0+60;i++)if(Math.hypot(RS[i].x,RS[i].z-2)>24){ci=i;break}
@@ -1608,7 +1608,8 @@ function katiSifirla(){_fkB=new WeakMap()}
 // araç boyunun üstünde kalan (köprü, enerji hattı, kanopi çatısı; bunlar yük yüksekliği sınamasında), userData.gecirgen (etüt engeli, bariyer kolu)
 // ve userData.dinamik (araçlar, tren, köpek: bunlar katiListe ile her karede sınanır).
 const KD={h:new Map(),n:0,cs:16};let _kdO=null;
-function kdGorunur(o){let n=0;while(o&&n<12){if(!o.visible)return false;o=o.parent;n++}return true}
+/* kamera örtüsünün o an gizlediği yapı (ORTU_GIZ) yine katıdır: kamera açısı fiziği değiştirmez (ChatGPT incelemesi, PR #18) */
+function kdGorunur(o){const G=window.ORTU_GIZ&&window.ORTU_GIZ();let n=0;while(o&&n<12){if(!o.visible&&!(G&&G.has(o)))return false;o=o.parent;n++}return true}
 function yaprakMi(o){const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||!m.color)return false;const c=m.color;if(!(c.g>c.r*1.12&&c.g>c.b*1.12&&c.g>.12))return false;
  const t=o.geometry.type;if(!/Icosahedron|Cone|Sphere|Dodecahedron|Octahedron|Tetrahedron|^BufferGeometry$/.test(t))return false;if(o.isInstancedMesh)return true;
  const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())return false;const gh=zeminY((b.min.x+b.max.x)/2,(b.min.z+b.max.z)/2);return b.min.y>gh+1.2||/Icosahedron|Dodecahedron|Sphere/.test(t)&&b.min.y>gh+.6}
