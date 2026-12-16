@@ -1511,7 +1511,7 @@ function vehStep(v,dt,inp,load){const p=v.p;let acc=0;const af=load||1;
 /* Takılma yok (Emre, 6 Aralık 2026, ankraj seferi Trakya: virajda dorse iç yandaki etüt kayalarına değdi, tır kalıcı durdu): düzenlenmemiş etüt engeli bir HASAR noktasıdır, duvar değil.
    Hasarı etüt modülü yazar (js/etut.js, geçerken bir kez); "dur" türleri (yol kapalı) orada durdurur ve acil ekip düğmesini çıkarır. Tır etüt nesnesine çarpınca hasar alır ama sıkışmaz. */
 const _etutMu=k=>{let o=k&&(k.o||k);while(o){if(o.userData&&o.userData.etutKotu)return true;o=o.parent}return false};
-function engel(v,nx,nz){const N=collides(v,nx,nz,true);if(!N.size)return false;const O=collides(v,v.x,v.z,true);for(const k of N)if(!O.has(k)&&!(v===truck.v&&_etutMu(k)))return true;return false}
+function engel(v,nx,nz){if(TILED&&window.bariyerVar&&bariyerVar(v,nx,nz))return true;/* orta refüj bariyeri: collides(…,true) onu atlıyordu, tır refüjü aşabiliyordu (ChatGPT incelemesi, #24) */const N=collides(v,nx,nz,true);if(!N.size)return false;const O=collides(v,v.x,v.z,true);for(const k of N)if(!O.has(k)&&!(v===truck.v&&_etutMu(k)))return true;return false}
 // Gövde dış çizgisi: tırın, dorsenin (yük hariç şasi) ve yükün (kanat hariç; kanadın taşan ucu ayrı hasar kuralıyla) yerel kutularının
 // çevresinden 2 m aralıkla iki yükseklikte noktalar. Katı dünya ızgarası, araçlar, tren, kasalar ve statik engeller bu noktalarla sınanır.
 let _cevC=new WeakMap();
