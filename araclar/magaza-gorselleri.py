@@ -54,7 +54,8 @@ async def main():
                         im=await pg.evaluate("()=>{const S=YOGUN_SIS().S;if(!S||!S.y)return NS*.5;S.on=true;return (S.y.i0*.7+S.y.i1*.3)}")
                         await pg.evaluate(SERIT,[im,0.7])
                     if i=='koridor':
-                        rg=await pg.evaluate("()=>{for(const r of ['sivas','kapadokya','bolu','karadeniz']){buildRegion(r);if(KORIDOR())return r}return 'sivas'}");n=await pg.evaluate(bul('nasel',rg))
+                        rg=await pg.evaluate("()=>{for(const r of ['sivas','kapadokya','bolu','karadeniz']){buildRegion(r);if(KORIDOR())return r}return null}")
+                        if not rg: raise SystemExit('kar koridoru hiçbir karlı bölgede kurulamadı: koridor karesi çekilemedi');n=await pg.evaluate(bul('nasel',rg))
                         await pg.evaluate(PLACE,[n,0.5,False,0]);await pg.evaluate("()=>{setTOD('ogle');G.chain=1}")
                         await pg.evaluate("()=>{const K=KORIDOR();K.on=true;K.root.visible=true;const i=Math.round(K.i0+(K.i1-K.i0)*.42);const p=sideAt(i,0),q=sideAt(i+3,0);truck.v.x=p.x;truck.v.z=p.z;truck.v.h=Math.atan2(-(q.x-p.x),-(q.z-p.z));trailer.th=truck.v.h;if(trailer.iz)trailer.iz=null;truck.v.speed=0;G.ri=i;placeVehicles(0);for(let k=0;k<30;k++)placeVehicles(1/30);camMode=0}")
                         await pg.evaluate(KAM,[4.5,9.5,-30,18,2])
@@ -94,7 +95,7 @@ async def main():
                     await pg.wait_for_timeout(150)
                     await pg.screenshot(path=os.path.join(out,f'ekran-{si+1}.png' if META else f'{si+1:02d}.png'))
                     await pg.evaluate("()=>{const e=document.getElementById('shotcap');if(e)e.remove();show(null);showHud(true);$('act').style.display='';window.__cam=null}")
-                if k=='iphone69' and lang=='tr' and not META:
+                if k=='iphone69' and lang=='tr' and not META and not os.environ.get('ONLY'):  # yalnız bazı kareler çekilirken IAP görseli yeniden yazılmaz
                     await pg.evaluate("()=>{openFull(4)}");await pg.wait_for_timeout(400)
                     await pg.screenshot(path=os.path.join(KOK,'store','iap-inceleme.png'))
                 await pg.close()
