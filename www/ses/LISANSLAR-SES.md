@@ -8,3 +8,5 @@
 - `vites1–4.m4a`: "S07-08 Car gear shift lever.wav", craigsmith, Freesound 675264, CC0 (https://freesound.org/s/675264/). Dört ayrı vuruş kesildi.
 - `yol.m4a`: "Car Interior 1", callmethefoo, Freesound 744442, CC0 (https://freesound.org/s/744442/). 11–22,5 sn, kendi içinde 1 sn çapraz geçişle döngü.
 - `sinyal1–2.m4a`: "Turn signal", artemditkovsky, Freesound 860718, CC0 (https://freesound.org/s/860718/). Tık ve tak ayrı kesildi, alçak frekans süzüldü.
+- `carpma1–3.m4a`: ElevenLabs Sound Effects (v3), yapımcının kendi hesabı, 16 Aralık 2026. İstem özeti: "tır tamponu düşük hızda metal bariyere çarpıyor, kısa boğuk metal gümleme, dorsede çelik ve zincir şıngırtısı, motor ve insan sesi yok". Dört çeşitten temiz başlangıçlı üçü seçildi; 1,3 sn, son 0,3 sn sönüm, loudnorm + AAC. Çarpma ve yük hasarında (`his.js` → `SESTIR.carp`).
+- `para1–2.m4a`, `kasa1.m4a`: ElevenLabs Sound Effects (v3), yapımcının kendi hesabı, 8 Aralık 2026 (Dönen Sofra için üretildi; `emreanduv/donen-sofra` `scripts/muzik/README.md`). Bozuk paralar tepsiye, eski usul yazar kasa ve zil. loudnorm + AAC. Teslim raporunda (kusursuz teslimde kasa, diğerlerinde para).
