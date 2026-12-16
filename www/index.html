@@ -611,6 +611,10 @@ function worker(par,x,z,ry=0){const g=new THREE.Group();g.position.set(x,0,z);g.
 function coneAt(par,x,y,z){addCyl(.05,.25,.75,10,P('#ff6a13'),x,y+.38,z,par);addCyl(.12,.17,.12,10,MAT.white,x,y+.45,z,par)}
 /* Liman kulübesi Blender modeli (araclar/kulube/kulube.py → www/model/kulube.glb; kalite taraması 15 Ara 2026): sandviç panel, alüminyum doğrama,
    yola bakan kapı ve geniş cam, renkli saçak, klima, lamba, çarpma direkleri. Model gelince eski kutular gizlenir; gelmezse kutular kalır. */
+/* Yalnız örnekli ağlardan (InstancedMesh) oluşan grup bütün olarak ölçülmez, taşınmaz: Box3.setFromObject örneklerin yerini değil, ham geometriyi dünya
+   merkezinde görür. Blender bina modeli (~15 m) gelince Çanakkale'de bütün bir kasaba parçası 10 m yola kaydırılıyordu (kenar denetimi, 16 Ara 2026).
+   Örnekler kendi kurallarıyla tek tek sınanır (kenar serbestliği, katı dünya). */
+window.yalnizOrnek=g=>!!(g&&g.isGroup&&g.children.length&&g.children.every(c=>c.isInstancedMesh));
 function kulubeTak(par,x,sx,sy,sz,renk,eski){const tak=()=>{if(!par.parent&&par!==scene)return;const m=window.KULUBE_GLB.clone(true);
   m.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;if(o.material&&o.material.name==='boya'){o.material=o.material.clone();o.material.color.set(renk)}});
   m.position.set(x,0,0);m.scale.set(sx/2.6,sy/2.8,sz/2.6);par.add(m);for(const b of eski)if(b.parent)b.parent.remove(b)};/* eski kutular sahneden çıkar: gizlemek yetmiyordu, kamera örtüsü (ortuGuncelle) onları yeniden görünür yapıyordu (ChatGPT incelemesi, PR #13) */
@@ -1652,7 +1656,7 @@ function yolZarfDisi(g,i,sd){const B=new THREE.Box3(),w=new THREE.Vector3();cons
 // yol zarfına giriyorsa dışarı itilir. Büyük tesisler (liman, akaryakıt, kantar) kendi ölçüsüyle kurulur ve ust-aciklik-denetimi.py ile sınanır.
 function yolZarfiTemizle(){const B=new THREE.Box3(),S=new THREE.Vector3();let say=0;try{_cepN=cepNoktalari()}catch(e){_cepN=null}const birim=[];
  const bak=(o)=>{for(const c of o.children){if(!c.isGroup&&!c.isMesh)continue;const u=c.userData||{};if(u.dinamik||u.gecirgen||u.etutKotu||u.yolYapisi||(typeof truck!=='undefined'&&truck&&c===truck.g)||(typeof trailer!=='undefined'&&trailer&&c===trailer.g)||(typeof fork!=='undefined'&&fork&&c===fork.g))continue;
-   if(!c.isGroup)continue;B.setFromObject(c);if(B.isEmpty())continue;B.getSize(S);if(Math.max(S.x,S.z)<25)birim.push(c);else bak(c)}};bak(scene);
+   if(!c.isGroup||yalnizOrnek(c))continue;B.setFromObject(c);if(B.isEmpty())continue;B.getSize(S);if(Math.max(S.x,S.z)<25)birim.push(c);else bak(c)}};bak(scene);
  for(const g of birim){const c=B.setFromObject(g).getCenter(S);let bi=1,bd=1e9;for(let i=1;i<NS-1;i++){const d=(RS[i].x-c.x)**2+(RS[i].z-c.z)**2;if(d<bd){bd=d;bi=i}}if(bd>40*40)continue;
   const a=sideAt(bi,0),b=sideAt(bi,1);const sd=((c.x-a.x)*(b.x-a.x)+(c.z-a.z)*(b.z-a.z))>=0?1:-1;
   if(yolZarfDisi(g,bi,sd))say++}
@@ -1666,7 +1670,7 @@ function kanatSupur(birim){const ds=ROADLEN/(NS-1),nB=Math.max(10,Math.round(56.
  const bin=new Map(),C=40;for(const c of K){const m=Math.floor(((c.x0+c.x1)/2)/C)*100003+Math.floor(((c.z0+c.z1)/2)/C);(bin.get(m)||bin.set(m,[]).get(m)).push(c)}
  const sd2=(px,pz,c)=>{const vx=c.x1-c.x0,vz=c.z1-c.z0,t=clamp(((px-c.x0)*vx+(pz-c.z0)*vz)/(vx*vx+vz*vz||1),0,1),dx=px-c.x0-vx*t,dz=pz-c.z0-vz*t;return dx*dx+dz*dz};
  const B=new THREE.Box3(),S=new THREE.Vector3(),M=new THREE.Vector3();let n=0;
- /* 16 m'den büyük birimin içindeki küçük gruplar da (ör. etütte kenara alınmış kaya kümesi) ayrı ayrı bakılır */const L=[];const ekle=(g,d)=>{const u=g.userData||{};if(u.dinamik||u.gecirgen||u.etutKotu||u.yolYapisi)return;B.setFromObject(g);if(B.isEmpty())return;B.getSize(S);if(Math.max(S.x,S.z)<=16){L.push(g);return}if(d<3)for(const c of g.children)if(c.isGroup)ekle(c,d+1)};for(const g of birim)ekle(g,0);birim=L;
+ /* 16 m'den büyük birimin içindeki küçük gruplar da (ör. etütte kenara alınmış kaya kümesi) ayrı ayrı bakılır */const L=[];const ekle=(g,d)=>{const u=g.userData||{};if(u.dinamik||u.gecirgen||u.etutKotu||u.yolYapisi||yalnizOrnek(g))return;B.setFromObject(g);if(B.isEmpty())return;B.getSize(S);if(Math.max(S.x,S.z)<=16){L.push(g);return}if(d<3)for(const c of g.children)if(c.isGroup)ekle(c,d+1)};for(const g of birim)ekle(g,0);birim=L;
  const ic=(x,z,r)=>{const cx=Math.floor(x/C),cz=Math.floor(z/C);for(let a=cx-1;a<=cx+1;a++)for(let b=cz-1;b<=cz+1;b++)for(const c of bin.get(a*100003+b)||[])if(sd2(x,z,c)<(2.2+r)**2)return true;return false};
  for(const g of birim){if(!g.parent)continue;B.setFromObject(g);if(B.isEmpty())continue;B.getSize(S);if(Math.max(S.x,S.z)>16)continue;B.getCenter(M);const r=Math.hypot(S.x,S.z)/2;
   let bi=yakinRS(M.x,M.z);/* Ege köyünün dar sokağı bilerek dar (kanat kaldırıcı ister) */if(typeof VZ!=='undefined'&&VZ&&bi>VZ.v0-30&&bi<VZ.v1+30)continue;const ry=RY[bi];if(B.max.y<ry+.9||B.min.y>ry+9)continue;if(!ic(M.x,M.z,r))continue;
@@ -2040,7 +2044,8 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/santiye.js?v=3"></script>
 <script src="js/saha.js"></script>
 <script src="js/cep.js"></script>
-<script src="js/dunya.js?v=10"></script>
+<script src="js/bina-model.js?v=4"></script>
+<script src="js/dunya.js?v=13"></script>
 <script src="js/otoyol.js"></script>
 <script src="js/acil.js?v=10"></script>
 <script src="js/surucu.js?v=6"></script>
@@ -2065,7 +2070,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/firkete.js?v=1"></script>
 <script src="js/kar-koridoru.js?v=1"></script>
 <script src="js/yogun-sis.js?v=1"></script>
-<script src="js/kati.js?v=2"></script>
+<script src="js/kati.js?v=3"></script>
 <script src="js/menu-guvence.js?v=1"></script>
 <script src="js/bildirim.js"></script>
 <script src="js/vitrin.js"></script>

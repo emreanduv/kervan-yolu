@@ -34,7 +34,7 @@ function kbDeger(bb,W,pay){let y0=1e9,y1=-1e9;const P=[];for(const fx of[0,.5,1]
 function kbGrupDeger(g,pay){let hit=null;g.updateMatrixWorld(true);g.traverse(o=>{if(hit||!o.isMesh||o.isInstancedMesh||!o.geometry)return;if(kbMuaf(o))return;const m=o.material;if(m&&!Array.isArray(m)&&m.transparent&&m.opacity<.5)return;
   if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();if(o.geometry.boundingBox.isEmpty())return;hit=kbDeger(o.geometry.boundingBox,o.matrixWorld,pay)});return hit}
 function kenarSerbest(){kbKur();const PAY=.6,B=new THREE.Box3(),S=new THREE.Vector3(),C=new THREE.Vector3();const birim=[],ins=[];window._kenarGiz=[];window._kenarTas=[];
- const bak=(o,d)=>{for(const c of o.children){if(!c.isGroup&&!c.isMesh)continue;if(kbMuaf(c))continue;if(c.isInstancedMesh)continue;
+ const bak=(o,d)=>{for(const c of o.children){if(!c.isGroup&&!c.isMesh)continue;if(kbMuaf(c))continue;if(c.isInstancedMesh||window.yalnizOrnek&&yalnizOrnek(c))continue;
    B.setFromObject(c);if(B.isEmpty())continue;B.getSize(S);if(Math.max(S.x,S.z)<=60){birim.push(c);continue}if(d<4)bak(c,d+1)}};
  scene.updateMatrixWorld(true);bak(scene,0);/* örnekliler her derinlikte (Box3.setFromObject örnekleri görmez) */scene.traverse(o=>{if(o.isInstancedMesh&&!kbMuaf(o))ins.push(o)});let tasindi=0,gizli=0,ornek=0;
  for(const g of birim){if(!g.parent)continue;const r0=kbGrupDeger(g,PAY);if(!r0)continue;B.setFromObject(g).getCenter(C);const rc=kbYan(C.x,C.z)||r0;

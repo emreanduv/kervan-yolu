@@ -2,7 +2,7 @@
 # dış çizgisindeki hiçbir nokta nesnenin içine girmemeli. Yük olarak konteyner (geniş, yüksek) kullanılır.
 import os,sys
 from playwright.sync_api import sync_playwright
-KOK='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','www','index.html'))
+KOK=os.environ.get('DENETIM_URL') or 'file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','www','index.html'))   # DENETIM_URL=http://…/index.html: Blender modelleri (bina, tır, dorse) yüklenmiş hâliyle sınar
 REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,sivas').split(',')
 HEDEF="""(k)=>{const L=[];for(const[key,a]of KD.h)for(const e of a){if(L.includes(e)||(e.o&&!kdGorunur(e.o)))continue;const sz=e.boy;if(sz[1]<1.2)continue;const i=roadIdx({x:e.position.x,z:e.position.z});if(i<90||i>NS-90)continue;const p=sideAt(i,0);const d=Math.hypot(p.x-e.position.x,p.z-e.position.z);if(d>5.5&&d<14)L.push(e)}
  L.sort((a,b)=>a.position.x-b.position.x);const e=L[Math.floor(L.length*k/8)];if(!e)return null;window._E=e;const i=roadIdx({x:e.position.x,z:e.position.z});const p0=sideAt(i,0),p1=sideAt(i,1);const sag=((e.position.x-p0.x)*(p1.x-p0.x)+(e.position.z-p0.z)*(p1.z-p0.z))>0;

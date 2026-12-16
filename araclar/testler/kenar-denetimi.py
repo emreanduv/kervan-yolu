@@ -3,7 +3,7 @@
 # Bilerek yola kurulanlar sayılmaz: yolYapisi (gişe, gümrük), hat (hemzemin geçit), etutKotu, gecirgen, dinamik araçlar.
 import os,sys
 from playwright.sync_api import sync_playwright
-KOK='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','www','index.html'))
+KOK=os.environ.get('DENETIM_URL') or 'file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','www','index.html'))   # DENETIM_URL=http://…/index.html: Blender modelleri (bina, tır, dorse) yüklenmiş hâliyle sınar
 REG=(sys.argv[1] if len(sys.argv)>1 else 'marmara,ege,sivas,trakya,canakkale,hatay,karadeniz,kapadokya,bolu').split(',')
 J="""(()=>{const L=[];let n=0;scene.updateMatrixWorld(true);const M=new THREE.Matrix4(),W=new THREE.Matrix4();
  const muaf=o=>{for(let q=o;q&&q!==scene;q=q.parent){const u=q.userData||{};if(u.dinamik||u.gecirgen||u.etutKotu||u.etutOk||u.yolYapisi||u.kenarSabit||u.hat||u.cift||u.zemin||u.kenarGizli)return true;
