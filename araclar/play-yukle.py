@@ -2,7 +2,7 @@
 """Google Play'e AAB yükler (Google Play Developer API, edits).
 
 Kullanım: play-yukle.py <aab> <kanal> <sürüm adı>
-Ortam: PLAY_SERVICE_ACCOUNT_JSON (hizmet hesabı anahtarı, GitHub Secrets'tan), PAKET (com.anduv.kervanyolu)
+Ortam: google-github-actions/auth'un kurduğu anahtarsız kimlik (Workload Identity), ya da PLAY_SERVICE_ACCOUNT_JSON; PAKET
 
 - Yenilikler metni App Store notlarından gelir (store/appstore-metadata/<dil>/release_notes.txt):
   ilk satır "1.3.x:" başlığı atılır, Play sınırı 500 karakter.
@@ -13,6 +13,7 @@ Ortam: PLAY_SERVICE_ACCOUNT_JSON (hizmet hesabı anahtarı, GitHub Secrets'tan),
 """
 import json, os, sys, pathlib
 import requests
+import google.auth
 from google.oauth2 import service_account
 from google.auth.transport.requests import Request
 
@@ -44,11 +45,15 @@ def uyar(m):
 
 
 def main():
-    aab, kanal, surum = sys.argv[1], sys.argv[2], sys.argv[3]
+    deneme = sys.argv[1] == "--deneme"
+    aab, kanal, surum = (None, sys.argv[2], "") if deneme else (sys.argv[1], sys.argv[2], sys.argv[3])
     paket = os.environ.get("PAKET", "com.anduv.kervanyolu")
-    bilgi = json.loads(os.environ["PLAY_SERVICE_ACCOUNT_JSON"])
-    kimlik = service_account.Credentials.from_service_account_info(
-        bilgi, scopes=["https://www.googleapis.com/auth/androidpublisher"])
+    kapsam = ["https://www.googleapis.com/auth/androidpublisher"]
+    if os.environ.get("PLAY_SERVICE_ACCOUNT_JSON"):
+        kimlik = service_account.Credentials.from_service_account_info(
+            json.loads(os.environ["PLAY_SERVICE_ACCOUNT_JSON"]), scopes=kapsam)
+    else:
+        kimlik, _ = google.auth.default(scopes=kapsam)
     kimlik.refresh(Request())
     s = requests.Session()
     s.headers["Authorization"] = f"Bearer {kimlik.token}"
@@ -69,6 +74,13 @@ def main():
         for rel in iz.json().get("releases", []):
             for k in rel.get("versionCodes", []):
                 eski = max(eski, int(k))
+
+    if deneme:
+        print(f"Bağlantı denemesi: giriş tamam, '{kanal}' kanalında en büyük sürüm kodu {eski}.")
+        for rel in (iz.json().get("releases", []) if iz.status_code == 200 else []):
+            print(f"  {rel.get('name')} kod {rel.get('versionCodes')} durum {rel.get('status')}")
+        s.delete(E)
+        return
 
     with open(aab, "rb") as f:
         r = s.post(f"{UP}/{paket}/edits/{duzen}/bundles?uploadType=media",
