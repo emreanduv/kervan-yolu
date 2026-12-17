@@ -1,7 +1,7 @@
-1.3.12:
-- Uzun kanat dar dağ virajlarında artık havaya dikilmiyor: dorse yolu izliyor, firketede lifter kanadı kaldırıyor; yolun yarısından sonra kanat sahaya kadar lifterde gidiyor.
-- Karlı yaylalarda tek şeritlik kar koridoru: iki yanda kar duvarları, karşıdan gelen araç seni bekliyor.
-- Karadeniz ve Bolu'nun yükseklerinde yoğun sis, vadilerde sabah sisi.
-- Yeni dorse modeli; 12 vitesli şanzıman, gerçek hava freni ve yol sesleri.
-- Daha gerçekçi doğa: tarlalar, orman kümeleri, otokorkuluk, yol kenarı dikmeleri ve kasaba aydınlatması.
-- Şerit takip karda ve buzda da çalışıyor.
+1.3.19:
+- Kendi firman: üç çekici, retarder, kış lastiği, boyahane ve yük pazarı.
+- Yeni yapılar: köy evleri, apartmanlar, depo ve fabrikalar.
+- Kanat seferinde kamera yolu gösteriyor; montajda kanat göbeğe oturuyor.
+- Çarpmada gerçek ses, sarsıntı ve titreşim; teslimde para sesi.
+- Tema: Sistem, Aydınlık, Koyu. Kendi müziğini dinlerken oyun onu kesmiyor.
+- Refakat araçları yana kaymadan, tekerleriyle yola çıkıyor.
