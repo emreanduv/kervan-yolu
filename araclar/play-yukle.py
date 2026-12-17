@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Google Play'e AAB yükler (Google Play Developer API, edits).
+
+Kullanım: play-yukle.py <aab> <kanal> <sürüm adı>
+Ortam: PLAY_SERVICE_ACCOUNT_JSON (hizmet hesabı anahtarı, GitHub Secrets'tan), PAKET (com.anduv.kervanyolu)
+
+- Yenilikler metni App Store notlarından gelir (store/appstore-metadata/<dil>/release_notes.txt):
+  ilk satır "1.3.x:" başlığı atılır, Play sınırı 500 karakter.
+- Bir sürüm incelemedeyse ona dokunulmaz: commit ERROR_IF_IN_REVIEW ile yapılır; Google
+  "inceleme sürüyor" derse yükleme iptal edilir, uyarı yazılır, çıkış kodu 0 (iş akışı kırılmaz).
+  Onay gelince iş akışı elle (workflow_dispatch) yeniden çalıştırılır ya da bir sonraki derleme gider.
+- Aynı ya da daha küçük sürüm kodu zaten kanaldaysa yüklenmez.
+"""
+import json, os, sys, pathlib
+import requests
+from google.oauth2 import service_account
+from google.auth.transport.requests import Request
+
+API = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications"
+UP = "https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications"
+KOK = pathlib.Path(__file__).resolve().parent.parent
+
+
+def notlar():
+    out = []
+    for dosya, dil in (("tr", "tr-TR"), ("en-US", "en-US")):
+        p = KOK / "store" / "appstore-metadata" / dosya / "release_notes.txt"
+        if not p.exists():
+            continue
+        satir = p.read_text(encoding="utf-8").strip().splitlines()
+        if satir and satir[0].rstrip().endswith(":"):
+            satir = satir[1:]
+        metin = "\n".join(satir).strip()
+        if len(metin) > 500:
+            kes = metin[:500].rsplit("\n", 1)[0]
+            metin = kes if kes else metin[:497] + "..."
+        if metin:
+            out.append({"language": dil, "text": metin})
+    return out
+
+
+def uyar(m):
+    print(f"::warning::{m}")
+
+
+def main():
+    aab, kanal, surum = sys.argv[1], sys.argv[2], sys.argv[3]
+    paket = os.environ.get("PAKET", "com.anduv.kervanyolu")
+    bilgi = json.loads(os.environ["PLAY_SERVICE_ACCOUNT_JSON"])
+    kimlik = service_account.Credentials.from_service_account_info(
+        bilgi, scopes=["https://www.googleapis.com/auth/androidpublisher"])
+    kimlik.refresh(Request())
+    s = requests.Session()
+    s.headers["Authorization"] = f"Bearer {kimlik.token}"
+
+    def kontrol(r, ne):
+        if r.status_code >= 300:
+            print(f"::error::{ne}: {r.status_code} {r.text[:800]}")
+            sys.exit(1)
+        return r.json() if r.text else {}
+
+    duzen = kontrol(s.post(f"{API}/{paket}/edits"), "Düzenleme açılamadı")["id"]
+    E = f"{API}/{paket}/edits/{duzen}"
+
+    # Kanaldaki en büyük sürüm kodu
+    iz = s.get(f"{E}/tracks/{kanal}")
+    eski = 0
+    if iz.status_code == 200:
+        for rel in iz.json().get("releases", []):
+            for k in rel.get("versionCodes", []):
+                eski = max(eski, int(k))
+
+    with open(aab, "rb") as f:
+        r = s.post(f"{UP}/{paket}/edits/{duzen}/bundles?uploadType=media",
+                   data=f, headers={"Content-Type": "application/octet-stream"}, timeout=900)
+    kod = int(kontrol(r, "AAB yüklenemedi")["versionCode"])
+    print(f"Yüklenen paket: sürüm {surum}, kod {kod} (kanalda en büyük kod: {eski})")
+    if kod <= eski:
+        uyar(f"Kanal '{kanal}' zaten kod {eski} taşıyor; {kod} gönderilmedi.")
+        s.delete(E)
+        return
+
+    surum_kaydi = {"name": f"{surum} ({kod})", "versionCodes": [str(kod)], "status": "completed"}
+    n = notlar()
+    if n:
+        surum_kaydi["releaseNotes"] = n
+    kontrol(s.put(f"{E}/tracks/{kanal}", json={"track": kanal, "releases": [surum_kaydi]}),
+            "Kanal güncellenemedi")
+
+    r = s.post(f"{E}:commit", params={"changesInReviewBehavior": "ERROR_IF_IN_REVIEW"})
+    if r.status_code >= 300:
+        metin = r.text.lower()
+        if "review" in metin or "inceleme" in metin:
+            uyar("Google Play'de bir sürüm incelemede; ona dokunulmadı, bu sürüm gönderilmedi. "
+                 "Onay gelince 'Google Play'e yükle' iş akışını elle çalıştır (aynı derleme gider).")
+            s.delete(E)
+            return
+        print(f"::error::Gönderilemedi: {r.status_code} {r.text[:800]}")
+        sys.exit(1)
+    print(f"Google Play '{kanal}' kanalına incelemeye gönderildi: {surum} ({kod})")
+    with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a") as ozet:
+        ozet.write(f"Google Play `{kanal}`: **{surum} ({kod})** incelemeye gönderildi.\n")
+
+
+if __name__ == "__main__":
+    main()
