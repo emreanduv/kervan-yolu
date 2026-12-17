@@ -46,8 +46,9 @@ jobs:
       WIF_HESAP: mranduv-play-yayin@malazgirt-511900.iam.gserviceaccount.com
       KANAL: ${{ github.event.inputs.kanal || vars.PLAY_KANAL || 'production' }}
     steps:
+      # Yükleme her zaman main'deki betikle; yalnız bağlantı denemesi tetiklenen dalın betiğini kullanabilir
       - uses: actions/checkout@v4
-        with: { ref: main }
+        with: { ref: "${{ github.event.inputs.deneme == 'true' && github.ref || 'main' }}" }
       - name: Google'a anahtarsız giriş
         id: auth
         continue-on-error: true
