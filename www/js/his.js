@@ -9,15 +9,27 @@ const TR={satir:'Sarsıntı ve titreşim',ac:'Açık',kap:'Kapalı'},EN={satir:'
 const M=()=>(typeof L!=='undefined'&&L==='en')?EN:TR;
 const azalt=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const acik=()=>typeof SAVE==='undefined'||SAVE.his!==false;
-let trav=0,son=null,tT=0;const o=new THREE.Vector3();
-function titre(s){const now=performance.now();if(now-tT<140)return;tT=now;
- try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H&&H.impact){H.impact({style:s>.6?'HEAVY':s>.3?'MEDIUM':'LIGHT'});return}}catch(e){}
- try{navigator.vibrate&&navigator.vibrate(Math.round(18+s*50))}catch(e){}}
+let trav=0,son=null,birik=0,sonG=null,tT=0,bT=0;const o=new THREE.Vector3();
+const titret=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+/* tek titreşim kapısı: ayar kapalıysa hiçbir yol titretmez; aynı darbede iki istek gitmez (140 ms) */
+function titre(s){if(!acik())return;const now=performance.now();if(now-tT<140)return;tT=now;
+ /* navigator.vibrate titresim.js'in tek kapısıdır (Haptics, oyun kolu, yedek); Haptics'i burada ayrıca çağırıp reddinde yine
+    navigator.vibrate'e (yani yine Haptics'e) dönmek çift istek ve yakalanmamış ret üretiyordu (ChatGPT, KY #34) */
+ titret(Math.round(18+s*50))}
+/* oyunun eski titre(g) çağrıları (trafik çarpması, yoldan çıkma, kanat sürtmesi, etüt, kar duvarı…) da bu kapıdan geçer */
+const eskiTitre=window.titre;if(typeof eskiTitre==='function')window.titre=function(g){if(!acik())return;const now=performance.now();if(now-tT<140)return;tT=now;return eskiTitre.apply(this,arguments)};
 window.HIS={vur(s){s=Math.max(0,Math.min(1,s));try{window.SESTIR&&SESTIR.carp(s)}catch(e){}if(!acik())return;trav=Math.min(1,trav+s);titre(s)},trav:()=>trav};
-function izle(){if(typeof G==='undefined'||G.dmg==null){son=null;return}
- if(son!=null&&G.dmg>son+.05){const d=G.dmg-son;HIS.vur(Math.min(1,.18+d/10))}son=G.dmg}
+/* hasar izi: darbe, kare süresine göre ölçülür (eşik max(0,05; 6·dt)): yavaş süren hasar (yoldan çıkma ≈1,4/sn, kanat sürtmesi,
+   kar duvarı) düşük FPS'te de darbe sayılmaz (20 FPS'te her kare gümleme çalıyordu; ChatGPT, KY #34). Gerçek çarpmalar ≥2.
+   Yavaş hasar birikir, 0,5'te yalnız hafif kamera sarsıntısı (ses ve titreşim yok; uyarı titreşimini oyun zaten veriyor),
+   en çok 1,5 sn'de bir. Yeni sefer (yeni G) ya da hasarın düşmesi izi ve eski seferin travmasını sıfırlar. */
+function izle(dt){if(typeof G==='undefined'||!G||G.dmg==null){son=null;birik=0;return}
+ if(G!==sonG){sonG=G;son=null;birik=0;trav=0;o.set(0,0,0)}
+ if(son!=null){const d=G.dmg-son,now=performance.now();if(d<0)birik=0;else if(d>=Math.max(.05,6*Math.min(dt||.016,.25))){birik=0;HIS.vur(Math.min(1,.18+d/10))}
+  else if((birik+=d)>=.5){birik=0;if(acik()&&now-bT>1500){bT=now;trav=Math.min(1,trav+.15)}}}son=G.dmg}
 const asil=window.updCamera;
-if(typeof asil==='function'){window.updCamera=function(dt){camera.position.sub(o);o.set(0,0,0);/* önceki karenin sarsıntısı geri alınır: takip kamerası kaymaz */asil.apply(this,arguments);izle();
+if(typeof asil==='function'){window.updCamera=function(dt){camera.position.sub(o);o.set(0,0,0);/* önceki karenin sarsıntısı geri alınır: takip kamerası kaymaz */asil.apply(this,arguments);izle(dt);
+ if(typeof state!=='undefined'&&state!=='play')return;/* molada ve menüde sarsıntı durur, travma sönmez (G128) */
  if(trav>0&&acik()){const k=(typeof camMode!=='undefined'&&camMode===1)?.35:1;const a=trav*trav*(azalt()?.25:1)*k;const t=performance.now()/1000;
   o.set(Math.sin(t*37.1)+Math.sin(t*23.7)*.5,Math.sin(t*41.3+1.7)*.8,Math.sin(t*29.9+.6)+Math.sin(t*17.3)*.4).multiplyScalar(a*.32);
   camera.position.add(o);camera.rotateZ(Math.sin(t*33.3)*a*.012)}

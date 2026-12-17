@@ -192,13 +192,13 @@ const _ct=camTarget;camTarget=function(){const c=_ct();if(!aktif()||phase!=='dri
  const h=v.h+camYaw;const p=new THREE.Vector3(v.x+Math.sin(h)*dist,0,v.z+Math.cos(h)*dist);p.y=Math.max(getH(p.x,p.z)+1.6,truck.g.position.y+hgt);
  for(let k=1;k<=6;k++){const q=k/6;p.y=Math.max(p.y,getH(lerp(v.x,p.x,q),lerp(v.z,p.z,q))+1.6+q*1.0)}
  const l=new THREE.Vector3(v.x-Math.sin(v.h)*6,truck.g.position.y+1.1,v.z-Math.cos(v.h)*6);return{p,l}};
-const _uc=updCamera;updCamera=function(dt){_uc(dt);const A=ARABA;if(!A)return;const ic=aktif()&&camMode===1&&phase==='drive'&&!(window.FOTO&&FOTO.on);
- A.KAB.visible=ic;for(const g of A.GL)g.visible=!ic;if(!aktif()||phase!=='drive'||(window.FOTO&&FOTO.on))return;
- const sar=G.otoSar||0,sp=Math.abs(truck.v.speed);if(!ic){/* hızlı araç: kamera geride kalmasın; hızla görüş açısı genişler (hız hissi) */const c=camTarget();const k=1-Math.exp(-dt*6);camPos.lerp(c.p,k);camLook.lerp(c.l,k);const gm=getH(camPos.x,camPos.z)+1.5;if(camPos.y<gm)camPos.y=gm;camera.position.copy(camPos);if(sar)camera.position.add(new THREE.Vector3((Math.random()-.5)*sar,(Math.random()-.5)*sar,(Math.random()-.5)*sar));camera.lookAt(camLook);setFov((camera.userData.baseFov||60)+clamp((sp-14)*.45,0,11));return}
+const _uc=updCamera;updCamera=function(dt){_uc(dt);const A=ARABA;if(!A)return;const ic=aktif()&&camMode===1&&phase==='drive'&&!(typeof FOTO!=='undefined'&&FOTO.on);
+ A.KAB.visible=ic;for(const g of A.GL)g.visible=!ic;if(!aktif()||phase!=='drive'||(typeof FOTO!=='undefined'&&FOTO.on))return;
+ const sar=G.otoSar||0,sp=Math.abs(truck.v.speed);if(!ic){/* hızlı araç: kamera geride kalmasın; hızla görüş açısı genişler (hız hissi) */const c=camTarget();const k=1-Math.exp(-dt*6);camPos.lerp(c.p,k);camLook.lerp(c.l,k);const gm=getH(camPos.x,camPos.z)+1.5;if(camPos.y<gm)camPos.y=gm;camera.position.copy(camPos);if(sar&&(typeof SAVE==='undefined'||SAVE.his!==false)&&(typeof state==='undefined'||state==='play'))camera.position.add(new THREE.Vector3((Math.random()-.5)*sar,(Math.random()-.5)*sar,(Math.random()-.5)*sar));camera.lookAt(camLook);setFov((camera.userData.baseFov||60)+clamp((sp-14)*.45,0,11));return}
  const v=truck.v,hz=Math.min(1,sp/12);A._hx=(A._hx||0)+(clamp((v.lat||0)*.006,-.05,.05)-(A._hx||0))*Math.min(1,dt*4);
  const yb=Math.sin((G.t||0)*31)*.0015*hz+Math.sin((G.t||0)*7.3)*.003*hz;truck.g.updateMatrixWorld();
  const p=new THREE.Vector3(-.36+A._hx,1.2+ZEMIN+yb,-.92).applyMatrix4(truck.g.matrixWorld);const l=new THREE.Vector3(-.36-Math.sin(camYaw)*12+A._hx*3,.92+ZEMIN,-.98-Math.cos(camYaw)*12).applyMatrix4(truck.g.matrixWorld);
- camera.position.copy(p);if(sar)camera.position.add(new THREE.Vector3((Math.random()-.5)*sar*.3,(Math.random()-.5)*sar*.3,0));camera.lookAt(l);camera.rotateZ(-A._hx*.5);setFov(Math.max(camera.userData.baseFov||60,innerWidth<innerHeight?72:62));A.spin.rotation.z=v.steer*7;if(!dragging)camYaw*=Math.exp(-dt*1.5)};
+ camera.position.copy(p);if(sar&&(typeof SAVE==='undefined'||SAVE.his!==false)&&(typeof state==='undefined'||state==='play'))camera.position.add(new THREE.Vector3((Math.random()-.5)*sar*.3,(Math.random()-.5)*sar*.3,0));camera.lookAt(l);camera.rotateZ(-A._hx*.5);setFov(Math.max(camera.userData.baseFov||60,innerWidth<innerHeight?72:62));A.spin.rotation.z=v.steer*7;if(!dragging)camYaw*=Math.exp(-dt*1.5)};
 
 /* ---------- motor sesi: benzinli, vitesli ---------- */
 if(typeof updAudio==='function'){const _ua=updAudio;updAudio=function(){_ua();try{if(!aktif()||!eng)return;const s=Math.abs(truck.v.speed),th=input.gas?1:0,rpm=devir(s);const f=28+rpm/60*1.15;
