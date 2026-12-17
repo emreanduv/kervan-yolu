@@ -1,4 +1,6 @@
-/* Mr. Anduv! FM — ortak oyun içi radyo ve açılış müziği (v2.2, 16 Aralık 2026; v1.1'deki "art arda 3 hata → dur" eklendi)
+/* Mr. Anduv! FM — ortak oyun içi radyo ve açılış müziği (v2.3, 17 Aralık 2026; v1.1'deki "art arda 3 hata → dur" eklendi)
+ * v2.3: her yeni çalma (cal) nesli yeniler: jingle çalarken oyuncu sonraki/önceki parçaya geçerse eski jingle bitince eski parçayı başlatmaz
+ *       (ekranda B yazarken A çalıyordu; ChatGPT incelemesi, mranduv-studio 20261216-kervan-yolu-fm-v22-denetim).
  * v2.2: susturulan/durdurulan çalma (dış müzik, kapat, oyun bitti) bekleyen jingle, dokunuş ve hata yeniden denemesiyle geri gelmez (nesil sayacı).
  * v2 (Gelişim Defteri G140, kendi müziğinle oyna): oyuncu Spotify/YouTube dinliyorsa (ses-kurtarici.js v4
  * SesKurtarici.disMuzik()) açılış teması ve kendiliğinden açılan radyo çalmaz, çalıyorsa durur; oyuncunun
@@ -79,7 +81,7 @@
   }
 
   function cal(p, yeniJingle) {
-    var n = nesil;
+    var n = ++nesil; // v2.3: yeni seçim önceki gecikmeli çalmayı (jingle sonrası, dokunuş bekleyeni) geçersiz kılar
     var basla = function () {
       if (n !== nesil) return;
       a.src = url(p); a.loop = mod === 'acilis'; a.volume = 0; sesUygula(true);
