@@ -47,4 +47,6 @@ PY
 fi
 # Tanımsız isim (10 Aralık 2026; Malazgirt dersi: 8 Aralık'ta silinen bir tanım 696 bölümü açılmaz yapmıştı, node --check görmez)
 if bash araclar/testler/tanimsiz-denetimi.sh www; then echo "✓ tanımsız isim yok"; else echo "::error::Tanımsız isim var (araclar/testler/tanimsiz-denetimi.sh)"; hata=1; fi
+# Mr. Anduv! FM nesil denetimi (17 Aralık 2026): durdurulan/değiştirilen radyo gecikmeli çağrıyla geri gelmez (G140)
+if node araclar/testler/fm-nesil-denetimi.cjs >/dev/null 2>&1; then echo "✓ FM nesil denetimi"; else echo "::error::FM nesil denetimi başarısız (araclar/testler/fm-nesil-denetimi.cjs)"; hata=1; fi
 [ $hata -eq 0 ] && echo "Yayın kontrolü geçti." || { echo "Yayın kontrolü BAŞARISIZ — derleme durduruldu."; exit 1; }

@@ -1,10 +1,11 @@
+// Mr. Anduv! FM nesil denetimi (v2.2 + v2.3): durdurulan ya da değiştirilen çalma gecikmeli çağrılarla geri gelmez.
 // Kullanım: node araclar/testler/fm-nesil-denetimi.cjs [FM betiği]
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const src = require('node:fs').readFileSync(process.argv[2] || require('node:path').join(__dirname, '../../www/muzik/mranduv-fm.js'), 'utf8');
 
-async function kur() {
+async function kur(parcalar = [{d:'a.m4a',ad:'A'}]) {
   const timers = [], listeners = {}, ses = {};
   let disOn = false;
   const audio = {
@@ -25,7 +26,7 @@ async function kur() {
     setTimeout(f, ms) { timers.push({f, ms}); return timers.length; },
     addEventListener(e, f) { (listeners[e] ||= []).push(f); },
     SesKurtarici: {disMuzik:()=>disOn},
-    fetch: async()=>({json:()=>({parcalar:[{d:'a.m4a',ad:'A'}]})})
+    fetch: async()=>({json:()=>({parcalar})})
   };
   ortam.window = ortam;
   vm.runInNewContext(src, ortam);
@@ -74,4 +75,16 @@ test('Dış müzik gelince dokunuş bekleyen radyo çalmaz', async()=>{
   t.disMuzik();
   t.dokun();
   t.sessiz(1);
+});
+
+test('Jingle sırasında parça değişirse eski jingle eski parçayı başlatmaz', async()=>{
+  const t = await kur([{d:'a.m4a',ad:'A'},{d:'b.m4a',ad:'B'}]);
+  t.fm.sonraki();               // jingle (1250 ms) beklerken oyuncu sonraki parçaya geçer
+  assert.equal(t.audio.plays, 1);
+  const ad = t.fm.durum().ad, src = t.audio.src;
+  t.ilerle(1250);               // eski jingle biter
+  assert.equal(t.audio.plays, 1);
+  assert.equal(t.audio.src, src);
+  assert.equal(t.fm.durum().ad, ad);
+  assert.ok(src.endsWith(ad === 'A' ? 'a.m4a' : 'b.m4a'));
 });
