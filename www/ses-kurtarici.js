@@ -6,6 +6,7 @@
  *    denetimi bunu yakalamıyordu. Artık sayfa 1 sn'den uzun gizli kaldıysa, oyun yenidenKur()
  *    bildirdiyse, dönüşteki İLK DOKUNUŞTA motor sıfırdan kurulur (dokunuş içinde kurulan motor
  *    iOS'ta hemen çalar). Yeniden kurma yalnız dokunuşta yapılır, dönüşte üst üste kurulmaz.
+ *    yenidenKur() bildirmeyen oyunlarda o dokunuşta motor kapatılıp yeniden açılır.
  *  - new Audio() ile yaratılan, sayfaya eklenmeyen çalarlar (Mr. Anduv! FM gibi) da kayda
  *    alınır: arka planda durdurulur, dönüşte sürdürülür. Ekran kilitliyken çalması gereken
  *    uygulama (sesli meal, anlatım) window.SES_ARKA_PLAN = true der, onlara dokunulmaz.
@@ -131,8 +132,13 @@
     oturumTuru();
     if (!kick && !disMuzik()) makeKick();
     if (kick && !disMuzik()) { try { kick.currentTime = 0; var p = kick.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+    // v5: yeniden kurma bildirmeyen oyunlarda da dönüşteki ilk dokunuşta "running" görünen motor
+    // kapatılıp açılır (iOS sessiz motor); ikisi de dokunuşun içinde, art arda çağrılır.
+    var dongu = zombi && dokunus === true;
+    if (dongu) zombi = false;
     allContexts().forEach(function (c) {
-      if (c.state !== 'running') { try { c.resume().catch(function () { broken = true; }); } catch (e) {} }
+      if (dongu && c.state === 'running') { try { c.suspend().catch(function () {}); c.resume().catch(function () { broken = true; }); } catch (e) {} }
+      else if (c.state !== 'running') { try { c.resume().catch(function () { broken = true; }); } catch (e) {} }
       try { // boş bir ses parçası çalarak motoru dürt
         var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
         s.buffer = b; s.connect(c.destination); s.start(0);
