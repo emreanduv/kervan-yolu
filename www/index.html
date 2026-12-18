@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head><script src="ses-kurtarici.js?v=4"></script><script src="titresim.js"></script><script src="oyun-kolu.js"></script><script src="muzik/mranduv-fm.js?v=3"></script>
+<head><script src="ses-kurtarici.js?v=5"></script><script src="titresim.js"></script><script src="oyun-kolu.js"></script><script src="muzik/mranduv-fm.js?v=4"></script>
 <meta charset="utf-8"><script src="esitle.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Kervan Yolu</title>
@@ -2001,7 +2001,11 @@ h+=L==='en'?`<div class="tip"><b>Licences and sources</b><br>Map and road data: 
 $('bHelp').onclick=()=>openHelp('menu');$('hClose').onclick=()=>{if(backTo==='setp')openSettings('menu');else{show(backTo);if(backTo==='menu')renderMenu()}};
 
 // ---- ses
-let AC=null,eng=null;function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();const o1=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o1.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=320;g.gain.value=0;o1.connect(f);o2.connect(f);f.connect(g);g.connect(AC.destination);o1.start();o2.start();eng={o1,o2,f,g};const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),nd=nb.getChannelData(0);let lp=0;for(let i=0;i<nd.length;i++){lp=lp*.97+(Math.random()*2-1)*.03;nd[i]=lp*6}const ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;const wf=AC.createBiquadFilter();wf.type='bandpass';wf.frequency.value=420;wf.Q.value=.6;const wg=AC.createGain();wg.gain.value=0;ns.connect(wf);wf.connect(wg);wg.connect(AC.destination);ns.start();eng.wf=wf;eng.wg=wg;
+let AC=null,eng=null;
+/* Ses koruyucu v5 (Emre, 18 Ara 2026: "çıktım girdim gene ses yok"): iOS arka plandan dönünce motoru "çalışıyor" gösterip sessiz bırakabiliyor.
+   Dönüşteki ilk dokunuşta ses koruyucu eski motoru kapatır, burada yenisi kurulur: motor, yol uğultusu, siren hepsi yeni motora bağlanır. */
+try{SesKurtarici.yenidenKur(()=>{const vardi=!!AC;AC=null;eng=null;try{window.ACIL&&ACIL.sesSifirla&&ACIL.sesSifirla()}catch(e){}if(!vardi)return;initAudio();try{window.SESTIR&&SESTIR.sifirla&&SESTIR.sifirla()}catch(e){}})}catch(e){}
+function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();const o1=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o1.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=320;g.gain.value=0;o1.connect(f);o2.connect(f);f.connect(g);g.connect(AC.destination);o1.start();o2.start();eng={o1,o2,f,g};const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),nd=nb.getChannelData(0);let lp=0;for(let i=0;i<nd.length;i++){lp=lp*.97+(Math.random()*2-1)*.03;nd[i]=lp*6}const ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;const wf=AC.createBiquadFilter();wf.type='bandpass';wf.frequency.value=420;wf.Q.value=.6;const wg=AC.createGain();wg.gain.value=0;ns.connect(wf);wf.connect(wg);wg.connect(AC.destination);ns.start();eng.wf=wf;eng.wg=wg;
  /* G127 (12 Ara 2026): gerçek motor kaydı (CC0, GGBotNet; ses/LISANSLAR-SES.md). Tırda alçak perdeden dizel gürlemesi, otomobilde kendi perdesi; sentez alttan gövde verir. Yüklenmezse eski sentez çalar. */
  fetch('ses/motor.m4a').then(r=>{if(!r.ok&&r.status!==0)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const p=AC.decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)})).then(buf=>{const src=AC.createBufferSource(),mg=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;src.buffer=buf;src.loop=true;src.playbackRate.value=.4;mg.gain.value=0;src.connect(lp);lp.connect(mg);mg.connect(AC.destination);src.start();eng.s={src,g:mg,lp}}).catch(()=>{})}catch(e){}}
 function blip(f1,f2,d){if(!AC||SAVE.muted)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(f1,AC.currentTime);o.frequency.linearRampToValueAtTime(f2,AC.currentTime+d);g.gain.setValueAtTime(.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d+.05);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d+.08)}catch(e){}}
@@ -2066,7 +2070,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 })();
 </script>
 <script src="js/bolgeler.js?v=3"></script>
-<script src="js/genis.js?v=2"></script>
+<script src="js/genis.js?v=3"></script>
 <script src="js/araclar.js?v=10"></script>
 <script src="js/firma.js"></script><script src="js/garaj.js?v=2"></script>
 <script src="js/etut.js?v=3"></script>
@@ -2076,7 +2080,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/bina-model.js?v=4"></script>
 <script src="js/dunya.js?v=13"></script>
 <script src="js/otoyol.js"></script>
-<script src="js/acil.js?v=10"></script>
+<script src="js/acil.js?v=11"></script>
 <script src="js/surucu.js?v=6"></script>
 <script src="js/bayrak.js?v=2"></script>
 <script src="js/duvar.js?v=2"></script>
@@ -2095,7 +2099,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/tema.js?v=1"></script>
 <script src="js/dis-muzik.js?v=1"></script>
 <script src="js/his.js?v=4"></script>
-<script src="js/gorsel.js?v=2"></script><script src="js/telsiz.js?v=1"></script><script src="js/camyagmur.js?v=1"></script><script src="js/gece.js?v=1"></script><script src="js/ses-ek.js?v=1"></script><script src="js/ses-tir.js?v=2"></script><script src="js/ufuk.js?v=1"></script><script src="js/yesil.js?v=1"></script><script src="js/bulut.js?v=1"></script><script src="js/kanatuc.js?v=1"></script>
+<script src="js/gorsel.js?v=2"></script><script src="js/telsiz.js?v=1"></script><script src="js/camyagmur.js?v=1"></script><script src="js/gece.js?v=1"></script><script src="js/ses-ek.js?v=1"></script><script src="js/ses-tir.js?v=3"></script><script src="js/ufuk.js?v=1"></script><script src="js/yesil.js?v=1"></script><script src="js/bulut.js?v=1"></script><script src="js/kanatuc.js?v=1"></script>
 <script src="js/otomobil.js?v=7"></script>
 <script src="js/firkete.js?v=1"></script>
 <script src="js/kar-koridoru.js?v=1"></script>
@@ -2104,7 +2108,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/menu-guvence.js?v=1"></script>
 <script src="js/bildirim.js"></script>
 <script src="js/vitrin.js"></script>
-<script src="js/ortam.js"></script>
+<script src="js/ortam.js?v=2"></script>
 <script src="vitrin.js"></script>
 <script>if (window.Vitrin) /* Vitrin (P06): Diğer oyunlarımız */ Vitrin.kur({ urun: 'kervanyolu', dil: () => { try { return SAVE.lang === 'en' ? 'en' : 'tr'; } catch (e) { return 'tr'; } }, ayarSatiri: '#sShare', renk: { zemin: '#16201b', yazi: '#e8efe6', vurgu: '#f2b632' } });</script>
 </body>

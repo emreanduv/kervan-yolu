@@ -63,7 +63,7 @@
   function jingle(sonra) {
     try {
       var C = window.AudioContext || window.webkitAudioContext; if (!C) return sonra();
-      ac = ac || new C(); if (ac.state === 'suspended') ac.resume();
+      if (!ac || ac.state === 'closed') ac = new C(); if (ac.state === 'suspended') ac.resume();
       var t = ac.currentTime + 0.05, out = ac.createGain(), lp = ac.createBiquadFilter();
       lp.type = 'lowpass'; lp.frequency.value = 2400; out.gain.value = 0.16 * hedefSes() / Math.max(st.vol, 0.01);
       lp.connect(out); out.connect(ac.destination);

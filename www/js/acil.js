@@ -67,7 +67,7 @@ const aktif=()=>!!(typeof G!=='undefined'&&G&&G.job&&G.job.type==='acil'&&mode==
 const tip=()=>aktif()?(G.job.acil||'servis'):null,TT=()=>TIP[tip()]||TIP.servis;
 const VEH=()=>aktif()?ARAC[tip()]:null;
 const sirenli=()=>aktif()&&!!TT().siren&&G.siren&&phase==='drive';
-window.ACIL={aktif,tip,kisiler:()=>kisiler(),lat:()=>TT().lat,siren:()=>sirenli(),govde:()=>{kur();return GOVDE}};
+window.ACIL={sesSifirla:()=>{SA=null},aktif,tip,kisiler:()=>kisiler(),lat:()=>TT().lat,siren:()=>sirenli(),govde:()=>{kur();return GOVDE}};
 function guc(v){if(v<KES)return 0;if(v>=25)return 0;if(v>=ANMA_V)return ANMA_MW;return ANMA_MW*(v**3-KES**3)/(ANMA_V**3-KES**3)}
 function kur(){if(KUR||typeof truck==='undefined'||!truck||!truck.g||typeof makeVeh!=='function')return;KUR=true;
  GOVDE=new THREE.Group();while(truck.g.children.length)GOVDE.add(truck.g.children[0]);truck.g.add(GOVDE)}
@@ -137,7 +137,7 @@ function sahne(t){const k=kisiler();if(!G.target)return;const tk=ARIZA&&ARIZA.te
  else if(t==='ekip'){}}
 
 /* ---------- siren: geçiş üstünlüğü (sesli ve ışıklı) ---------- */
-let SA=null;function sirenSes(on){const tur=aktif()?TT().siren:0;if(typeof AC==='undefined'||!AC)return;const ac=on&&tur&&!SAVE.muted&&state==='play';
+let SA=null;function sirenSes(on){const tur=aktif()?TT().siren:0;if(typeof AC==='undefined'||!AC)return;if(SA&&SA.g.context!==AC)SA=null;const ac=on&&tur&&!SAVE.muted&&state==='play';
  if(ac&&(!SA||SA.tur!==tur)){if(SA)durdur();try{const o=AC.createOscillator(),o2=AC.createOscillator(),lfo=AC.createOscillator(),lg=AC.createGain(),lg2=AC.createGain(),g=AC.createGain(),f=AC.createBiquadFilter();
   o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=2400;const yelp=tur==='yelp';const f0=yelp?1050:980;o.frequency.value=f0;o2.frequency.value=f0*1.004;
   lfo.type=yelp?'triangle':'sine';lfo.frequency.value=yelp?3.1:.24;lg.gain.value=yelp?320:380;lg2.gain.value=lg.gain.value*1.004;lfo.connect(lg);lfo.connect(lg2);lg.connect(o.frequency);lg2.connect(o2.frequency);
