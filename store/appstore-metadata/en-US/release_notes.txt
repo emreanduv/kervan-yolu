@@ -1,4 +1,4 @@
-1.3.22:
+1.3.23:
 - New: touch steering wheel. Pick it in Settings › Steering; turn it with your finger, it centres when you let go.
 - The first 23 runs are free; the rest unlocks with a one-time Full Version.
 - Sound now comes back on the first tap after returning from the background (notification, call, lock screen); the radio resumes too.
