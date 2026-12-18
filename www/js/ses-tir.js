@@ -46,7 +46,7 @@ function yolKur(){if(yol||!B.yol||!ac())return;try{const s=AC.createBufferSource
  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;const g=AC.createGain();g.gain.value=0;s.connect(lp);lp.connect(g);g.connect(AC.destination);
  const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=1700;const wg=AC.createGain();wg.gain.value=0;s.connect(hp);hp.connect(wg);wg.connect(AC.destination);
  s.start();yol={s,lp,g,hp,wg}}catch(e){}}
-function yolGuncelle(){if(!yol)return;try{const t=AC.currentTime;const surus=typeof truck!=='undefined'&&truck&&phase==='drive'&&state==='play'&&!sessiz();
+function yolGuncelle(){if(yol&&yol.s.context!==AC){yol=null;yolKur()}if(!yol)return;try{const t=AC.currentTime;const surus=typeof truck!=='undefined'&&truck&&phase==='drive'&&state==='play'&&!sessiz();
  const kmh=surus?Math.abs(truck.v.speed)*3.6:0,n=Math.min(1.15,kmh/85),ic=ici();
  yol.s.playbackRate.setTargetAtTime(.72+Math.min(1,n)*.5,t,.3);
  yol.g.gain.setTargetAtTime(surus?Math.pow(n,1.25)*(ic?.2:.15):0,t,.25);
@@ -67,7 +67,9 @@ function tik(on){return cal(on?'sinyal1':'sinyal2',ici()?.5:.12,1)}
 /* G127 (16 Ara 2026): çarpma (üç kayıt, ±%6 perde, art arda aynısı çalmaz) ve teslim ödülü (para; kusursuz teslimde yazar kasa) */
 function carp(k){const ic=ici();return cal(['carpma1','carpma2','carpma3'],(ic?.55:.75)*(.45+.55*k),1,0,ic?1800:null)}
 function odul(kusursuz){return cal(kusursuz?'kasa1':['para1','para2'],.7,1,.15)}
-window.SESTIR={pss,tik,carp,odul,gosterge,hazir:k=>!!B[k],durum:()=>({vites:S.g,rpm:Math.round(S.rpm),geri:S.geri,yuklu:Object.keys(B)})};
+/* Ses motoru yeniden kurulunca (ses-kurtarici v5) yol uğultusu yeni motorda yeniden bağlanır; kayıtlar (B) motordan bağımsız, yeniden yüklenmez */
+function sifirla(){yol=null;yolKur()}
+window.SESTIR={pss,tik,carp,odul,gosterge,sifirla,hazir:k=>!!B[k],durum:()=>({vites:S.g,rpm:Math.round(S.rpm),geri:S.geri,yuklu:Object.keys(B)})};
 addEventListener('load',()=>{
  if(typeof initAudio==='function'){const _i=initAudio;window.initAudio=initAudio=function(){const r=_i.apply(this,arguments);try{yukle()}catch(e){}return r}}
  if(typeof updAudio==='function'){const _u=updAudio;window.updAudio=updAudio=function(){_u();try{yolGuncelle();if(!eng||!tirMi())return;const t=AC.currentTime,calsin=state==='play'&&!sessiz();
