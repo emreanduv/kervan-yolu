@@ -1,7 +1,6 @@
-1.3.20:
+1.3.21:
+- Sound now comes back on the first tap after returning from the background (notification, call, lock screen); the radio resumes too.
 - Turkish flags now match the exact proportions of the Turkish Flag Law.
 - Your own company: three trucks, retarder, winter tyres, paint shop and a freight market.
 - On blade runs the camera shows the road; blades seat into the hub during assembly.
 - Real impact sounds, camera shake and vibration; cash sounds on delivery.
-- Theme: System, Light, Dark. Your own music keeps playing while you drive.
-- Escort cars move on their wheels instead of sliding sideways.
