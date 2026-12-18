@@ -35,7 +35,10 @@ Kervan Yolu App Store ve Google Play'de!
 Limandan kanadı al, firketeleri dön, karda tek şeritten geç, türbini kur.
 
 Ücretsiz indir · Reklamsız
-🔗 Bağlantı profilde
+🔗 Bağlantı profilde ve hikâyede
+App Store: https://apps.apple.com/tr/app/kervan-yolu/id6837800818
+Google Play: https://play.google.com/store/apps/details?id=com.anduv.kervanyolu
+(Instagram açıklamadaki bağlantıya tıklatmaz: aynı gün hikâyeye bağlantı çıkartmasıyla paylaş, profil bağlantısına da ekle.)
 
 🎵 Kervan Dönüyor
 
@@ -43,7 +46,10 @@ Limandan kanadı al, firketeleri dön, karda tek şeritten geç, türbini kur.
 
 ## 3. TikTok
 Bu kanadı şu virajdan geçirebilir misin? 😮 #kervanyolu #trucksimulator #tır #mobiloyun #yerlioyun #rüzgartürbini #fyp
-(Profil bağlantısına App Store / Google Play)
+(TikTok açıklamadaki bağlantıya tıklatmaz: profil bağlantısına App Store / Google Play ekle; yorumu sabitle:)
+App Store: https://apps.apple.com/tr/app/kervan-yolu/id6837800818
+Google Play: https://play.google.com/store/apps/details?id=com.anduv.kervanyolu
+
 
 ## 4. X
 Bu kanadı şu virajdan geçirebilir misin? 🚛
