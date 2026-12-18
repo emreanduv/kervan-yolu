@@ -66,7 +66,7 @@ function hedefHiz(v,i,yon){let t=A.sabit;const lim=(G.job&&G.job.type==='acil'&&
 const _vs=vehStep;vehStep=function(v,dt,inp,load){if(!(surusMu()&&v===truck.v))return _vs(v,dt,inp,load);const p=v.p;const i=roadIdx(v),yon=yolYonu(v,i);let girdi=inp;
  /* hız sabitleyici */if(A.sabit){if(inp.brake){A.sabit=0;toast(T('ad_sabitOff'),'#cfe3d6',1.4);ciz()}else if(!inp.gas){const t=hedefHiz(v,i,yon);girdi=Object.assign({},inp,{gas:v.speed<t-.25?1:0,brake:v.speed>t+1.6?1:0})}}
  /* hız limitleyici */if(A.limit){const lim=curLimit()/3.6;if(girdi.gas&&v.speed>lim+.15)girdi=Object.assign({},girdi,{gas:0})}
- /* şerit takip */let sur=false;bekle=false;if(A.serit&&!inp.left&&!inp.right){const rd=getRD(v.x,v.z);const ring=G.target?Math.hypot(v.x-G.target.x,v.z-G.target.z):1e9;
+ /* şerit takip */let sur=false;bekle=false;if(A.serit&&!inp.left&&!inp.right&&!(Math.abs(inp.dir||0)>.04)){const rd=getRD(v.x,v.z);const ring=G.target?Math.hypot(v.x-G.target.x,v.z-G.target.z):1e9;
   /* limanda da çalışır (Emre, 6 Ara 2026: Trakya'da şerit takip açıkken liman çıkışında kulübeye çarptı; limanda bekliyordu): tır avludan şeride kendisi girer,
      tahliye ve muayene sırasında bekler; kapı ve gümrük durakları hız sabitleyicide (hedefHiz) */
   const liman=G.pst&&G.pst!=='yolda'&&G.pst!=='serbest';
