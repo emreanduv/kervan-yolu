@@ -340,7 +340,7 @@ function updEnv(){const es=new THREE.Scene();const g=new THREE.SphereGeometry(50
    (q: 2B bağlam, x0,y0: sol üst köşe, G: en (piksel), hem: uçkurluk çizilsin mi). Döndürdüğü: toplam boy (piksel). */
 function turkBayragi(q,x0,y0,G,hem){const M=hem?G/30:0,Lb=G*1.5;if(hem){q.fillStyle='#ffffff';q.fillRect(x0,y0,M,G)}q.fillStyle='#E30A17';q.fillRect(x0+M,y0,Lb,G);
  const cy=y0+G/2,ax=x0+M+G/2;q.fillStyle='#ffffff';q.beginPath();q.arc(ax,cy,G/4,0,Math.PI*2);q.fill();q.fillStyle='#E30A17';q.beginPath();q.arc(ax+G/16,cy,G*.2,0,Math.PI*2);q.fill();
- const R=G/8,sx=ax+G/16+G*.2+G/3+R,ri=R*Math.sin(Math.PI/10)/Math.sin(Math.PI*.7);q.fillStyle='#ffffff';q.beginPath();for(let k=0;k<10;k++){const a=Math.PI+k*Math.PI/5,rr=k%2?ri:R;q.lineTo(sx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}q.closePath();q.fill();return M+Lb}
+ /* E (⅓G): hilal iç dairesinin gönder yanındaki kenarından yıldız çevrel dairesinin gönder yanındaki kenarına (Emre, 18 Ara 2026: yıldız 0,4G sağa kaymıştı; iç dairenin uç kenarından ölçülüyordu) */const R=G/8,sx=ax+G/16-G*.2+G/3+R,ri=R*Math.sin(Math.PI/10)/Math.sin(Math.PI*.7);q.fillStyle='#ffffff';q.beginPath();for(let k=0;k<10;k++){const a=Math.PI+k*Math.PI/5,rr=k%2?ri:R;q.lineTo(sx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}q.closePath();q.fill();return M+Lb}
 function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;if(rep){tx.wrapS=tx.wrapT=THREE.RepeatWrapping}return tx}
 function speck(g,w,h,n,cols){for(let i=0;i<n;i++){g.fillStyle=cols[(Math.random()*cols.length)|0];g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}}
 const TEX={};
