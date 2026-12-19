@@ -1940,7 +1940,7 @@ async function restorePurchases(loud){const Pp=IAP();if(!Pp){if(loud)toast(T('no
  try{try{await Pp.restorePurchases()}catch(e){}const r=await Pp.getPurchases({productType:'inapp'});const ok=(r&&r.purchases||[]).some(p=>p.productIdentifier===PRODUCT&&(p.purchaseState===undefined||p.purchaseState==='PURCHASED'||p.purchaseState==='1'));
   if(ok)grantFull();else if(loud)toast(T('noPurchase'))}catch(e){if(loud)toast(T('noPurchase'))}}
 function grantFull(){if(!SAVE.full){SAVE.full=1;save();toast(T('fullOk'),'#8ff0a4',2.2);blip(523,1046,.4)}drawFullChip();if($('fullp').classList.contains('on')){if(fullFor)startGame('career',fullFor);else toMenu()}}
-function drawFullChip(){const s=PAID()&&!SAVE.full;$('bFull').hidden=!s;$('bFull').innerHTML='&#x2605;&#xFE0E; '+T('fullT');const r=$('setFullRow');if(r)r.hidden=!s}
+function drawFullChip(){const s=PAID()&&!WEBKILIT()&&!SAVE.full;$('bFull').hidden=!s;$('bFull').innerHTML='&#x2605;&#xFE0E; '+T('fullT');const r=$('setFullRow');if(r)r.hidden=!s}
 $('fBuy').onclick=()=>buyFull();$('fRestore').onclick=()=>restorePurchases(true);$('fLater').onclick=()=>toMenu();$('bFull').onclick=()=>openFull(null);
 $('setBuy').onclick=()=>openFull(null);$('setRestore').onclick=()=>restorePurchases(true);
 setTimeout(()=>{if(!SAVE.full&&IAP())restorePurchases(false)},2500);
