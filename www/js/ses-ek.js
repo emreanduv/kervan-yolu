@@ -4,7 +4,7 @@
    Bütün sesler AudioContext ile üretilir, dosya yok; ses kapalıysa çalmaz. */
 (function(){
 let hizEski=0,fren=0,sonPss=-9,noiseCache=new Map();
-function pss(sure,ses){if(typeof AC==='undefined'||!AC||SAVE.muted)return;try{const t=AC.currentTime;if(t-sonPss<1.5)return;sonPss=t;if(window.SESTIR&&SESTIR.pss(sure))return;/* gerçek kayıt (ses-tir.js); yoksa sentez */
+function pss(sure,ses){if(typeof AC==='undefined'||!AC||EFK())return;try{const t=AC.currentTime;if(t-sonPss<1.5)return;sonPss=t;if(window.SESTIR&&SESTIR.pss(sure))return;/* gerçek kayıt (ses-tir.js); yoksa sentez */
  const n=AC.createBufferSource(),key=AC.sampleRate+':'+sure;let b=noiseCache.get(key);if(!b){b=AC.createBuffer(1,Math.floor(AC.sampleRate*sure),AC.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;if(noiseCache.size>=8)noiseCache.clear();noiseCache.set(key,b)}n.buffer=b;
  const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(3200,t);f.frequency.exponentialRampToValueAtTime(1500,t+sure);f.Q.value=.9;
  const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(ses,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+sure);

@@ -12,7 +12,7 @@ const DOSYA=['fren1','fren2','park','vites1','vites2','vites3','vites4','sinyal1
 const B={},son={};let yukBasladi=false,yol=null;
 const ac=()=>typeof AC!=='undefined'&&AC;
 const ici=()=>typeof camMode!=='undefined'&&camMode===1;
-const sessiz=()=>typeof SAVE==='undefined'||SAVE.muted;
+const sessiz=()=>typeof SAVE==='undefined'||EFK();
 function yukle(){if(yukBasladi||!ac())return;yukBasladi=true;
  for(const k of DOSYA)fetch('ses/'+k+'.m4a').then(r=>{if(!r.ok&&r.status!==0)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const p=AC.decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)})).then(buf=>{B[k]=buf;if(k==='yol')yolKur()}).catch(()=>{})}
 /* aynı ses art arda çalmaz; perde ±%6 */

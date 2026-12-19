@@ -3,8 +3,9 @@
  T1 Ayarlar'da Tema satırı üç düğmeyle (Sistem/Aydınlık/Koyu), TR ve EN.
  T2 Koyu (varsayılan) sınıf eklemez; Aydınlık 'aydinlik' ekler; Sistem cihazın açık/koyu ayarını izler.
  T3 Aydınlık temada menü paneli açık zeminli, HUD (hız paneli) koyu kalır.
- M1 Ayarlar'da "Kendi müziğim" satırı (Otomatik/Her zaman).
- M2 Dış müzik bildirilince (sesKurtarDisSes(true)) açılış teması durur; oyuncu FM'e basarsa radyo çalar.
+ M1 Ayarlar'da Müzik ve Ses efektleri satırları (ortak ses-ayar.js, G150).
+ M2 Ayarlar › Müzik: Kapalı deyince açılış teması durur; oyuncu FM'e basarsa radyo çalar; müzik açılınca tema geri gelir.
+ M4 Dış müzik kendiliğinden sezilmez (ses-kurtarici.js v6 'el'): sesKurtarDisSes(true) açılış temasını durdurmaz.
  M3 Dış müzik yokken açılış teması her zamanki gibi başlar.
 Kullanım: python3 araclar/testler/tema-muzik-denetimi.py"""
 import asyncio,sys,os,subprocess,socket,time,json
@@ -23,10 +24,10 @@ async def main():
    await pg.click(f'#lang .btn[data-lang={dil}]');await pg.wait_for_timeout(1200)
    await pg.evaluate("()=>openSettings('menu')");await pg.wait_for_timeout(700)
    r=json.loads(await pg.evaluate("""()=>JSON.stringify({tema:[...document.querySelectorAll('#rowTema button')].map(b=>b.textContent),temaL:(document.getElementById('sTemaL')||{}).textContent,
-     dm:[...document.querySelectorAll('#rowDisMz button')].map(b=>b.textContent),varsayilan:document.documentElement.className})"""))
+     dm:[...document.querySelectorAll('#setp .sesAyarSatir')].map(b=>b.textContent),varsayilan:document.documentElement.className})"""))
    print(dil,r)
    if len(r['tema'])!=3 or not all(r['tema']):hata.append(dil+' T1 tema satırı')
-   if len(r['dm'])!=2:hata.append(dil+' M1 kendi müziğim satırı')
+   if len(r['dm'])!=2:hata.append(dil+' M1 müzik / ses efektleri satırları')
    if 'aydinlik' in r['varsayilan']:hata.append(dil+' T2 varsayılan koyu değil')
    await pg.click('#rowTema [data-tm=aydinlik]');a=await pg.evaluate("()=>document.documentElement.className")
    await pg.click('#rowTema [data-tm=sistem]');sk=await pg.evaluate("()=>document.documentElement.className")
@@ -41,14 +42,18 @@ async def main():
    await pg.click('#rowTema [data-tm=koyu]')
    # müzik
    m3=await pg.evaluate("()=>{MrAnduvFM.acilis();return MrAnduvFM.durum().mod}")
-   await pg.evaluate("()=>sesKurtarDisSes(true)");await pg.wait_for_timeout(200)
+   m4=await pg.evaluate("()=>{sesKurtarDisSes(true);const x=[MrAnduvFM.durum().mod,SesKurtarici.disMuzik()];sesKurtarDisSes(false);return x}")
+   await pg.evaluate("()=>SesAyar.ayarla('muzik',false)");await pg.wait_for_timeout(200)
    m2=await pg.evaluate("()=>[MrAnduvFM.durum().mod,SesKurtarici.disMuzik()]")
    ac2=await pg.evaluate("()=>{MrAnduvFM.acilis();const x=MrAnduvFM.durum().mod;MrAnduvFM.ac();return [x,MrAnduvFM.durum().mod]}")
-   await pg.evaluate("()=>{MrAnduvFM.kapat();sesKurtarDisSes(false)}")
-   print(' müzik: önce',m3,'dış müzikte',m2,'dış müzikte açılış/elle FM',ac2)
+   await pg.evaluate("()=>{MrAnduvFM.kapat();MrAnduvFM.acilis();SesAyar.ayarla('muzik',true)}");await pg.wait_for_timeout(200)
+   m5=await pg.evaluate("()=>MrAnduvFM.durum().mod")
+   print(' müzik: önce',m3,'dış ses bildirimi',m4,'müzik kapalı',m2,'kapalıyken açılış/elle FM',ac2,'yeniden açık',m5)
    if m3!='acilis':hata.append(dil+' M3 açılış teması')
-   if m2[0]!='yok' or not m2[1]:hata.append(dil+' M2 açılış durmadı')
+   if m4!=['acilis',False]:hata.append(dil+' M4 dış ses kendiliğinden susturdu')
+   if m2[0]!='yok':hata.append(dil+' M2 müzik kapalıyken açılış durmadı')
    if ac2!=['yok','radyo']:hata.append(dil+' M2 elle FM / açılış')
+   if m5!='acilis':hata.append(dil+' M2 müzik açılınca açılış teması gelmedi')
    if er:hata.append(dil+' sayfa hatası '+er[0][:120])
    await pg.close()
   await b.close()

@@ -9,7 +9,7 @@
   yukle('kus').then(buf=>{kus=AC.createBufferSource();kus.buffer=buf;kus.loop=true;kusG=AC.createGain();kusG.gain.value=0;kus.connect(kusG);kusG.connect(AC.destination);kus.start()}).catch(()=>{});
   if(!martiB.length)['marti1','marti2','marti3'].forEach(a=>yukle(a).then(b=>martiB.push(b)).catch(()=>{}))}
  function adim(){try{if(typeof AC==='undefined'||!AC)return;if(kusG&&kusG.context!==AC){kus=null;kusG=null;kuruldu=false}/* ses motoru yeniden kurulduysa (ses-kurtarici v5) kuşlar yeni motora */kur();
-  const oyun=typeof state!=='undefined'&&state==='play'&&!SAVE.muted;
+  const oyun=typeof state!=='undefined'&&state==='play'&&!EFK();
   const gece=typeof CUR_TOD!=='undefined'&&CUR_TOD==='gece';
   const yagis=(typeof rainOn!=='undefined'&&rainOn)||(typeof RG==='function'&&RG().snow);
   const kabin=typeof camMode!=='undefined'&&camMode===1;

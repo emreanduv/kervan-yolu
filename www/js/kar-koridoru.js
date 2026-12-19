@@ -78,7 +78,7 @@ function kur(root){const s0=yerSec();if(s0===null)return null;const i0=s0,i1=s0+
  return {i0,i1,Wi,Hh,root,toz,on:false,uyari:0,tz:0,sur:0,dmg:0,ses:0}}
 
 /* kar sürtünme sesi: dar bantlı gürültü, kısa "hışşş" */let sesT=-9,nb=null;
-function hisirti(ses){if(typeof AC==='undefined'||!AC||(typeof SAVE!=='undefined'&&SAVE.muted))return;try{const t=AC.currentTime;if(t-sesT<.45)return;sesT=t;const sure=.5;
+function hisirti(ses){if(typeof AC==='undefined'||!AC||EFK())return;try{const t=AC.currentTime;if(t-sesT<.45)return;sesT=t;const sure=.5;
  if(!nb||nb.sampleRate!==AC.sampleRate){nb=AC.createBuffer(1,Math.floor(AC.sampleRate*sure),AC.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const n=AC.createBufferSource();n.buffer=nb;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1100+Math.random()*500;f.Q.value=.7;const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(ses,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+sure);
  n.connect(f);f.connect(g);g.connect(AC.destination);n.onended=()=>{n.disconnect();f.disconnect();g.disconnect()};n.start();n.stop(t+sure+.05)}catch(e){}}
