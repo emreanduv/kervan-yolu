@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head><script src="ses-kurtarici.js?v=5"></script><script src="titresim.js"></script><script src="oyun-kolu.js"></script><script src="muzik/mranduv-fm.js?v=4"></script>
+<head><script src="ses-kurtarici.js?v=5"></script><script src="web-kilit.js"></script><script src="titresim.js"></script><script src="oyun-kolu.js"></script><script src="muzik/mranduv-fm.js?v=4"></script>
 <meta charset="utf-8"><script src="esitle.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Kervan Yolu</title>
@@ -1926,10 +1926,12 @@ addEventListener('pointerup',e=>{if(dragging&&pd<10)tapScene(e.clientX,e.clientY
 const freeLimit=()=>{if(!SAVE.sinir23){let h=1;while(h<=BOLUM_N&&SAVE.done&&SAVE.done[h])h++;SAVE.sinir23=23*Math.max(1,Math.ceil(h/23));save()}return SAVE.sinir23};
 const PRODUCT='com.anduv.kervanyolu.tamsurum';
 const IAP=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.NativePurchases;
-const PAID=()=>{if(window.KY_MAGAZA)return false;try{const p=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform();return p==='ios'||p==='android'}catch(e){return false}};
+/* web (başka bilgisayar): 23 kuralı geçerli, kilit ekranı mağaza ve MrAnduvOS bağlantılı (ortak/web-kilit.js) */
+const WEBKILIT=()=>!!(window.WebKilit&&WebKilit.var());
+const PAID=()=>{if(window.KY_MAGAZA)return false;if(WEBKILIT())return true;try{const p=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform();return p==='ios'||p==='android'}catch(e){return false}};
 const needFull=n=>PAID()&&!SAVE.full&&n>freeLimit();
 let fullFor=null;
-function openFull(n){fullFor=n||null;$('fH').textContent=T('fullT');$('fText').textContent=T('fullText').replace('{n}',freeLimit());$('fList').innerHTML=T('fullList').map(x=>`<li>${x}</li>`).join('');
+function openFull(n){if(WEBKILIT()){WebKilit.ac({n:freeLimit(),dil:SAVE.lang,ios:APPSTORE_ID,sonra:()=>toMenu()});return}fullFor=n||null;$('fH').textContent=T('fullT');$('fText').textContent=T('fullText').replace('{n}',freeLimit());$('fList').innerHTML=T('fullList').map(x=>`<li>${x}</li>`).join('');
  $('fBuy').textContent=T('fullBuy');$('fRestore').textContent=T('restore');$('fLater').textContent=T('notNow');$('fMsg').textContent='';$('fPrice').textContent='';showHud(false);show('fullp');loadPrice()}
 async function loadPrice(){const Pp=IAP();if(!Pp)return;try{const r=await Pp.getProducts({productIdentifiers:[PRODUCT],productType:'inapp'});const pr=r&&r.products&&r.products[0];if(pr)$('fPrice').textContent=pr.priceString||''}catch(e){}}
 async function buyFull(){const Pp=IAP();if(!Pp){$('fMsg').textContent=T('noStore');return false}
