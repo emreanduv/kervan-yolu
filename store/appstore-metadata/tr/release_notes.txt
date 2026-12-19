@@ -1,5 +1,5 @@
 1.3.23:
 - Yeni: dokunmatik direksiyon. Ayarlar › Direksiyon'dan seçilir, parmakla çevrilir, bırakınca ortalanır.
-- İlk 23 sefer ücretsiz; devamı tek seferlik Tam Sürüm'le.
+- İlk 38 sefer ücretsiz; devamı tek seferlik Tam Sürüm'le.
 - Arka plandan dönünce (bildirim, arama, kilit ekranı) ses artık ilk dokunuşta geri geliyor; radyo da kaldığı yerden sürüyor.
 - Türk bayrakları Bayrak Kanunu'nun ölçülerine birebir uyuyor.

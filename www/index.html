@@ -1922,11 +1922,11 @@ let px=0,py=0,pd=0;canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.
 addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-px,dy=e.clientY-py;pd+=Math.abs(dx)+Math.abs(e.clientY-py);px=e.clientX;py=e.clientY;if(FOTO.on){FOTO.y-=dx*.008;FOTO.p=clamp(FOTO.p+dy*.006,.04,1.35)}else if(phase==='drone')G.orb+=dx*.008;else camYaw=clamp(camYaw-dx*.006,-Math.PI,Math.PI)});
 addEventListener('pointerup',e=>{if(dragging&&pd<10)tapScene(e.clientX,e.clientY);dragging=false});
 
-// ================= TAM SÜRÜM (G142 23 kuralı: ilk 23 sefer ücretsiz; 23'ü geçmiş, satın almamış oyuncuya bir sonraki 23 katında kilit; devamı tek seferlik 1,99 $) =================
-const freeLimit=()=>{if(!SAVE.sinir23){let h=1;while(h<=BOLUM_N&&SAVE.done&&SAVE.done[h])h++;SAVE.sinir23=23*Math.max(1,Math.ceil(h/23));save()}return SAVE.sinir23};
+// ================= TAM SÜRÜM (G142 38 kuralı: ilk 38 sefer ücretsiz; 38'i geçmiş, satın almamış oyuncuya bir sonraki 38 katında kilit; devamı tek seferlik 1,99 $) =================
+const freeLimit=()=>{if(!SAVE.sinir38){let h=1;while(h<=BOLUM_N&&SAVE.done&&SAVE.done[h])h++;SAVE.sinir38=38*Math.max(1,Math.ceil(h/38));save()}return SAVE.sinir38};
 const PRODUCT='com.anduv.kervanyolu.tamsurum';
 const IAP=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.NativePurchases;
-/* web (başka bilgisayar): 23 kuralı geçerli, kilit ekranı mağaza ve MrAnduvOS bağlantılı (ortak/web-kilit.js) */
+/* web (başka bilgisayar): 38 kuralı geçerli, kilit ekranı mağaza ve MrAnduvOS bağlantılı (ortak/web-kilit.js) */
 const WEBKILIT=()=>!!(window.WebKilit&&WebKilit.var());
 const PAID=()=>{if(window.KY_MAGAZA)return false;if(WEBKILIT())return true;try{const p=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform();return p==='ios'||p==='android'}catch(e){return false}};
 const needFull=n=>PAID()&&!SAVE.full&&n>freeLimit();
