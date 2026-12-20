@@ -24,3 +24,33 @@ Serbest sürüşte 8 bölge × 3 ekran × 60 saniye planlandı. Tamamlanan koşu
 Node 24 ile 50 uygulama betiği ve 5 satır içi blok birleştirilerek node --check geçti. Veri dosyaları ve üçüncü taraf kütüphaneleri kapsam dışı. Tanımsız isim, konsol, çarpışma, ses dönüşü, mola ve depo denetimleri çalıştırılmadı.
 
 Sonraki adım aynı kaynak sürümünde Playwright ve SwiftShader ile 24 koşuyu tamamlamak. En yavaş %1 kare süresinin ortalamasından düşük FPS değerini hesapla. Aynı rota ve girdilerle değişiklik sonrası tekrarla. Bütün denetimler geçmeden PR açma.
+
+
+## 20 Aralık 2026: ölçüm ve ilk düzeltme (Claude, dal `claude/parca-cizim`)
+
+Ölçüm bu kez alındı: Node Playwright + SwiftShader, 390×844, serbest sürüş, bölge başına 10 sn gaz; karede çizilen üçgen ve draw call `renderer.info`'dan, kare süresi requestAnimationFrame aralığından. SwiftShader yazılım çizimi olduğu için kare süresi telefonu göstermez, yalnız önce/sonra karşılaştırması içindir; üçgen ve draw call sayısı cihazdan bağımsızdır.
+
+**Bulgu:** karede çizilen üçgenin büyük kısmı, yolun her yerine dağılmış ve `frustumCulled=false` olan InstancedMesh'lerden geliyordu (InstancedMesh'in kutusu tek örneğe göre olduğu için kapatılmıştı). Trakya'da 707 bin üçgenin 414 binini yolun bütün dikmeleri (6905 örnek) veriyordu; gölge geçişinde ayrıca 488 bin üçgen. Hatay'da portakal bahçesi (1680 meyve, 420 ağaç) ve 344 sokak lambası da aynı durumdaydı.
+
+**Düzeltme:** `www/js/parca.js`. `PARCA.bol(im)` dolu bir InstancedMesh'i yol sırasıyla parçalara böler, her çizimden önce kameraya uzak ya da görüş dışındaki parçayı çizmez (dikme 500 m, lamba 700 m, bahçe ağacı 1100 m, portakal 350 m; sis 180 m'de başlar). Gizleme `visible` ile değil katmanla yapılır: çarpışma (`katiDunyaVar` → `kdGorunur`) ve kamera örtüsü `visible`'a baktığı için katılık değişmez.
+
+| Bölge | Karede üçgen | Azalma | Draw call | Kare (SwiftShader) |
+|---|---|---|---|---|
+| Trakya | 715 bin → 257 bin | %64 | 560 → 533 | 231 → 163.1 ms |
+| Marmara | 446 bin → 224 bin | %50 | 560 → 560 | 228.8 → 205.7 ms |
+| Ege | 637 bin → 253 bin | %60 | 962 → 844 | 263.2 → 169.8 ms |
+| Çanakkale | 416 bin → 194 bin | %53 | 696 → 692 | 236 → 197.6 ms |
+| Karadeniz | 931 bin → 710 bin | %24 | 675 → 670 | 324 → 317.7 ms |
+| Sivas | 1044 bin → 644 bin | %38 | 1288 → 1283 | 316.7 → 267.9 ms |
+| Kapadokya | 972 bin → 627 bin | %36 | 497 → 497 | 288.9 → 239 ms |
+| Hatay | 719 bin → 419 bin | %42 | 573 → 572 | 256.5 → 224.9 ms |
+| Bolu | 1054 bin → 617 bin | %41 | 574 → 567 | 299.3 → 239.1 ms |
+
+Toplam (9 bölge): 6934 bin → 3945 bin üçgen (%43 az). Aynı kamerayla önce/sonra görüntü farkı Hatay'da 254 piksel (%0,08; uzaktaki birkaç piksellik dikme ve meyve).
+
+**Denetimler:** `araclar/testler/parca-denetimi.py` (yeni), kenar, yol-engel ve zemin denetimleri 9 bölgede 0 hata, tanımsız isim 156 betik 0 sorun, Türkçe yazı ✓, yayın kontrolü (yalnız "dal main değil").
+
+**Sıradakiler (ölçüme göre):**
+1. Orman ağaçları (`js/dunya.js` + `js/agac.js`): Bolu ve Karadeniz'de ≈640 ağaç, ağaç başına ≈800 üçgen, karede 340 bin üçgen ve gölgede bir o kadar. Parçalamak için örnekler önce konuma göre sıralanmalı (rastgele dağıtılıyor) ve gövde→tepe eşlemesi (`userData.kol`) korunmalı; bu yüzden bu tura alınmadı.
+2. Draw call: tır (≈320 parça) ve dorse/yük (≈340 parça) karede ≈250 çağrı. Aynı malzemeli sabit parçaların birleştirilmesi; dönen teker, lamba ve kapılar ayrı kalmalı.
+3. Telefonda gerçek FPS ölçümü (TestFlight derlemesi).

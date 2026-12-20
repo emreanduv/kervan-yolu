@@ -3,7 +3,9 @@
    kendi kutusu tek örneğe göre olduğundan frustumCulled=false, yani yolun her yerindeki örnek her karede ve gölge haritasında çiziliyordu.
    PARCA.bol(im): dolu bir InstancedMesh'i örnek sırasıyla (yol sırasıyla kurulmuş olmalı) küçük parçalara böler, her parçanın dünya küresini
    tutar; her çizimden hemen önce (gölge ve dikiz aynası dahil, sahnenin onBeforeRender'ı) kameraya `gor` metreden uzak ya da görüş dışında
-   kalan parça gizlenir. Konum, sayı, gölge ve userData aynı kalır; zemineOturt ve kenarSerbest parçaları ayrı ağ olarak görür.
+   kalan parça çizilmez. Gizleme visible ile değil katmanla (layers) yapılır: çarpışma (katiDunyaVar, kdGorunur) ve kamera örtüsü gibi kurallar
+   visible'a baktığı için uzaktaki ya da görüş dışındaki katı nesne katı kalır, başka kuralın gizlediği nesneye dokunulmaz.
+   Konum, sayı, gölge ve userData aynı kalır; zemineOturt ve kenarSerbest parçaları ayrı ağ olarak görür.
    Yeni bölge kurulurken liste boşalır. Denetim: araclar/testler/parca-denetimi.py */
 (function(){
 'use strict';
@@ -12,7 +14,8 @@ const _fr=new THREE.Frustum(),_pm=new THREE.Matrix4(),_ks=new THREE.Sphere(),_M=
 function guncelle(cam){if(!L.length||!cam)return;cam.updateMatrixWorld();_pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_fr.setFromProjectionMatrix(_pm);
  const cx=cam.position.x,cz=cam.position.z;
  for(const q of L){const dx=q.x-cx,dz=q.z-cz,g=q.gor+q.r;let on=dx*dx+dz*dz<g*g;if(on){_ks.center.set(q.x,q.y,q.z);_ks.radius=q.r+q.pay;on=_fr.intersectsSphere(_ks)}
-  q.m.visible=on&&(!q.kosul||q.kosul())}}
+  /* visible değil katman: çarpışma (katiDunyaVar → kdGorunur) ve başka kuralların gizlemesi visible'a bakar, çizim ve gölge katmana */
+  q.m.layers.mask=on&&(!q.kosul||q.kosul())?q.mask:0}}
 /* im: dolu InstancedMesh (parent'a eklenmiş). opt.n: parça başına örnek, opt.gor: görüş mesafesi (m), opt.pay: gölge payı (m), opt.kosul: ek görünürlük */
 function bol(im,opt){opt=opt||{};const par=im.parent;if(!par||!im.count)return[im];const n=opt.n||96,c=im.count;
  im.updateMatrixWorld(true);if(!im.geometry.boundingSphere)im.geometry.computeBoundingSphere();const gs=im.geometry.boundingSphere,gr=gs.radius;
@@ -26,7 +29,7 @@ function bol(im,opt){opt=opt||{};const par=im.parent;if(!par||!im.count)return[i
   m.castShadow=im.castShadow;m.receiveShadow=im.receiveShadow;m.renderOrder=im.renderOrder;m.frustumCulled=false;m.userData=Object.assign({},im.userData,{parca:1});
   m.position.copy(im.position);m.quaternion.copy(im.quaternion);m.scale.copy(im.scale);par.add(m);out.push(m);
   if(x0>x1){x0=x1=y0=y1=z0=z1=0}/* bütün örnekler gizli: küre boş yerde, zararsız */
-  L.push({m,x:(x0+x1)/2,y:(y0+y1)/2,z:(z0+z1)/2,r:Math.hypot(x1-x0,y1-y0,z1-z0)/2+gr*Math.max(1,sc),gor:opt.gor||500,pay:opt.pay==null?6:opt.pay,kosul:opt.kosul||null})}
+  L.push({m,mask:m.layers.mask||1,x:(x0+x1)/2,y:(y0+y1)/2,z:(z0+z1)/2,r:Math.hypot(x1-x0,y1-y0,z1-z0)/2+gr*Math.max(1,sc),gor:opt.gor||500,pay:opt.pay==null?6:opt.pay,kosul:opt.kosul||null})}
  par.remove(im);return out}
 window.PARCA={bol,liste:()=>L,guncelle};
 {const _br=buildRegion;buildRegion=function(r){L=[];return _br(r)}}
