@@ -178,12 +178,16 @@ function manBasla(){const v=truck.v;G.manT=0;if(G.deadline)G.deadline+=10;G.manX
 // ---------- montaj ve türbin ilerlemesi ----------
 function mtKayit(){SAVE.mont=SAVE.mont||{};return SAVE.mont[REG]=SAVE.mont[REG]||{k:0,n:0,b:0}}
 function montajUygun(t){const m=mtKayit();const hub=m.h||m.b>0;if(t==='kule')return m.k<4;if(t==='nasel')return m.k>=4&&!m.n;if(t==='hub')return m.n&&!hub;if(t==='kanat')return m.n&&hub&&m.b<3;if(t==='ankraj')return !m.a;return false}
+/* Nasel ve göbek gövdesi: Blender modeli (js/nasel-model.js) hazırsa o, değilse eski kutu/silindir; model gelince kutu gizlenir.
+   Kuledeki nasel 'kurulu' kurulur (mavi taşıma kapağı sökülmüş). Model ortası y=2,15'te, kutu ortası 0'da. Göbek kabuğunun kanat yuvaları z=-0,45'te; kanatlar göbekte z=-1'de. */
+function naselGovde(par,z,montaj){const yedek=()=>rbox(3.9,3.9,10.4,.6,MAT.turb,0,0,z,par);if(window.NASELM){NASELM.nasel(par,0,-2.15,z,!montaj,yedek);return}yedek()}
+function gobekGovde(hub){const yedek=()=>{const hb=addCyl(1.6,2.2,3.4,20,MAT.turb,0,0,0,hub);hb.rotation.x=Math.PI/2;return hb};if(window.NASELM){NASELM.burun(hub,0,0,-.55,yedek);return}yedek()}
 let KULE=null;
 function kuleKur(){KULE=null;ISTIF.length=0;try{const s=world.site;if(!s)return;const ap=RS[NS-40];let ax=ap.x-SITE.x,az=ap.z-SITE.z;const al=Math.hypot(ax,az);ax/=al;az/=al;const px=-az,pz=ax;
  const u=-46,w=-10;const x=SITE.x+u*ax+w*px,z=SITE.z+u*az+w*pz;const g=new THREE.Group();g.position.set(x,SITE_Y,z);scene.add(g);WOBJ.push(g);
  const seg=[];for(let k=0;k<4;k++){const r0=2.3-k*.22,r1=2.3-(k+1)*.22;const m=addCyl(r1,r0,22,24,MAT.turb,0,25+k*22+11,0,g);m.visible=false;seg.push(m);const fl=addCyl(r1+.08,r1+.08,.3,24,MAT.flange,0,25+(k+1)*22,0,g);fl.visible=false;m.userData.fl=fl}
- const top=25+4*22;const nac=new THREE.Group();nac.position.set(0,top+2,0);g.add(nac);rbox(3.9,3.9,10.4,.6,MAT.turb,0,0,1.5,nac);nac.visible=false;
- const hub=new THREE.Group();hub.position.set(0,top+2,-4.6);g.add(hub);const hb=addCyl(1.6,2.2,3.4,20,MAT.turb,0,0,0,hub);hb.rotation.x=Math.PI/2;hub.visible=false;
+ const top=25+4*22;const nac=new THREE.Group();nac.position.set(0,top+2,0);g.add(nac);naselGovde(nac,1.5);nac.visible=false;
+ const hub=new THREE.Group();hub.position.set(0,top+2,-4.6);g.add(hub);gobekGovde(hub);hub.visible=false;
  const bls=[];const bg=bladeGeom(56);for(let k=0;k<3;k++){const b=new THREE.Mesh(bg,MAT.turb);b.rotation.z=k*Math.PI*2/3;b.position.z=-1;hub.add(b);b.visible=false;bls.push(b)}
  // bir sonraki türbinin temel çukuru: ankraj kafesi buraya iner, sonra beton dökülmüş temel ve ankraj civataları görünür
  const tg=new THREE.Group();{const tx=x-px*44-ax*14,tz=z-pz*44-az*14;/* yamaçta çukur ağzı en alçak kenara oturur (yamaca gömülür, yukarı taşmaz; vinç yükü ağzına değmez) */let ym=getH(tx,tz);for(let k=0;k<12;k++){const a=k/12*Math.PI*2;ym=Math.min(ym,getH(tx+Math.cos(a)*10,tz+Math.sin(a)*10))}tg.position.set(tx,ym-.15,tz)};scene.add(tg);WOBJ.push(tg);
@@ -209,7 +213,7 @@ function montajBasla(tip,bitti,ind){if(!KULE){bitti();return}const m=mtKayit();p
  const srcK={kasa:'raf',yedek:'raf'}[tip]||tip,src=CARGO[srcK];const gizle=src&&src.visible&&!['kasa','yedek'].includes(tip);
  const govde=()=>{if(ind&&src&&src.visible){// tırın üstündeki yükün kendisi kaldırılır
    const c=src.clone(true);c.position.set(0,0,0);c.rotation.set(0,0,0);c.scale.copy(src.scale);c.traverse(o=>{o.visible=true});parca.add(c);src.updateWorldMatrix(true,false);const q=new THREE.Quaternion();src.getWorldQuaternion(q);parca.quaternion.copy(q);parca.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(c),cc=b.getCenter(new THREE.Vector3());parca.worldToLocal(cc);c.position.sub(cc);return}
-  if(tip==='kule'){const c=addCyl(2.1,2.3,22,24,MAT.turb,0,0,0,parca);if(ind)c.rotation.z=Math.PI/2}else if(tip==='nasel')rbox(3.9,3.9,10.4,.6,MAT.turb,0,0,0,parca);else if(tip==='kanat'){const b=new THREE.Mesh(bladeGeom(56),MAT.turb);b.rotation.x=Math.PI/2;if(ind)b.rotation.set(0,0,Math.PI/2);parca.add(b)}
+  if(tip==='kule'){const c=addCyl(2.1,2.3,22,24,MAT.turb,0,0,0,parca);if(ind)c.rotation.z=Math.PI/2}else if(tip==='nasel')naselGovde(parca,0,true);else if(tip==='kanat'){const b=new THREE.Mesh(bladeGeom(56),MAT.turb);b.rotation.x=Math.PI/2;if(ind)b.rotation.set(0,0,Math.PI/2);parca.add(b)}
   else{const src=CARGO[{kasa:'raf',yedek:'raf'}[tip]||tip];if(src){const c=src.clone(true);c.position.set(0,0,0);c.rotation.set(0,0,0);c.traverse(o=>{o.visible=true});parca.add(c)}else rbox(2.4,2.4,6,.1,P('#8a6b3c'),0,1.2,0,parca)}};govde();
  const KP=KULE.g.position;const ax=KP.x-SITE.x,az=KP.z-SITE.z;const al=Math.hypot(ax,az)||1;
  if(ind){const n=ISTIF.length%4;hedef.set(KP.x+(-az/al)*(34+n*7)+(ax/al)*14,KP.y+1.2,KP.z+(ax/al)*(34+n*7)+(az/al)*14)}
@@ -290,8 +294,8 @@ function sfYerler(){const K=KULE.g.position,F=sfCerceve();const yol=[];for(let i
  return out}
 function sfTurbin(root,x,z,rot){const g=new THREE.Group();const y=getH(x,z);g.position.set(x,y-.2,z);root.add(g);
  addCyl(4.2,4.4,1.2,24,MAT.concrete,0,.6,0,g);addCyl(2.3,2.5,25,24,MAT.turb,0,13,0,g);for(let k=0;k<4;k++){const r0=2.3-k*.22,r1=2.3-(k+1)*.22;addCyl(r1,r0,22,24,MAT.turb,0,25+k*22+11,0,g)}
- const top=25+4*22;const nac=new THREE.Group();nac.position.set(0,top+2,0);nac.rotation.y=rot;g.add(nac);rbox(3.9,3.9,10.4,.6,MAT.turb,0,0,1.5,nac);
- const hub=new THREE.Group();hub.position.set(0,0,-4.6);nac.add(hub);const hb=addCyl(1.6,2.2,3.4,20,MAT.turb,0,0,0,hub);hb.rotation.x=Math.PI/2;const bg=bladeGeom(56);for(let k=0;k<3;k++){const b=new THREE.Mesh(bg,MAT.turb);b.rotation.z=k*Math.PI*2/3;b.position.z=-1;hub.add(b)}
+ const top=25+4*22;const nac=new THREE.Group();nac.position.set(0,top+2,0);nac.rotation.y=rot;g.add(nac);naselGovde(nac,1.5);
+ const hub=new THREE.Group();hub.position.set(0,0,-4.6);nac.add(hub);gobekGovde(hub);const bg=bladeGeom(56);for(let k=0;k<3;k++){const b=new THREE.Mesh(bg,MAT.turb);b.rotation.z=k*Math.PI*2/3;b.position.z=-1;hub.add(b)}
  hub.rotation.z=Math.random()*6;return hub}
 function sfZemin(root,x,z,w,h,ry,mat){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.rotation.set(-Math.PI/2,0,ry);m.position.set(x,getH(x,z),z);root.add(m);m.updateMatrixWorld(true);try{zemineSer(m,.06)}catch(e){}m.receiveShadow=true;m.userData.gecirgen=true;return m}
 function sfLevha(){const m=mtKayit(),n=sfToplam(m);const ad=(RES&&RES[REG]&&RES[REG][L])||'RES';return ctex(512,320,(q,w,h)=>{q.fillStyle='#f4f2ea';q.fillRect(0,0,w,h);q.fillStyle=m.kabul?'#14532d':'#8a5a10';q.fillRect(0,0,w,86);
