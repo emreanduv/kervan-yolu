@@ -65,3 +65,29 @@ Toplam (9 bölge): 6934 bin → 3945 bin üçgen (%43 az). Aynı kamerayla önce
 - Asıl ağ hiç çizilmeden yerinde kalır; çarpışma kaydındaki görünürlük zinciri değişmez.
 - Gövde katı kalır (test edildi).
 - `window.PARCA` adı, `dunya.js` ve `firma.js`'teki yerel `PARCA` ile karışmasın diye `PARCACIZ` oldu.
+
+**Ölçüm (güncel main fe497fa ile bu dal, 390×844, bölge başına 10 sn serbest sürüş):**
+
+| Bölge | Karede üçgen | Azalma | Draw call |
+|---|---|---|---|
+| Trakya | 715 bin → 257 bin | %64 | 586 → 541 |
+| Marmara | 444 bin → 222 bin | %50 | 559 → 562 |
+| Ege | 635 bin → 252 bin | %60 | 953 → 863 |
+| Çanakkale | 414 bin → 192 bin | %54 | 695 → 694 |
+| Karadeniz | 931 bin → 359 bin | %61 | 672 → 683 |
+| Sivas | 1043 bin → 303 bin | %71 | 1288 → 1327 |
+| Kapadokya | 972 bin → 287 bin | %70 | 497 → 510 |
+| Hatay | 717 bin → 418 bin | %42 | 572 → 574 |
+| Bolu | 1054 bin → 271 bin | %74 | 573 → 578 |
+
+Toplam: 6.92 milyon → 2.56 milyon üçgen (%63 az). Kare süresi bu koşuda yazılmadı: aynı anda arka planda rampa denetimi çalışıyordu.
+
+**Görsel:** Aynı karede, yeni sistemle ve parçalama/LOD kapalıyken çizildi. Fark Karadeniz'de 412, Bolu'da 230 piksel (%0,1). Ufuktaki dağların önce/sonra görüntüde farklı çıkması kare hızındandı: sis ve ufuk kare kare açılıyor. 12 saniye beklenince fark 204 piksel.
+
+**Denetimler:**
+- parca-denetimi: 14 madde ✓.
+- kati, kenar, yol-engel, zemin: 0 hata ✓.
+- Tanımsız isim: 157 betik, 0 sorun ✓.
+- Türkçe yazı ✓.
+
+**Rampa denetimi (bu PR'dan bağımsız, önceden var olan hata):** Karadeniz yükleme kanat ve Bolu dönüş kanat seferinde test çöküyor (`t.updateWorldMatrix is not a function`). Sebep: `collides(..., hepsi)` eski engel haritasında (`hitObs`) çarpışma bulunca kümeye nesne yerine `true` koyuyor, testin teşhis satırı da onu nesne sanıyor. Eski main (61b8f74) iki bölgede de aynı seferde aynı hatayla düşüyor. hitObs görünürlüğe bakmadığı için parçalama onu etkileyemez. Ayrı iş: kanat seferinde hitObs çarpışmasının kendisi ve testin teşhis satırı.
