@@ -59,13 +59,27 @@ async def main():
       for(const q of L){if(!q.lod||!q.m.layers.mask)continue;const d=Math.hypot(q.x-c.x,q.z-c.z);if(d-q.r>q.lod.m+5){q.m.geometry===q.lod.geo?uzakLod++:uzakTam++}if(d+q.r<q.lod.m-5&&q.m.geometry===q.lod.geo)yakinLod++}
       /* gövde katılığı: bir gövde parçası çizilirken ve çizilmezken katiDunyaVar aynı */const G=L.filter(q=>q.m.geometry.type==='CylinderGeometry');let gv=null;
       const M=new THREE.Matrix4(),v=new THREE.Vector3();outer:for(const q of G)for(let k=0;k<q.m.count;k++){q.m.getMatrixAt(k,M);if(Math.abs(M.determinant())<1e-6)continue;v.setFromMatrixPosition(M);if(katiDunyaVar(v.x,v.y,v.z)){gv=q;break outer}}
-      let k1=null,k2=null,ciz2=null;if(gv){const cam=camera.clone();cam.position.set(v.x+6000,v.y+30,v.z+6000);cam.updateMatrixWorld();PARCACIZ.guncelle(cam);ciz2=!!gv.m.layers.mask;k2=!!katiDunyaVar(v.x,v.y,v.z);k1=true;PARCACIZ.guncelle(camera)}
+      let k1=null,k2=null,ciz2=null,ciz1=null;if(gv){const cam=camera.clone();cam.position.set(v.x,v.y+30,v.z+40);cam.lookAt(v);cam.updateMatrixWorld();PARCACIZ.guncelle(cam);ciz1=!!gv.m.layers.mask;k1=!!katiDunyaVar(v.x,v.y,v.z);cam.position.set(v.x+6000,v.y+30,v.z+6000);cam.updateMatrixWorld();PARCACIZ.guncelle(cam);ciz2=!!gv.m.layers.mask;k2=!!katiDunyaVar(v.x,v.y,v.z);PARCACIZ.guncelle(camera)}
       let tri=0;renderer.info.autoReset=false;renderer.info.reset();renderer.render(scene,camera);tri=renderer.info.render.triangles;renderer.info.autoReset=true;
-      return {parca:L.length,top,asil,asilN,asilCiz,uzakLod,uzakTam,yakinLod,k1,k2,ciz2,tri}}""")
+      return {parca:L.length,top,asil,asilN,asilCiz,uzakLod,uzakTam,yakinLod,k1,k2,ciz1,ciz2,tri}}""")
     yaz('Bolu ormanı parçalandı, ağaç sayısı korunur',o['parca']>20 and o['top']==o['asilN'] and o['asilCiz']==0,o)
     yaz('uzakta az üçgenli tepe, yakında tam',o['uzakLod']>0 and o['uzakTam']==0 and o['yakinLod']==0)
-    yaz('çizilmeyen gövde katı kalır (katiDunyaVar)',o['k1'] is True and o['ciz2'] is False and o['k2'] is True)
+    yaz('çizilmeyen gövde katı kalır (katiDunyaVar)',o['ciz1'] is True and o['k1'] is True and o['ciz2'] is False and o['k2'] is True,{k:o[k] for k in ('ciz1','k1','ciz2','k2')})
     yaz('Bolu karede üçgen < 400 bin',o['tri']<400000,o['tri'])
+    d=await pg.evaluate("""()=>{/* merkezi kayık geometri, örnek 90° döndürülmüş: küre gerçek yere oturmalı */
+      const g=new THREE.BoxGeometry(2,2,2);g.translate(20,0,0);const im=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial(),1);
+      const M=new THREE.Matrix4().makeRotationY(Math.PI/2).setPosition(0,0,0);im.setMatrixAt(0,M);scene.add(im);const[m]=PARCACIZ.bol(im,{gor:500});
+      const q=PARCACIZ.liste().find(x=>x.m===m);const ok=Math.hypot(q.x-0,q.z-(-20))<0.01;scene.remove(m);return {ok,x:q.x,z:q.z}}""")
+    yaz('döndürülmüş örneğin küresi gerçek yerinde',d['ok'],d)
+    s2=await pg.evaluate("""()=>{/* güneş alçak: görüş dışında kalan ama gölgesi görünen yere düşen ağaç parçası çizilir (gölge geçişi) */
+      const Lq=PARCACIZ.liste().filter(q=>q.m.castShadow&&q.h>4);if(!Lq.length||!renderer.shadowMap.enabled)return null;const q=Lq[0];
+      const sp=sun.position.clone(),tp=sun.target.position.clone();
+      sun.target.position.set(q.x,q.y,q.z);sun.position.set(q.x+300,q.y+60,q.z);sun.target.updateMatrixWorld();
+      const cam=camera.clone();/* kamera, gölgenin düştüğü yere (güneşin karşısı) bakar; ağaç kadraj dışında */
+      const gx=q.x-(q.r+40),gz=q.z;cam.position.set(gx-30,q.y+25,gz);cam.lookAt(gx-60,q.y,gz);cam.updateMatrixWorld();
+      PARCACIZ.guncelle(cam);const on=!!q.m.layers.mask;sun.position.copy(sp);sun.target.position.copy(tp);sun.target.updateMatrixWorld();PARCACIZ.guncelle(camera);return {on,h:q.h,r:q.r}}""")
+    if s2 is None: print('BİLGİ gölge açık değil, gölge payı denetimi atlandı')
+    else: yaz('alçak güneşte gölgesi görünen parça çizilir',s2['on'],s2)
     yaz('Bolu sayfa hatası yok',not errs,errs[:2]);await pg.close()
     await b.close()
   print('HATA',HATA);sys.exit(1 if HATA else 0)
