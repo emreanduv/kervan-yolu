@@ -135,7 +135,12 @@ window.agacParca=function(){try{resKur()}catch(e){console.log('res',e)}const N0=
      else LY.push({x,h,z,s:sc,r:rnd()*6,col:new THREE.Color().setHSL(.24+rnd()*.07,.3,.76+rnd()*.16)})}}
    if(LY.length&&AGAC.var('yaprak')){const k=AGAC.kur('yaprak',LY);if(k){k.frustumCulled=false;k.userData.orman=1;g.add(k)}}
    if(LC.length&&AGAC.var('cam')){const k=AGAC.kur('cam',LC);if(k){k.traverse(o=>{o.frustumCulled=false;o.userData.orman=1});g.add(k)}}}}
+  /* parça parça çizim (js/parca.js, 21 Aralık 2026): karlı bölgede tepe ağaç başına 800 üçgen ve görünen dilimlerdeki her ağaç, arkadakiler dahil,
+     gölgesiyle çiziliyordu. Konuma göre gruplanır; görüş dışı ve sisin ötesi çizilmez, 180 m'den uzakta az üçgenli tepe. Bölme kuruluştaki bütün
+     geçişlerden (zemineOturt, kenarSerbest, katiDunyaKur) sonra yapılır. */
+  if(window.PARCACIZ){const LD=agacLod();for(const[m,lg2]of[[crown,LD.p],[crown2,LD.l],[trunk,null]])if(m.count)PARCACIZ.sonra(m,{sirala:true,hucre:220,n:160,gor:'sis',pay:lg2?15:8,lod:lg2?{geo:lg2,m:180}:null})}
   scene.add(g);PARCA.push({i0,i1,g})}};
+let _agacLod=null;function agacLod(){if(!_agacLod){const az=f=>{try{const g=f(true);return g&&g.attributes&&g.attributes.position?g:null}catch(e){return null}};_agacLod={p:az(pineGeo),l:az(leafGeo)}}return _agacLod}
 const ORMAN_PAY={karadeniz:1,bolu:.9,canakkale:.75,marmara:.6,hatay:.55,ege:.45,trakya:.25,sivas:.2,kapadokya:.12},ORMAN_CAM={karadeniz:.55,bolu:.6,canakkale:.65,marmara:.35,hatay:.5,ege:.55,trakya:.15,sivas:.6,kapadokya:.4};
 function bolgeAdi(){const R=RG();for(const a in REGIONS)if(REGIONS[a]===R)return a;return ''}
 function ormanPay(){const k=bolgeAdi();return ORMAN_PAY[k]!=null?ORMAN_PAY[k]:.4}

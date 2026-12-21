@@ -54,3 +54,14 @@ Toplam (9 bölge): 6934 bin → 3945 bin üçgen (%43 az). Aynı kamerayla önce
 1. Orman ağaçları (`js/dunya.js` + `js/agac.js`): Bolu ve Karadeniz'de ≈640 ağaç, ağaç başına ≈800 üçgen, karede 340 bin üçgen ve gölgede bir o kadar. Parçalamak için örnekler önce konuma göre sıralanmalı (rastgele dağıtılıyor) ve gövde→tepe eşlemesi (`userData.kol`) korunmalı; bu yüzden bu tura alınmadı.
 2. Draw call: tır (≈320 parça) ve dorse/yük (≈340 parça) karede ≈250 çağrı. Aynı malzemeli sabit parçaların birleştirilmesi; dönen teker, lamba ve kapılar ayrı kalmalı.
 3. Telefonda gerçek FPS ölçümü (TestFlight derlemesi).
+
+## 21 Aralık 2026: orman ağaçları (Claude, aynı dal)
+
+**Bulgu:** Bolu, Karadeniz ve Sivas gibi karlı bölgelerde kart ağaçlar (`js/agac.js`) yerine eski geometrik ağaçlar kullanılıyor. Yapraklı tepe ağaç başına 800 üçgen. `dunya.js`'in dilim sistemi (`parcaAdim`) tıra 1,5 km'den uzak dilimleri zaten gizliyordu. Ama görünen dilimlerdeki ~640 ağacın hepsi, kameranın arkasındakiler dahil, gölgesiyle çiziliyordu.
+
+**Düzeltme:**
+- `PARCACIZ.sonra()`: ağaçları bölge kuruluşundaki bütün geçişlerden (zemineOturt, kenarSerbest, katiDunyaKur) sonra, ilk çizimde konuma göre 220 m'lik hücrelere ayırır. Görüş dışı ve sisin ötesi çizilmez.
+- 180 m'den uzakta tepeler aynı yöntemle (`leafGeo(true)`, `pineGeo(true)`; aynı gölge rengi) kurulmuş, yaklaşık 4 kat az üçgenli modelle çizilir.
+- Asıl ağ hiç çizilmeden yerinde kalır; çarpışma kaydındaki görünürlük zinciri değişmez.
+- Gövde katı kalır (test edildi).
+- `window.PARCA` adı, `dunya.js` ve `firma.js`'teki yerel `PARCA` ile karışmasın diye `PARCACIZ` oldu.

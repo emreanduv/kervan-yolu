@@ -33,7 +33,7 @@ function dikmeler(){const n=Math.ceil(NS/4)*2+4;const gov=new THREE.InstancedMes
    /* +s yanında trafik artan i yönünde gider: kırmızı yüz (yerel -z) gelen trafiğe, yani -t'ye bakar */dm.position.set(x,getH(x,z),z);dm.rotation.set(0,Math.atan2(tx,tz)+(s>0?0:Math.PI),0);dm.updateMatrix();
    gov.setMatrixAt(c,dm.matrix);rk.setMatrixAt(c,dm.matrix);rb.setMatrixAt(c,dm.matrix);c++}}
  gov.castShadow=true;for(const m of[gov,rk,rb]){m.count=c;if(m===gov)m.userData.ince=1;m.userData.gecirgen=1;m.userData.yolKenari=1;m.frustumCulled=false;m.instanceMatrix.needsUpdate=true;scene.add(m);
-  /* parça parça çizim (js/parca.js): uzaktaki dikme çizilmez */for(const p of(window.PARCA?PARCA.bol(m,{gor:500}):[m]))KUR.push(p)}return c}
+  /* parça parça çizim (js/parca.js): uzaktaki dikme çizilmez */for(const p of(window.PARCACIZ?PARCACIZ.bol(m,{gor:500}):[m]))KUR.push(p)}return c}
 /* eski kutu dikmeleri (buildRegion içinde kurulan .18×1×.18 kutu + turuncu küp) sahneden kalkar */
 function eskiDikmeKaldir(){const sil=[];scene.traverse(o=>{if(!o.isInstancedMesh||!o.geometry||!o.geometry.parameters)return;const q=o.geometry.parameters;
  if((q.width===.18&&q.height===1&&q.depth===.18&&o.userData.ince)||(q.width===.2&&q.height===.14&&q.depth===.2&&o.material&&o.material.isMeshBasicMaterial))sil.push(o)});for(const o of sil)o.parent.remove(o);return sil.length}
@@ -72,7 +72,7 @@ function lambalar(){if(typeof KENT==='undefined'||!KENT)return 0;
  mD.castShadow=mK.castShadow=true;LAMBA={IM,PM,yan:false};const L0=LAMBA;
  for(const m of[mD,mK,mB,mI,mP]){m.count=k;if(m===mD)m.userData.ince=1;m.userData.gecirgen=1;m.userData.yolKenari=1;m.frustumCulled=false;m.instanceMatrix.needsUpdate=true;scene.add(m);
   /* parça parça çizim (js/parca.js); ışık havuzu yalnız akşam ve gece */const kosul=m===mP?()=>L0.yan:null;if(m===mP)m.visible=false;
-  for(const p of(window.PARCA?PARCA.bol(m,{gor:700,n:32,pay:25,kosul}):[m]))KUR.push(p)}
+  for(const p of(window.PARCACIZ?PARCACIZ.bol(m,{gor:700,n:32,pay:25,kosul}):[m]))KUR.push(p)}
  todUygula();return k}
 function todUygula(){if(!LAMBA)return;const t=typeof CUR_TOD!=='undefined'?CUR_TOD:'ogle',yan=t==='gece'||t==='aksam';LAMBA.IM.color.setHex(yan?0xfff1c8:0x4a4d50);LAMBA.yan=yan;LAMBA.PM.opacity=t==='gece'?1:.55;
  /* PARCA yoksa (eski yol) havuzlar doğrudan */for(const o of KUR)if(o.material===LAMBA.PM&&!o.userData.parca)o.visible=yan}
