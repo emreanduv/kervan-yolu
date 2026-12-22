@@ -101,7 +101,7 @@ const _v=new THREE.Vector3(),_q=new THREE.Quaternion();
 // dış kabinin üst gövdesi (tavan kutusu, rüzgârlık) kabin içinde tavanın altına sarkıyordu: kabin içindeyken gizlenir
 let UST=null;
 function ustGovde(){UST=[];truck.g.updateMatrixWorld();const inv=new THREE.Matrix4().copy(truck.g.matrixWorld).invert(),B=new THREE.Box3();
- truck.g.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p!==truck.g){if(p===truck.cab.g)return;p=p.parent}B.setFromObject(o).applyMatrix4(inv);if(B.min.y>3.6&&B.max.x<1.45&&B.min.x>-1.45&&B.min.z>-5.6&&B.max.z<-2.4)UST.push(o)})}
+ truck.g.traverse(o=>{if(!o.isMesh||o.userData.birlesik)return;/* birleşik ağ asıl parçaları izler (js/birlestir.js) */let p=o;while(p&&p!==truck.g){if(p===truck.cab.g)return;p=p.parent}B.setFromObject(o).applyMatrix4(inv);if(B.min.y>3.6&&B.max.x<1.45&&B.min.x>-1.45&&B.min.z>-5.6&&B.max.z<-2.4)UST.push(o)})}
 function aynaAdim(){if(!AYNA||!truck)return;const ic=truck.cab&&truck.cab.g&&truck.cab.g.visible&&truck.g.visible;
  if(!UST)ustGovde();for(const o of UST){if(ic){if(o.userData.kabinGizli==null){o.userData.kabinGizli=o.visible;o.visible=false}}else if(o.userData.kabinGizli!=null){o.visible=o.userData.kabinGizli;o.userData.kabinGizli=null}}
  for(const r of AYNA.R){const m=ic?r.tex:r.gok;if(r.ana.mat.map!==m){r.ana.mat.map=m;r.gen.mat.map=m;r.ana.mat.needsUpdate=r.gen.mat.needsUpdate=true}}
