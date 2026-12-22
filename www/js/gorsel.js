@@ -87,11 +87,11 @@ function golgele(g,y0,y1,merkez,R){const p=g.attributes.position,n=p.count,col=n
   const v=.42+.38*h+.28*dis+(Math.sin(x*7.1+z*5.3)*.5+.5)*.08;col[i*3]=col[i*3+1]=col[i*3+2]=Math.min(1.12,v)}
  g.setAttribute('color',new THREE.BufferAttribute(col,3));return g}
 function bozuk(g,k,f){const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const d=1+(Math.sin(x*f+y*2.3)+Math.cos(z*f*1.3+x*.7)+Math.sin(y*f*1.7))*k;p.setXYZ(i,x*d,y*d,z*d)}g.computeVertexNormals();return g}
-window.leafGeo=function(){const parca=[];const R=[[0,0,0,1.9],[1.35,-.35,.45,1.35],[-1.2,-.25,-.55,1.4],[.25,1.15,-.25,1.3],[-.45,-.55,1.2,1.3],[.9,.55,-1.0,1.15],[-1.0,.75,.6,1.1],[.5,-.9,-1.1,1.0],[1.2,.9,.8,.95],[-.2,1.75,.4,.85]];
- for(const[x,y,z,r]of R){const g=bozuk(new THREE.IcosahedronGeometry(r,1),.07,3.1);g.translate(x,y,z);parca.push(g)}
+/* az: uzak görünüm (js/parca.js LOD) için aynı biçim, aynı gölge rengi, ≈4 kat az üçgen */window.leafGeo=function(az){const parca=[];const R=[[0,0,0,1.9],[1.35,-.35,.45,1.35],[-1.2,-.25,-.55,1.4],[.25,1.15,-.25,1.3],[-.45,-.55,1.2,1.3],[.9,.55,-1.0,1.15],[-1.0,.75,.6,1.1],[.5,-.9,-1.1,1.0],[1.2,.9,.8,.95],[-.2,1.75,.4,.85]];
+ for(const[x,y,z,r]of R){const g=bozuk(new THREE.IcosahedronGeometry(r,az?0:1),.07,3.1);g.translate(x,y,z);parca.push(g)}
  return golgele(mergeGeos(parca),-1.9,2.6,{x:0,y:.4,z:0},2.6)};
-window.pineGeo=function(){const parca=[];const kat=[[2.4,2.2,-2.0],[2.05,2.0,-.7],[1.7,1.9,.5],[1.3,1.8,1.6],[.85,1.7,2.6]];
- for(const[r,h,y]of kat){const g=new THREE.ConeGeometry(r,h,14,2,true);const p=g.attributes.position;
+window.pineGeo=function(az){const parca=[];const kat=[[2.4,2.2,-2.0],[2.05,2.0,-.7],[1.7,1.9,.5],[1.3,1.8,1.6],[.85,1.7,2.6]];
+ for(const[r,h,y]of kat){const g=new THREE.ConeGeometry(r,h,az?7:14,az?1:2,true);const p=g.attributes.position;
   for(let i=0;i<p.count;i++){const x=p.getX(i),yy=p.getY(i),z=p.getZ(i);if(yy<-h/2+.01){const a=Math.atan2(z,x);const dis=1+.18*Math.sin(a*7+r*3)+.08*Math.sin(a*13);p.setXYZ(i,x*dis,yy-.12*Math.abs(Math.sin(a*7)),z*dis)}}
   g.computeVertexNormals();g.translate(0,y,0);parca.push(g)}
  return golgele(mergeGeos(parca),-3.1,3.5,{x:0,y:-.2,z:0},3.2)};
