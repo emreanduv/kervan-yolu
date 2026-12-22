@@ -1791,7 +1791,7 @@ function freeLogic(){const v=truck.v,sp=Math.abs(v.speed),f=G.fr;if(G.otoYuk&&f)
   else setAct(T('fdrop'),()=>{G.bl=G.blT=0;CARGO.kanat.rotation.x=0;const pts=150+Math.round(ROADLEN/20);G.bonus=(G.bonus||0)+pts;for(const k in CARGO)CARGO[k].visible=false;crates.forEach(c=>{scene.add(c);c.visible=false});world.straps.forEach(s=>s.visible=false);
    setAct(null);toast(T('ft_done').replace('{p}',pts),'#8ff0a4',2.2);blip(523,784,.3);G.job={type:'free'};G.fj++;const gg=G;setTimeout(()=>{if(mode==='free'&&G===gg&&!G.fr){freeJob();toast(T('fnext'),'#ffe08a',1.6)}},1600);G.fr=null})}
  else bladeAct()}
-function freePortExit(t){if(t==='donus'||t==='free')return;const fake={fee:0,type:t,reg:REG};G.costs=jobCosts(fake);G.freeDocs=true;G.docs=false;G.gumruk=!(IMPORT.includes(t)||t==='konteyner');G.pst=G.gumruk?'kapiBekle':'gumruk';G.gateOk=false;if(!G.gumruk)toast(T('t_gumrukF'),'#bfe4ff',3)}
+function freePortExit(t){if(t==='donus'||t==='free')return;const fake={fee:0,type:t,reg:REG};G.costs=jobCosts(fake);G.freeDocs=true;G.docs=true;G.gumruk=!(IMPORT.includes(t)||t==='konteyner');G.pst=G.gumruk?'kapiBekle':'gumruk';G.gateOk=false;if(!G.gumruk)toast(T('t_gumrukF'),'#bfe4ff',3)}
 function doStrapFree(){const t=G.job.type;const sc=STRAP_SC[t]||[1,1];world.straps.forEach((s,i)=>{s.scale.set(sc[0],sc[1],1);s.visible=!(CARGO[t]&&CARGO[t].straps)&&(t!=='kanat'&&t!=='donus'||i!==1)});ownStraps(t)}
 function ownStraps(t){for(const k in CARGO)if(CARGO[k].straps)CARGO[k].straps.visible=k===t}
 // ================= KANAT KALDIRICI (blade lifter) =================
