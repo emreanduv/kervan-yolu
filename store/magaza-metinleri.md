@@ -15,8 +15,8 @@
 | Yön | Dikey ve yatay (kabin içi yatayda) |
 
 ## Google Play
-**Kısa açıklama (TR, ≤80):** Rüzgâr türbini taşı: tır, forklift, drone ile hasar tespiti, 1923 sefer!
-**Short description (EN, ≤80):** Haul wind turbines: truck, forklift, drone inspection, 1923 jobs!
+**Kısa açıklama (TR, ≤80):** Ağır yük tır simülasyonu: rüzgâr türbini kanadı, kule ve nasel taşı
+**Short description (EN, ≤80):** Heavy cargo truck simulator: haul wind turbine blades, towers and nacelles
 **Uzun açıklama:** `appstore-metadata/tr/description.txt` (EN: `appstore-metadata/en-US/description.txt`).
 **Görseller:** simge `play-icon-512.png`, ekran görüntüleri `screenshots/{tr,en}/play/*.png`.
 

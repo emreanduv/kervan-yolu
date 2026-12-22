@@ -1,10 +1,10 @@
-Rüzgâr türbini lojistiği simülasyonu: tırla limandan dağdaki rüzgâr sahasına kule, kanat, nasel ve yedek parça taşı. Sekiz bölge, kanat kaldırıcı, kar zinciri, yan rüzgâr, yağmur ve çamur, kendi nakliye firman, 10 türbinlik RES projesi ve 1923 sefer.
+Ağır yük tır simülasyonu, rüzgâr türbini lojistiği: limandan dağdaki rüzgâr sahasına kule, kanat, nasel ve yedek parça taşı. Sekiz bölge, kanat kaldırıcı, kar zinciri, yan rüzgâr, yağmur ve çamur, kendi nakliye firman, 10 türbinlik RES projesi ve 1923 sefer.
 
 SEFERLER
 • Türbin kanadı: 72 metrelik kanat teleskopik uzayan dorsede, kendi dönen arka boji. Virajları geniş al.
 • Kule segmenti ve 90 tonluk nasel: yokuşta vites ve fren yönetimi, virajdan önce hız kes.
 • Hub, güç aktarma, ankraj kafesi, konteyner: her biri farklı ağırlık, genişlik ve rüzgâr yüzeyi.
-• Kasa seferi: forkliftle SCADA panosunu ve yedek parçaları diz, spanzetle bağla.
+• Kasa seferi: SCADA panosu ve yedek parçalar dorsede, spanzetle bağlı gelir.
 • Acil yedek parça ve boş raf dönüşü.
 
 LİMAN, BELGE VE İZİN
