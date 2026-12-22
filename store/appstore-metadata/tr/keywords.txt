@@ -1,1 +1,1 @@
-rüzgâr türbini,tır,kamyon,simülasyon,lojistik,forklift,drone,yük,sefer,kanat,nakliye,ege,türk,kar
+rüzgâr türbini,kamyon,lojistik,nakliye,dorse,konvoy,sürüş,kanat,taşımacılık,ağır yük,türk,kar,sefer

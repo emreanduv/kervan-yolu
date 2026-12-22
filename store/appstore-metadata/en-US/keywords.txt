@@ -1,1 +1,1 @@
-truck,simulator,wind turbine,logistics,forklift,drone,cargo,trucking,driving,haul,blade,aegean
+wind turbine,logistics,cargo,trucking,driving,haul,blade,trailer,lorry,semi,convoy,transport,euro

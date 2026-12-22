@@ -1,1 +1,1 @@
-Rüzgâr türbini lojistiği
+Ağır yük tır simülasyonu
