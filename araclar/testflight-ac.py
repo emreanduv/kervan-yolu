@@ -44,7 +44,7 @@ if src:
         sd=get(f"/apps/{src[0]['id']}/betaAppReviewDetail")['data']['attributes']
         md=get(f'/apps/{APP}/betaAppReviewDetail')['data']
         at={k:sd.get(k) for k in ('contactFirstName','contactLastName','contactPhone','contactEmail')}
-        at.update({'demoAccountRequired':False,'notes':'Tek kişilik, çevrimdışı tır simülasyonu (rüzgâr türbini lojistiği). Hesap/giriş yok. Sağda GAZ ve FREN pedalları, solda direksiyon okları. İlk 3 sefer ücretsiz.'})
+        at.update({'demoAccountRequired':False,'notes':'Tek kişilik, çevrimdışı tır simülasyonu (rüzgâr türbini lojistiği). Hesap/giriş yok. Sağda GAZ ve FREN pedalları, solda direksiyon okları. İlk 38 sefer ücretsiz.'})
         patch(f"/betaAppReviewDetails/{md['id']}",{'data':{'type':'betaAppReviewDetails','id':md['id'],'attributes':at}})
     except Exception as e: print('iletişim kopyalanamadı:',e)
     try:
