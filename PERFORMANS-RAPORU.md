@@ -91,3 +91,43 @@ Toplam: 6.92 milyon → 2.56 milyon üçgen (%63 az). Kare süresi bu koşuda ya
 - Türkçe yazı ✓.
 
 **Rampa denetimi (bu PR'dan bağımsız, önceden var olan hata):** Karadeniz yükleme kanat ve Bolu dönüş kanat seferinde test çöküyor (`t.updateWorldMatrix is not a function`). Sebep: `collides(..., hepsi)` eski engel haritasında (`hitObs`) çarpışma bulunca kümeye nesne yerine `true` koyuyor, testin teşhis satırı da onu nesne sanıyor. Eski main (61b8f74) iki bölgede de aynı seferde aynı hatayla düşüyor. hitObs görünürlüğe bakmadığı için parçalama onu etkileyemez. Ayrı iş: kanat seferinde hitObs çarpışmasının kendisi ve testin teşhis satırı.
+
+## 22 Aralık 2026: tır ve dorse parça birleştirme (Claude, `claude/tir-cizim-birlestir`)
+
+**Ölçüm (önce):** Blender tır ve dorse modelleri eski kutu gövdenin çoğunu zaten gizlemişti. Görünür parça tırda 66, dorsede 151. Ama tır + dorse karede yine 404 çizim çağrısıydı (gölge geçişi dahil), bütün karenin ≈%41'i. Dorsenin kökünde 48 ayrı yansıtıcı şerit kutusu (iki malzeme), lamba gövdeleri, levhalar; tekerlerin her biri 4–5 ağ.
+
+**Yapılan:** `js/birlestir.js`. Aynı gruptaki, aynı malzemeli sabit parçalar tek ağda çizilir:
+- Asıl parçalar yerinde kalır ve `visible` olarak kalır: çarpışma, kabin, tır/dorse model yükleyicileri ve acil.js ona bakar. Yalnız çizimden katmanla çekilir (`layers.mask=0`), birleşik ağ aynı gruba eklenir ve geçirgendir.
+- Her karede asıl parçaların görünürlüğü, malzemesi, yeri, ölçeği ve gölgesi denetlenir. Biri değişirse o grubun birleşik ağı yeniden kurulur. 5 sn içinde üç kez değişen parça (yanıp sönen, kayan) birleştirmeden kalıcı çıkar.
+- Dönen tekerler kendi gruplarında olduğu için birleşmez; teleskop arka boji kendi grubunda birleşir.
+- Maliyet: tarama + denetim karede en çok 0,16 ms (SwiftShader, 521 üye).
+- `js/kabin.js`: kabin içinde tavan parçalarını toplayan döngü birleşik ağı almaz (yoksa tavan dışındaki üyeleri de gizlerdi).
+
+**Ölçüm (sonra):** serbest sürüş, 390×844, aynı karede birleştirme açık ve kapalı çizildi.
+
+| Bölge | Çizim çağrısı | Azalma | Farklı piksel |
+|---|---|---|---|
+| Trakya | 938 → 780 | 158 | %0 |
+| Marmara | 1073 → 896 | 177 | %0,001 |
+| Ege | 1364 → 1200 | 164 | %0 |
+| Çanakkale | 1113 → 936 | 177 | %0,001 |
+| Karadeniz | 1185 → 1008 | 177 | %0 |
+| Sivas | 1811 → 1634 | 177 | %0 |
+| Kapadokya | 961 → 784 | 177 | %0 |
+| Hatay | 1065 → 888 | 177 | %0 |
+| Bolu | 1100 → 923 | 177 | %0 |
+
+Tır + dorse 404 → 227 çağrı. Üçgen sayısı aynı kalır. Tek fark, birleşik ağın tek sınır küresinden gelir: ekran dışındaki küçük bir parça artık ayrı elenmiyor. Modelli tırda en çok +68 üçgen, eski kutu tırda kabin içinden +%0,8.
+
+**Denetim:** `araclar/testler/birlestir-denetimi.py`:
+- Serbest sürüş, bölgedeki her yük türü, kabin içi ve gece için görüntü aynı mı.
+- Gizlenen parçada birleşik ağ yeniden kuruluyor mu.
+- Oynak parça birleştirmeden çıkıyor ve katmanı geri geliyor mu.
+- Asıl parçalar visible kalıyor mu.
+- Sayfa hatası var mı.
+
+Hem file:// (eski kutu tır) hem `DENETIM_URL` (Blender modelleri) ile çalışır.
+
+**Sıradakiler:**
+1. Tekerler: tır 6 × 4, dorse 6 × 5 ağ. Aynı dingildeki tekerler aynı açıyla döner; dingil başına tek ağ olabilir, ama dönüş ve direksiyon teker grubundan okunuyor.
+2. Telefonda gerçek FPS (TestFlight).
