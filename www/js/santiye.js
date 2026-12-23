@@ -182,6 +182,28 @@ function montajUygun(t){const m=mtKayit();const hub=m.h||m.b>0;if(t==='kule')ret
    Kuledeki nasel 'kurulu' kurulur (mavi taşıma kapağı sökülmüş). Model ortası y=2,15'te, kutu ortası 0'da. Göbek kabuğunun kanat yuvaları z=-0,45'te; kanatlar göbekte z=-1'de. */
 function naselGovde(par,z,montaj){const yedek=()=>rbox(3.9,3.9,10.4,.6,MAT.turb,0,0,z,par);if(window.NASELM){NASELM.nasel(par,0,-2.15,z,!montaj,yedek);return}yedek()}
 function gobekGovde(hub){const yedek=()=>{const hb=addCyl(1.6,2.2,3.4,20,MAT.turb,0,0,0,hub);hb.rotation.x=Math.PI/2;return hb};if(window.NASELM){NASELM.burun(hub,0,0,-.55,yedek);return}yedek()}
+/* Dökülmüş temel ve ankraj kafesi (Emre'nin saha fotoğrafı, 23 Aralık 2026): beton kaide, üstünde paslı kalıp bandı ve grout; gri çelik yük dağıtma
+   halkası, iki sıra sık ankraj civatası (kule cidarının içi ve dışı), uçlarında siyah koruyucu başlık, diplerinde paslı somun; halkanın içinde çapraz
+   gergi demirleri; yanda galvaniz merdiven; dipte sarı kırma taş dolgu. Civata ve taşlar örnekli (InstancedMesh), ince oldukları için katı sayılmaz. */
+function temelKur(tem,beton){const pas=P('#7a4424',{shininess:6}),gri=P('#9fa6aa',{shininess:55,specular:0x666666}),siyah=P('#1c1d1f',{shininess:70,specular:0x444444}),galv=P('#b8bfc3',{shininess:80,specular:0x888888}),tas=P('#c9a160',{shininess:4});
+ addCyl(9.5,10.4,4.2,32,beton,0,-1.85,0,tem);addCyl(9.35,9.35,.04,40,P('#c9a86e',{shininess:3}),0,.27,0,tem);addCyl(9.62,13.6,2.7,40,P('#b8935c',{shininess:3}),0,-1.1,0,tem);// döşeme gömülü, üstü toprak tozlu; kenarı dolgu şevi
+ addCyl(3.6,3.7,1.75,48,P('#5e5f5c',{shininess:6}),0,1.125,0,tem);addCyl(3.64,3.64,.3,48,pas,0,1.86,0,tem);addCyl(3.05,3.1,.07,48,P('#a9a79f'),0,2.06,0,tem);// kaide, kalıp bandı, grout
+ const hl=new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(1.72,0),new THREE.Vector2(2.92,0),new THREE.Vector2(2.92,.13),new THREE.Vector2(1.72,.13),new THREE.Vector2(1.72,0)],64),gri);hl.position.y=2.095;hl.castShadow=hl.receiveShadow=true;tem.add(hl);
+ const cG=(()=>{const a=new THREE.CylinderGeometry(.05,.05,.7,8);a.translate(0,.35,0);const b=new THREE.SphereGeometry(.05,8,5,0,Math.PI*2,0,Math.PI/2);b.translate(0,.7,0);return mergeGeos([a,b])})();
+ const sir=[[1.98,76],[2.66,84]],N=sir.reduce((t,r)=>t+r[1],0);const cv=new THREE.InstancedMesh(cG,siyah,N),so=new THREE.InstancedMesh(new THREE.CylinderGeometry(.085,.085,.09,6),pas,N),d=new THREE.Object3D();let i=0;
+ for(const[r,n]of sir)for(let k=0;k<n;k++){const a=(k+(r>2.3?.5:0))/n*Math.PI*2;d.position.set(Math.cos(a)*r,2.225,Math.sin(a)*r);d.rotation.set(0,a,0);d.scale.set(1,.92+((k*37)%11)/60,1);d.updateMatrix();cv.setMatrixAt(i,d.matrix);d.scale.set(1,1,1);d.position.y=2.27;d.updateMatrix();so.setMatrixAt(i,d.matrix);i++}
+ for(const m of[cv,so]){m.castShadow=true;m.userData.gecirgen=1;tem.add(m)}
+ for(const a of[.4,.4+Math.PI/2]){const g=addBox(3.5,.07,.07,pas,0,2.3,0,tem);g.rotation.y=a}// çapraz gergi demirleri
+ for(const a of[.9,2.6,4.3]){const t=new THREE.Mesh(new THREE.TorusGeometry(.55,.025,5,20,4.2),galv);t.position.set(Math.cos(a)*1.1,2.24,Math.sin(a)*1.1);t.rotation.set(Math.PI/2,0,a);tem.add(t)}// topraklama şeritleri
+ // galvaniz merdiven: döşemeden halkaya
+ const run=2.7,rise=1.94,ma=.75,mr=new THREE.Group();mr.position.set(Math.cos(ma)*(3.7+run),.29,Math.sin(ma)*(3.7+run));mr.rotation.y=Math.PI-ma;tem.add(mr);const ang=Math.atan2(rise,run),L=Math.hypot(run,rise);
+ for(const s of[-.42,.42]){const st=addBox(L,.18,.05,galv,run/2,rise/2,s,mr);st.rotation.z=ang;for(const t of[.15,.85]){addCyl(.025,.025,1,6,galv,run*t,rise*t+.5,s,mr)}const el=addBox(L,.04,.04,galv,run/2,rise/2+1,s,mr);el.rotation.z=ang}
+ for(let k=1;k<=8;k++){addBox(.26,.03,.84,galv,run*k/8.6,rise*k/8.6,0,mr)}
+ mr.traverse(o=>{o.userData.gecirgen=1});
+ // sarı kırma taş dolgu: döşemenin çevresinde
+ const tN=MOBILE?120:220,tg=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),tas,tN),c=new THREE.Color();
+ for(let k=0;k<tN;k++){const a=k/tN*Math.PI*2*7.3,r=9.7+((k*53)%100)/100*1.9,sc=.22+((k*29)%10)/22;d.position.set(Math.cos(a)*r,.25-(r-9.62)/3.98*2.7+sc*.25,Math.sin(a)*r);d.rotation.set(k,k*1.7,k*.3);d.scale.set(sc*1.2,sc*.8,sc);d.updateMatrix();tg.setMatrixAt(k,d.matrix);c.setHSL(.1+((k*13)%7)/150,.42,.5+((k*7)%9)/60);tg.setColorAt(k,c)}
+ tg.instanceColor.needsUpdate=true;tg.receiveShadow=tg.castShadow=true;tg.userData.gecirgen=1;tem.add(tg)}
 let KULE=null;
 function kuleKur(){KULE=null;ISTIF.length=0;try{const s=world.site;if(!s)return;const ap=RS[NS-40];let ax=ap.x-SITE.x,az=ap.z-SITE.z;const al=Math.hypot(ax,az);ax/=al;az/=al;const px=-az,pz=ax;
  const u=-46,w=-10;const x=SITE.x+u*ax+w*px,z=SITE.z+u*az+w*pz;const g=new THREE.Group();g.position.set(x,SITE_Y,z);scene.add(g);WOBJ.push(g);
@@ -191,10 +213,10 @@ function kuleKur(){KULE=null;ISTIF.length=0;try{const s=world.site;if(!s)return;
  const bls=[];const bg=bladeGeom(56);for(let k=0;k<3;k++){const b=new THREE.Mesh(bg,MAT.turb);b.rotation.z=k*Math.PI*2/3;b.position.z=-1;hub.add(b);b.visible=false;bls.push(b)}
  // bir sonraki türbinin temel çukuru: ankraj kafesi buraya iner, sonra beton dökülmüş temel ve ankraj civataları görünür
  const tg=new THREE.Group();{const tx=x-px*44-ax*14,tz=z-pz*44-az*14;/* yamaçta çukur ağzı en alçak kenara oturur (yamaca gömülür, yukarı taşmaz; vinç yükü ağzına değmez) */let ym=getH(tx,tz);for(let k=0;k<12;k++){const a=k/12*Math.PI*2;ym=Math.min(ym,getH(tx+Math.cos(a)*10,tz+Math.sin(a)*10))}tg.position.set(tx,ym-.15,tz)};scene.add(tg);WOBJ.push(tg);
- const cuk=new THREE.Group();tg.add(cuk);const toprak=P('#6b5540'),beton=P('#b4b0a6'),demir=P('#5a4a3c');
+ const cuk=new THREE.Group();tg.add(cuk);const toprak=P('#8a5536'),beton=P('#b4b0a6'),demir=P('#5a4a3c');
  addCyl(11,11.4,4,28,toprak,0,-1.85,0,cuk);addCyl(9.6,9.6,.1,28,P('#3b2f24'),0,.2,0,cuk);for(let k=0;k<10;k++){const a=k/10*Math.PI*2;const t=rbox(3.2,1.4,2.2,.4,toprak,Math.cos(a)*12.6,.6,Math.sin(a)*12.6,cuk);t.rotation.y=-a}
  const cit=P('#e8531f');for(let k=0;k<16;k++){const a=k/16*Math.PI*2;addCyl(.05,.05,1.1,5,cit,Math.cos(a)*15,.55,Math.sin(a)*15,cuk)}
- const tem=new THREE.Group();tg.add(tem);addCyl(9.5,10.4,4.2,32,beton,0,-.9,0,tem);addCyl(3,3.2,.9,28,beton,0,1.6,0,tem);for(let k=0;k<36;k++){const a=k/36*Math.PI*2;addCyl(.05,.05,.5,4,demir,Math.cos(a)*2.55,2.3,Math.sin(a)*2.55,tem)}
+ const tem=new THREE.Group();tg.add(tem);temelKur(tem,beton)
  KULE={g,seg,nac,hub,bls,top,cuk,tem,tg};kuleGoster();cukurAc(tg)}catch(e){console.log('kule',e)}}
 /* Temel çukuru alanı (toprak yığınları + şerit çiti, 15 m) boştur: sahada bu alana düşen yerleşik parça (kanat rafı, kule segmenti, konteyner)
    çukurdan dışa doğru alan temizlenene dek kaydırılır. Kanat rafının ucu çukurun toprak yığınına giriyordu (Emre'nin videosu, 7 Aralık 2026). */
@@ -256,9 +278,24 @@ function montajBasla(tip,bitti,ind){if(!KULE){bitti();return}const m=mtKayit();p
  window.camTarget=()=>{const c=MT?MT.parca.position:hedef;const lx=(c.x+hedef.x)/2,lz=(c.z+hedef.z)/2,ly=Math.max(c.y,hedef.y)*.55+Math.min(c.y,hedef.y)*.45;
   const sp=Math.hypot(c.x-hedef.x,c.y-hedef.y,c.z-hedef.z);const d=clamp(sp*.55+_pl*.65,34,96);const a=Math.atan2(-_yon*_hz/_hl,_yon*_hx/_hl)+Math.sin(G.t*.05)*.35;
   return{p:new THREE.Vector3(lx+Math.sin(a)*d,ly+d*.1+4,lz+Math.cos(a)*d),l:new THREE.Vector3(lx,ly,lz)}};snapCam&&snapCam()}
+/* Kılavuz halatı (tagline; Emre'nin saha videosu, 23 Aralık 2026): kaldırılan parçanın bir ucundan yere bir halat iner, yerdeki işçi halatı tutup
+   parçanın rüzgârda dönmesini önler ve yükün altına girmeden, taşıma hattına dik yandan onu izler. Halat ve işçi katı değildir. */
+function klavuzHalat(M){const pr=M.parca;pr.updateMatrixWorld(true);
+ if(!M.kl){const inv=new THREE.Matrix4().copy(pr.matrixWorld).invert(),kb=new THREE.Box3(),mm=new THREE.Matrix4();
+  pr.traverse(o=>{if(!o.isMesh||!o.geometry)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();kb.union(o.geometry.boundingBox.clone().applyMatrix4(mm.multiplyMatrices(inv,o.matrixWorld)))});
+  if(kb.isEmpty())return;const sz=kb.getSize(new THREE.Vector3()),c=kb.getCenter(new THREE.Vector3());const uc=c.clone();if(sz.x>=sz.y&&sz.x>=sz.z)uc.x=kb.min.x+sz.x*.04;else if(sz.z>=sz.y)uc.z=kb.min.z+sz.z*.04;else uc.y=kb.min.y;
+  const hx=M.hedef.x-M.bas.x,hz=M.hedef.z-M.bas.z,hl=Math.hypot(hx,hz)||1;let nx=-hz/hl,nz=hx/hl;if(nx*(truck.v.x-M.bas.x)+nz*(truck.v.z-M.bas.z)<0){nx=-nx;nz=-nz}
+  const ip=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1,5),P('#d9b45a',{shininess:20}));ip.userData.gecirgen=1;scene.add(ip);WOBJ.push(ip);
+  let is=null;if(window.SAHA_ISCI){is=SAHA_ISCI(scene,M.bas.x,M.bas.z,0,{kask:'#f4f4f0',yelek:'#d8f21a'});is.traverse(o=>{o.userData.gecirgen=1});WOBJ.push(is)}
+  M.kl={uc,nx,nz,ip,is,w:null}}
+ const K=M.kl,E=K.uc.clone().applyMatrix4(pr.matrixWorld);const yer=getH(E.x,E.z),off=clamp(7+(E.y-yer)*.3,7,18);
+ const hx=E.x+K.nx*off,hz=E.z+K.nz*off;if(!K.w)K.w=new THREE.Vector3(hx,0,hz);else{K.w.x+=(hx-K.w.x)*.08;K.w.z+=(hz-K.w.z)*.08}
+ const el=new THREE.Vector3(K.w.x,getH(K.w.x,K.w.z)+1.25,K.w.z);if(K.is){K.is.position.set(K.w.x,el.y-1.25,K.w.z);K.is.rotation.y=Math.atan2(E.x-K.w.x,E.z-K.w.z)+Math.PI}
+ const d=E.clone().sub(el),L=Math.max(.3,d.length());K.ip.position.copy(el).add(E).multiplyScalar(.5);K.ip.scale.set(1,L,1);K.ip.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())}
 function mtAdim(dt){const M=MT;M.ruz=clamp(M.ruz+(Math.random()-.5)*dt*6+Math.sin(G.t*.5)*dt*1.4,4,14.5);const ruzgar=M.ruz>12;
  const bas=input.gas>0||M.oto;if(M.oto)M.p=Math.min(1,M.p+dt*.5);else if(bas&&!ruzgar)M.p=Math.min(1,M.p+dt*(M.ind||M.tip==='ankraj'?.24:.15));if(bas&&ruzgar&&!M.oto){M.durT+=dt;if(M.durT>1.2&&mode==='career'){G.dmg=Math.min(100,G.dmg+dt*4)}}else M.durT=0;
  const k=M.p,e=t=>t<0?0:t>1?1:t*t*(3-2*t);const P2=new THREE.Vector3();
+ try{klavuzHalat(M)}catch(er){}
  const a=e(k/.25),b=e((k-.25)/.5),c=e((k-.75)/.25);// kaldır · taşı · indir
  P2.x=M.bas.x+(M.hedef.x-M.bas.x)*b;P2.z=M.bas.z+(M.hedef.z-M.bas.z)*b;P2.y=k<.75?M.bas.y+(M.H-M.bas.y)*a:M.H+(M.hedef.y-M.H)*c;
  const sal=(ruzgar?.09:.035)*M.ruz*Math.min(a,1-c);P2.x+=Math.sin(G.t*1.3)*sal;P2.z+=Math.cos(G.t*1.1)*sal*.6;// rüzgârda yük sallanır
@@ -270,7 +307,7 @@ function mtAdim(dt){const M=MT;M.ruz=clamp(M.ruz+(Math.random()-.5)*dt*6+Math.si
   try{sahaVincHal()}catch(e){}
   if(M.ind){M.parca.position.copy(M.hedef);M.parca.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(M.parca),sz=bx.getSize(new THREE.Vector3()),cx=bx.getCenter(new THREE.Vector3());const uzX=sz.x>=sz.z,L2=Math.max(sz.x,sz.z);
    for(const f of[-.3,.3]){const t=addBox(uzX?.6:Math.min(3.2,sz.x+.4),.55,uzX?Math.min(3.2,sz.z+.4):.6,MAT.wood,0,0,0,scene);t.position.set(cx.x+(uzX?f*L2:0),getH(cx.x,cx.z)+.27,cx.z+(uzX?0:f*L2));M.parca.attach(t)}
-   WOBJ.push(M.parca);ISTIF.push(M.parca);if(ISTIF.length>4){scene.remove(ISTIF.shift())}}else scene.remove(M.parca);M.ov.remove();window.camTarget=M.kct;const fn=M.bitti;MT=null;G.mont=true;setTimeout(fn,1400)}}
+   WOBJ.push(M.parca);ISTIF.push(M.parca);if(ISTIF.length>4){scene.remove(ISTIF.shift())}}else scene.remove(M.parca);if(M.kl){scene.remove(M.kl.ip);if(M.kl.is)scene.remove(M.kl.is)}M.ov.remove();window.camTarget=M.kct;const fn=M.bitti;MT=null;G.mont=true;setTimeout(fn,1400)}}
 // türbin tamamlanınca rotor döner
 const _st2=window.EXT&&EXT.step;
 

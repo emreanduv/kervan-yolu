@@ -7,3 +7,4 @@ Kaynak: https://polyhaven.com (CC0, atıf gerekmez; yine de Yardım → Lisansla
 - `agac-yaprakli.webp`: Poly Haven "Tree Small 02" (CC0) modelinden Blender ile yandan çizilmiş ağaç kartı (12 Aralık 2026).
 - `agac-cam1–3.webp`: Poly Haven "Pine Tree 01" (CC0) modelinin üç ağacı, Dell'de Blender ile yandan çizildi (12 Aralık 2026).
 - `cayir.jpg` (Poly Haven "Grass Ground"), `tarla-toprak.jpg` ("Dry Mud Field 001"), `kaya.jpg` ("Aerial Rocks 02"), `cakil.jpg` ("Gravel Ground 01"): CC0, 1k'dan 512 px'e küçültüldü. Arazi katmanları: çayır yapısı, tarla parselleri (sürülmüş toprak, kışlık ekin, anız, nadas), dik yamaçta kaya, yol kenarında çakıllı banket (14 Aralık 2026).
+- `agac-ciplak1–3.webp`: kışın yapraksız ağaç kartları, kendi yordamsal Blender modelimiz (`araclar/agac/ciplak_agac.py`, tohum 7, 11, 23; 23 Aralık 2026).

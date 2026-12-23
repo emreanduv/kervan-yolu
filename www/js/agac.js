@@ -8,13 +8,17 @@ window.AGAC=(function(){
  yukle('yaprak','doku/agac-yaprakli.webp',0.633,7.6);
  /* çam: Poly Haven "Pine Tree 01" modelinin üç ağacı (Dell'de Blender) */
  yukle('cam1','doku/agac-cam1.webp',0.32,11);yukle('cam2','doku/agac-cam2.webp',0.414,11);yukle('cam3','doku/agac-cam3.webp',0.398,11);
+ /* kışın yapraksız ağaç (Emre'nin saha fotoğrafları, 23 Aralık 2026): kendi yordamsal Blender modelimiz (araclar/agac/ciplak_agac.py), üç çeşit */
+ yukle('ciplak1','doku/agac-ciplak1.webp',0.633,10.03);yukle('ciplak2','doku/agac-ciplak2.webp',0.633,11.53);yukle('ciplak3','doku/agac-ciplak3.webp',0.633,11.26);
  function geo(asp){/* iki çapraz düzlem; UV'ler korunur (mergeGeos yalnız konum ve normal taşır) */
   const a=new THREE.PlaneGeometry(asp,1).toNonIndexed();a.translate(0,.5,0);const b=a.clone();b.rotateY(Math.PI/2);
   const m=new THREE.BufferGeometry();for(const k of['position','normal','uv']){const A=a.attributes[k],B=b.attributes[k];const arr=new Float32Array(A.array.length+B.array.length);arr.set(A.array,0);arr.set(B.array,A.array.length);m.setAttribute(k,new THREE.BufferAttribute(arr,A.itemSize))}
   /* ışık her iki yüzde de yukarıdan gelsin: kart düz bir yüzey gibi kararmasın */const n=m.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,n.getX(i)*.35,.94,n.getZ(i)*.35);return m}
- function var_(ad){return !!T[ad]||(ad==='cam'&&!!T.cam1)}
+ function var_(ad){return !!T[ad]||(ad==='cam'&&!!T.cam1)||(ad==='ciplak'&&!!T.ciplak1)}
  /* liste: [{x,h,z,s,col}] */
- function kur(ad,liste){if(ad==='cam'&&T.cam1){/* üç çeşit çam, sırayla dağıtılır */const g=new THREE.Group();[0,1,2].forEach(i=>{const m=kur('cam'+(i+1),liste.filter((p,j)=>j%3===i));if(m)g.add(m)});return g.children.length?g:null}
+ function kur(ad,liste){if(ad==='yaprak'&&!kur.ic&&kis()&&T.ciplak1&&liste&&liste.length){/* kış: yapraklı ağaçların çoğu çıplak, beşte biri (meşe gibi) kuru kahve yaprağını taşır */
+   const cp=[],ku=[];liste.forEach((p,j)=>{const t=.8+((j*37)%10)/45,q=Object.assign({},p);if(j%5===2){q.col=new THREE.Color(.8*t,.52*t,.34*t);ku.push(q)}else{q.col=new THREE.Color(t*.66,t*.63,t*.6);cp.push(q)}});
+   kur.ic=true;const g=new THREE.Group();try{const a1=kur('ciplak',cp),a2=kur('yaprak',ku);if(a1)g.add(a1);if(a2)g.add(a2)}finally{kur.ic=false}g.traverse(o=>{if(o.isInstancedMesh){o.frustumCulled=false;o.userData.ince=1}});return g.children.length?g:null}if((ad==='cam'&&T.cam1)||(ad==='ciplak'&&T.ciplak1)){/* üç çeşit, sırayla dağıtılır */const g=new THREE.Group();[0,1,2].forEach(i=>{const m=kur(ad+(i+1),liste.filter((p,j)=>j%3===i));if(m)g.add(m)});return g.children.length?g:null}
   const k=T[ad];if(!k||!liste.length)return null;
   const m=new THREE.MeshStandardMaterial({map:k.t,alphaTest:.42,side:THREE.DoubleSide,roughness:.92,metalness:0});/* Standard: sahnenin ortam ışığını (environment) alır */
   const im=new THREE.InstancedMesh(geo(k.asp),m,liste.length);
@@ -22,5 +26,7 @@ window.AGAC=(function(){
   const d=new THREE.Object3D();
   liste.forEach((p,i)=>{d.position.set(p.x,p.h-.2,p.z);const b=p.s*k.boy;d.scale.set(b,b,b);d.rotation.set(0,p.r,0);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,p.col)});
   if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=true;im.receiveShadow=false;/* kendi çapraz düzleminin gölgesiyle kararmasın */im.frustumCulled=false;im.userData.ince=1;/* ağaç gibi: zemine oturur, asfalttan itilir (kati.js) */return im}
- return {var:var_,kur};
+ /* kış: aralık, ocak, şubat. Yapraklı ağaçların çoğu çıplak, beşte biri (meşe gibi) kuru kahve yapraklarını taşır */
+ function kis(){const a=(window.KIS_AY!=null?KIS_AY:new Date().getMonth());return a===11||a===0||a===1}
+ return {var:var_,kur,kis};
 })();
