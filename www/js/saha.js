@@ -14,6 +14,7 @@ function isci(par,x,z,ry,o){const g=new THREE.Group();g.position.set(x,0,z);g.ro
  if(o.telsiz){sg.rotation.x=-2.3;sg.position.set(.29,1.42,-.18);addBox(.07,.2,.05,MAT.dark,.3,1.62,-.38,g)}
  if(o.isaret){sl.rotation.z=-2.6;sl.position.set(-.38,1.55,0)}
  return g}
+window.SAHA_ISCI=isci;
 function mobilVinc(par){// 5 akslı tekerlekli mobil vinç, park hâlinde (bom yatık, ayaklar açık)
  const g=new THREE.Group();par.add(g);const sar=P('#e8b21a',{shininess:60}),sarD=P('#b98a12',{shininess:40}),koy=MAT.dark;
  addBox(2.7,1.1,14,sarD,0,1.35,0,g);for(const z of[-5.4,-3.8,-1.2,.4,2.0])for(const s of[-1,1]){const w=wheel(.62,.55,s*1.12,.62,z,g);w.rotation.y=0}
