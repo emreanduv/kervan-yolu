@@ -72,8 +72,8 @@ r=send('POST','/v2/appAvailabilities',{'data':{'type':'appAvailabilities','attri
 if r.status_code==409: print('bölgeler zaten ayarlı')
 # --- inceleme bilgileri (iletişim Malazgirt'ten)
 notes=('Kervan Yolu is a single-player, offline truck driving simulator about wind turbine logistics. No account or login, no ads, no data collection. '
- 'On launch the game asks for the language (Turkish/English). The first tab is Free Drive (no jobs). The second tab, Jobs, starts job 1: drive the forklift to the crate marked by the yellow arrow, tap LIFT, drive to the trailer, tap DROP (3 crates), tap STRAP DOWN and GET IN TRUCK, drive with the GAS pedal (right) and steering arrows (left) to the green ring at the wind farm, stop and tap DELIVER, then tap the markers on the cargo for the drone inspection. '
- 'Jobs 1-3 are free; the one-time non-consumable in-app purchase "Tam Sürüm / Full Version" (com.anduv.kervanyolu.tamsurum) unlocks jobs 4-1923. It is offered when job 4 is started and from the star button in the main menu or Settings; "Restore purchase" is in the same places. '
+ 'On launch the game asks for the language (Turkish/English). The first tab is Free Drive (no jobs). The second tab, Jobs, starts job 1: the cargo is already on the trailer; tap STRAP DOWN and GET IN TRUCK, drive with the GAS pedal (right) and steering arrows (left) to the green ring at the wind farm, stop and tap DELIVER, then tap the markers on the cargo for the drone inspection. '
+ 'The first 38 jobs are free; the one-time non-consumable in-app purchase "Tam Sürüm / Full Version" (com.anduv.kervanyolu.tamsurum) unlocks jobs 39-1923. It is offered at the end of job 38 and from the star button in the main menu or Settings; "Restore purchase" is in the same places. '
  'Settings (gear icon) contains How to Play, Rate, Feedback (opens mail), Recommend and Delete my data.')
 at={'notes':notes,'demoAccountRequired':False}
 mal=get('/v1/apps',**{'filter[bundleId]':'com.anduv.malazgirt'})['data']

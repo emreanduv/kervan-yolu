@@ -18,7 +18,7 @@ Kaynak: gamedev `steam-publish` tarifi + bizim kurallarımız (HUKUK.md, Fiyat k
 App ID gelince: `desktop/steam.json` ve `scripts/*.vdf` doldurulur, önce `"Preview" "1"` ile kuru deneme, sonra `beta-test` dalına yükleme. `default` dala geçiş Steamworks sitesinde elle yapılır (Steam kuralı).
 
 ## Satış düzeni (bizim kuralımız)
-Ücretsiz indirme + oyun içinde tek seferlik **Tam Sürüm 1,99 $** (seferler 4–1923). Steam'de karşılığı: ücretsiz uygulama + **"Tam Sürüm" DLC** (1,99 $); oyun `steamworks.js` ile DLC sahipliğine bakar. İlk 3 sefer herkese açık.
+Ücretsiz indirme + oyun içinde tek seferlik **Tam Sürüm 1,99 $** (ilk 38 sefer ücretsiz, Tam Sürüm 39–1923). Steam'de karşılığı: ücretsiz uygulama + **"Tam Sürüm" DLC** (1,99 $); oyun `steamworks.js` ile DLC sahipliğine bakar. İlk 3 sefer herkese açık.
 
 ## Görseller (`gorseller/`)
 | Dosya | Steam alanı |
