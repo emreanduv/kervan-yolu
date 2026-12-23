@@ -66,9 +66,20 @@ with sync_playwright() as p:
     return {oynak:!!o.userData.birOynak,kumede,mask:o.layers.mask,y:o.position.y}}""")
   yaz('B4 oynak parça birleştirmeden çıkar, katmanı geri gelir',r and r['oynak'] and not r['kumede'] and r['mask']==1,r)
   karsilastir(pg,'B4 oynak parçayla')
-  # B5: asıl parçalar visible, birleşik ağ geçirgen
-  r=pg.evaluate("""()=>{let gizli=0,uye=0,gec=0,ag=0;BIRLESTIR.liste().forEach(P=>{for(const q of P.kumeler){if(q.mesh){ag++;if(q.mesh.userData.gecirgen)gec++}for(const o of q.L){uye++;if(!o.visible)gizli++}}});return {uye,gizli,ag,gec}}""")
-  yaz('B5 asıl parçalar visible, birleşik ağ geçirgen',r['uye']>0 and r['gec']==r['ag'],r)
+  # B5: asıl parçaların visible'ı birleştirmeyle değişmez (kapalıyken alınan görüntüyle karşılaştırılır), birleşik ağ geçirgen
+  r=pg.evaluate("""()=>{BIRLESTIR.kapat();const once=new Map();for(const g of [truck.g,trailer.g])g.traverse(o=>{if(o.isMesh)once.set(o,o.visible)});BIRLESTIR.ac();BIRLESTIR.zorla();
+    let degisen=0,uye=0,gec=0,ag=0;once.forEach((v,o)=>{if(o.visible!==v)degisen++});BIRLESTIR.liste().forEach(P=>{for(const q of P.kumeler){if(q.mesh){ag++;if(q.mesh.userData.gecirgen)gec++}uye+=q.L.length}});return {uye,degisen,ag,gec}}""")
+  yaz('B5 asıl parçaların visible\'ı değişmez, birleşik ağ geçirgen',r['uye']>0 and r['degisen']==0 and r['gec']==r['ag'],r)
+  # B7: yeniden kurulan ağ aynı karede doğru dünya matrisiyle çizilir (renderer dünya matrislerini onBeforeRender'dan önce günceller)
+  r=pg.evaluate("""()=>{let k=null;BIRLESTIR.liste().forEach(P=>{for(const q of P.kumeler)if(!k&&q.mesh&&q.L.length>2)k=q});if(!k)return null;const o=k.L[k.L.length-1];delete o.userData.birDegisZ;
+    let kok=o;while(kok.parent&&kok.parent!==scene)kok=kok.parent;kok.position.x+=50;scene.updateMatrixWorld();o.visible=false;BIRLESTIR.zorla();let m=null;BIRLESTIR.liste().forEach(P=>{for(const q of P.kumeler)if(q.L.includes(o))m=q.mesh});
+    const par=m.parent;let f=0;for(let i=0;i<16;i++)f=Math.max(f,Math.abs(m.matrixWorld.elements[i]-par.matrixWorld.elements[i]));o.visible=true;kok.position.x-=50;scene.updateMatrixWorld();BIRLESTIR.zorla();
+    return {fark:f,x:+par.matrixWorld.elements[12].toFixed(1)}}""")
+  yaz('B7 yeni birleşik ağın dünya matrisi ilk karede doğru',r and r['fark']<1e-6,r)
+  # B8: seyrek değişim (5 sn'den aralıklı üç değişim) parçayı oynak yapmaz
+  r=pg.evaluate("""()=>{const _n=performance.now;let t=_n.call(performance);performance.now=()=>t;let k=null;BIRLESTIR.liste().forEach(P=>{for(const q of P.kumeler)if(!k&&q.mesh&&q.L.length>2)k=q});
+    if(!k){performance.now=_n;return null}const o=k.L[k.L.length-2];delete o.userData.birDegisZ;for(let i=0;i<3;i++){t+=4000;o.position.y+=(i%2?-0.01:0.01);BIRLESTIR.zorla()}const sonuc=!o.userData.birOynak;performance.now=_n;return {seyrekKalir:sonuc}}""")
+  yaz('B8 1., 5., 9. sn değişen parça oynak sayılmaz',r and r['seyrekKalir'],r)
   yaz('B6 sayfa hatası yok',not errs,errs[:3])
   b.close()
 print('HATA' if HATA else 'TAMAM',HATA)
