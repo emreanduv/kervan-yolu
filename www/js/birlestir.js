@@ -16,6 +16,7 @@ function aday(o){
  if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||!o.parent)return false;
  const u=o.userData;if(u.birlesik||u.birOynak||u.parcaAsil||u.parca)return false;
  if(Array.isArray(o.material)||!o.material)return false;
+ if(o.material.transparent)return false;   /* saydam parça (tepe lambası kubbesi) kendi derinlik sıralamasını korur */
  if(o.onBeforeRender!==bosOBR||o.customDepthMaterial||o.customDistanceMaterial)return false;
  if(!u.birUye&&o.layers.mask!==1)return false;
  const g=o.geometry;if(!g||!g.isBufferGeometry||!g.attributes.position)return false;   /* tek malzemede geometri grupları (BoxGeometry'nin 6 yüzü) önemsiz */
@@ -51,7 +52,9 @@ function kumeKur(par,L){
  if(gor.length){const o0=L[0];mesh=new THREE.Mesh(geoKur(gor),o0.material);
   mesh.castShadow=o0.castShadow;mesh.receiveShadow=o0.receiveShadow;mesh.renderOrder=o0.renderOrder;mesh.frustumCulled=o0.frustumCulled;
   /* birleşik ağ çarpışmaya, kamera örtüsüne, kenar kurallarına girmez: asıl parçalar orada durur */
-  mesh.userData={birlesik:1,gecirgen:true,uye:L.length};mesh.name='birlesik';par.add(mesh)}
+  mesh.userData={birlesik:1,gecirgen:true,uye:L.length};mesh.name='birlesik';par.add(mesh);
+  /* renderer sahnenin dünya matrislerini onBeforeRender'dan önce günceller: yeni ağ bu karede kimlik matrisiyle (başlangıç noktasında) çizilmesin */
+  mesh.updateWorldMatrix(true,false)}
  for(const o of L){if(!o.userData.birUye){o.userData.birUye=1;o.userData.birMask=o.layers.mask}o.layers.mask=0}
  return {L,mesh,imza:L.map(imza)}}
 function coz(par){const P=PAR.get(par);if(!P)return;
@@ -79,7 +82,7 @@ function bak(){
   for(const k of P.kumeler)for(let i=0;i<k.L.length;i++){const o=k.L[i];
    if(degisti(o,k.imza[i])){bozuk=true;const u=o.userData,t=performance.now();
     /* seyrek değişim (kabine girip çıkmak, yük değişimi) sayılmaz: 5 sn içinde üç değişim oynaktır */
-    u.birDegis=t-(u.birDegisT||-1e9)<5000?(u.birDegis||0)+1:1;u.birDegisT=t;if(u.birDegis>=OYNAK)u.birOynak=1}}
+    const z=u.birDegisZ||(u.birDegisZ=[]);z.push(t);if(z.length>OYNAK)z.shift();if(z.length>=OYNAK&&t-z[0]<5000)u.birOynak=1}}
   if(bozuk)_yeni.push(p)});
  for(const p of _yeni){const P=PAR.get(p);const L=[...P.uyeler].filter(o=>o.parent===p&&aday(o));kur(p,L)}}
 function guncelle(){
