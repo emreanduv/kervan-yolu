@@ -49,6 +49,8 @@ jobs:
       # Yükleme her zaman main'deki betikle; yalnız bağlantı denemesi tetiklenen dalın betiğini kullanabilir
       - uses: actions/checkout@v4
         with: { ref: "${{ github.event.inputs.deneme == 'true' && github.ref || 'main' }}" }
+      - name: Marka denetimi (sürüm notu dahil; G162)
+        run: python3 araclar/marka-denetimi.py .
       - name: Google'a anahtarsız giriş
         id: auth
         continue-on-error: true
