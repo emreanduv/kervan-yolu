@@ -36,7 +36,7 @@ jobs:
           fi
           echo "Sırlar tamam."
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Disk aç
         run: |
@@ -44,7 +44,7 @@ jobs:
           df -h /
 
       - name: Library önbelleği
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ${{ env.PROJE }}/Library
           key: unity-lib-webgl-${{ hashFiles('unity/KervanYolu/Packages/manifest.json') }}-${{ hashFiles('unity/KervanYolu/Assets/**/*.cs', 'unity/KervanYolu/Assets/**/*.shader') }}
@@ -93,7 +93,7 @@ jobs:
           grep -nE "error CS|Shader error|\[KY\]|Build (succeeded|failed)|Exception|Error building" unity-derleme.log | head -200 || true
 
       - name: Yapıt
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: kervan-yolu-unity-webgl
           path: derleme/webgl
@@ -101,7 +101,7 @@ jobs:
 
       - name: Günlük yapıtı
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: unity-derleme-gunlugu
           path: unity-derleme.log
