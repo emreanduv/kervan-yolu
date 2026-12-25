@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """TestFlight: son derlemeyi bekle, dış test grubunu kur, testçileri ekle, derlemeyi ver, Beta incelemesine gönder."""
 import os, time, jwt, requests
+from test_ekibi import ekip, gizle
 B='https://api.appstoreconnect.apple.com/v1'
 APP=os.environ['APP_ID']; GRUP='Mr. Anduv! Testçileri'
 def H():
@@ -8,13 +9,15 @@ def H():
     return {'Authorization':'Bearer '+t,'Content-Type':'application/json'}
 def get(p,**q):
     r=requests.get(B+p,headers=H(),params=q); r.raise_for_status(); return r.json()
+def ekip_get(p):
+    r=requests.get(B[:-3]+p,headers=H()); return r.json() if r.ok else None
 def post(p,body):
     r=requests.post(B+p,headers=H(),json=body)
-    if r.status_code>=400: print('!',p,r.status_code,r.text[:600])
+    if r.status_code>=400: print('!',p,r.status_code,gizle(r.text[:600]))
     return r
 def patch(p,body):
     r=requests.patch(B+p,headers=H(),json=body)
-    if r.status_code>=400: print('!',p,r.status_code,r.text[:600])
+    if r.status_code>=400: print('!',p,r.status_code,gizle(r.text[:600]))
     return r
 # 1) son derleme işlensin
 build=None
@@ -68,13 +71,16 @@ else:
 print('grup',gid)
 # 6) testçiler
 var={t['attributes']['email'].lower() for t in get(f'/betaGroups/{gid}/betaTesters',limit=200)['data']}
-for e in open('store/testflight-testciler.txt').read().split():
-    if e.lower() in var: print('✓ zaten var',e); continue
+EKIP,IC_EKIP=ekip(ekip_get)
+zaten=0
+for e in EKIP:
+    if e in var: zaten+=1; continue
     r=post('/betaTesters',{'data':{'type':'betaTesters','attributes':{'email':e},'relationships':{'betaGroups':{'data':[{'type':'betaGroups','id':gid}]}}}})
-    print('testçi',e,r.status_code)
-# 6b) dahili test (Emre'nin kuralı, 22 Kas 2026): emreanduv@hotmail.com her üründe varsayılan dahili testçi;
+    print('testçi eklendi',r.status_code)
+print('✓ zaten grupta:',zaten)
+# 6b) dahili test (Emre'nin kuralı, 22 Kas 2026): Emre her üründe varsayılan dahili testçi;
 #     dahili grup Apple beta incelemesini beklemez, derleme işlenir işlenmez telefona düşer
-IC='Mr. Anduv! İç Test'; IC_MAIL='emreanduv@hotmail.com'
+IC='Mr. Anduv! İç Test'
 try:
     ig=[x for x in get(f'/apps/{APP}/betaGroups')['data'] if x['attributes'].get('isInternalGroup')]
     if ig: igid=ig[0]['id']
@@ -83,9 +89,9 @@ try:
         igid=r.json()['data']['id'] if r.status_code<400 else None
     if igid:
         iv={t['attributes']['email'].lower() for t in get(f'/betaGroups/{igid}/betaTesters',limit=200)['data']}
-        if IC_MAIL not in iv:
-            r=post('/betaTesters',{'data':{'type':'betaTesters','attributes':{'email':IC_MAIL,'firstName':'Emre','lastName':'Anduv'},'relationships':{'betaGroups':{'data':[{'type':'betaGroups','id':igid}]}}}})
-            print('dahili testçi',IC_MAIL,r.status_code)
+        for e in [x for x in IC_EKIP if x not in iv]:
+            r=post('/betaTesters',{'data':{'type':'betaTesters','attributes':{'email':e,'firstName':'Emre','lastName':'Anduv'},'relationships':{'betaGroups':{'data':[{'type':'betaGroups','id':igid}]}}}})
+            print('dahili testçi eklendi',r.status_code)
         post(f'/betaGroups/{igid}/relationships/builds',{'data':[{'type':'builds','id':bid}]})
         print('✓ dahili grup',igid)
 except Exception as e: print('dahili grup kurulamadı:',e)
