@@ -65,11 +65,11 @@ function lambalar(){if(typeof KENT==='undefined'||!KENT)return 0;
  const HM=new THREE.MeshBasicMaterial({color:0x2a2c2e});const IM=new THREE.MeshBasicMaterial({color:0x4a4d50});
  const PM=new THREE.MeshBasicMaterial({map:havuzDoku(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8});
  const mD=new THREE.InstancedMesh(direk,GALV,n),mK=new THREE.InstancedMesh(kol,GALV,n),mB=new THREE.InstancedMesh(bas,HM,n),mI=new THREE.InstancedMesh(isik,IM,n),mP=new THREE.InstancedMesh(hv,PM,n);
- const dm=new THREE.Object3D(),pm=new THREE.Object3D();let k=0;
+ const dm=new THREE.Object3D(),pm=new THREE.Object3D();let k=0;const YER=[];
  for(const i of yerler){const s=(i>>4)&1&&!RG().cift?-1:1;/* bölünmüş yolda sağ yan; tek yolda kesimden kesime yan değişir */const a=RS[i-1],b=RS[i+1];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz);tx/=l;tz/=l;
   const x=RS[i].x-tz*s*UZ,z=RS[i].z+tx*s*UZ;dm.position.set(x,getH(x,z),z);/* kol yola uzanır: yerel +z yol eksenine */dm.rotation.set(0,Math.atan2(tz*s,-tx*s),0);dm.updateMatrix();
-  for(const m of[mD,mK,mB,mI])m.setMatrixAt(k,dm.matrix);const hx=RS[i].x-tz*s*(UZ-KOL-.22),hz=RS[i].z+tx*s*(UZ-KOL-.22);pm.position.set(hx,getH(hx,hz)+.04,hz);pm.updateMatrix();mP.setMatrixAt(k,pm.matrix);k++}
- mD.castShadow=mK.castShadow=true;LAMBA={IM,PM,yan:false};const L0=LAMBA;
+  for(const m of[mD,mK,mB,mI])m.setMatrixAt(k,dm.matrix);const hx=RS[i].x-tz*s*(UZ-KOL-.22),hz=RS[i].z+tx*s*(UZ-KOL-.22);pm.position.set(hx,getH(hx,hz)+.04,hz);YER.push(hx,getH(hx,hz)+.04,hz);pm.updateMatrix();mP.setMatrixAt(k,pm.matrix);k++}
+ mD.castShadow=mK.castShadow=true;LAMBA={IM,PM,yan:false,yer:YER/* ıslak yansıma (js/islak-yansima.js): armatürün altındaki asfalt */};const L0=LAMBA;
  for(const m of[mD,mK,mB,mI,mP]){m.count=k;if(m===mD)m.userData.ince=1;m.userData.gecirgen=1;m.userData.yolKenari=1;m.frustumCulled=false;m.instanceMatrix.needsUpdate=true;scene.add(m);
   /* parça parça çizim (js/parca.js); ışık havuzu yalnız akşam ve gece */const kosul=m===mP?()=>L0.yan:null;if(m===mP)m.visible=false;
   for(const p of(window.PARCACIZ?PARCACIZ.bol(m,{gor:700,n:32,pay:25,kosul}):[m]))KUR.push(p)}
@@ -79,7 +79,7 @@ function todUygula(){if(!LAMBA)return;const t=typeof CUR_TOD!=='undefined'?CUR_T
 
 function kur(){temizle();LAMBA=null;const e=eskiDikmeKaldir();const d=dikmeler();const l=lambalar();window.YOLKENARI.son={eskiKalkan:e,dikme:d,lamba:l}}
 window.levhaDirek=levhaDirek;
-window.YOLKENARI={kur,liste:()=>KUR,son:null};
+window.YOLKENARI={kur,liste:()=>KUR,son:null,lamba:()=>LAMBA};
 const _br=buildRegion;buildRegion=function(r){_br(r);try{kur()}catch(e){console.log('yolkenari',e)}};
 if(typeof setTOD==='function'){const _t=setTOD;setTOD=function(k){_t(k);try{todUygula()}catch(e){}}}
 })();
