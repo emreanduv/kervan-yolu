@@ -8,6 +8,19 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(android.os.Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // Geri tuşu: "Verilerimi sil" sorusu açıksa yalnız onu kapatır (js/silme.js SILME.vazgec), değilse eskisi gibi
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (getBridge() == null || getBridge().getWebView() == null) { olagan(); return; }
+                getBridge().getWebView().evaluateJavascript("!!(window.SILME&&SILME.vazgec())", v -> { if (!"true".equals(v)) olagan(); });
+            }
+            private void olagan() {
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
+            }
+        });
     }
     // SES KORUYUCU (Mr. Anduv! standardı, 22 Kas 2026): uygulamaya dönünce web sesini uyandır
     private int sesNesil = 0;
