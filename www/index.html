@@ -1927,10 +1927,10 @@ $('hSnd').onclick=()=>setMute(!SAVE.muted);$('mSnd').onclick=()=>{setMute(!SAVE.
 document.querySelectorAll('.cb').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();input[k]=1;b.classList.add('down');if(AC&&AC.state==='suspended')AC.resume();try{b.setPointerCapture(e.pointerId)}catch(_){}};const off=()=>{input[k]=0;b.classList.remove('down')};
  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
 const KM={'ArrowLeft':'left','KeyA':'left','ArrowRight':'right','KeyD':'right','ArrowUp':'gas','KeyW':'gas','ArrowDown':'brake','KeyS':'brake'};
-addEventListener('keydown',e=>{if(KM[e.code]){input[KM[e.code]]=1;if(state==='play')e.preventDefault()}if((e.code==='Space'||e.code==='KeyE')&&actFn&&state==='play'){e.preventDefault();actFn()}if(e.code==='KeyC'&&state==='play')$('bcam').click();if(e.code==='KeyH'&&state==='play')korna();if(e.code==='KeyZ'&&state==='play')dortlu();if(e.code==='KeyF'&&(state==='play'||state==='paused')&&!FOTO.on){fotoAc();return}if(FOTO.on){if(e.code==='Escape'||e.code==='KeyF'){fotoKapat();return}if(e.code==='Space'||e.code==='Enter'){e.preventDefault();fotoCek();return}if(e.code==='KeyT'){$('fSaat').click()}return}if(e.code==='Escape'||e.code==='KeyP'){if(state==='play')pauseGame();else if(state==='paused'){state='play';show(null)}}});
+addEventListener('keydown',e=>{if(KM[e.code]){input[KM[e.code]]=1;if(state==='play')e.preventDefault()}if((e.code==='Space'||e.code==='KeyE')&&actFn&&state==='play'){e.preventDefault();actFn()}if(e.code==='KeyC'&&state==='play')$('bcam').click();if(e.code==='KeyH'&&state==='play')korna();if(e.code==='KeyZ'&&state==='play')dortlu();if(e.code==='KeyF'&&(state==='play'||state==='paused')&&!FOTO.on){fotoAc();return}if(FOTO.on){if(e.code==='Escape'||e.code==='KeyF'){fotoKapat();return}if(e.code==='Space'||e.code==='Enter'){e.preventDefault();fotoCek();return}if(e.code==='KeyT'){$('fSaat').click()}return}if(e.code==='Escape'||e.code==='KeyP'){if(state==='play')pauseGame();else if(!panelGeri()&&state==='paused'&&$('pause').classList.contains('on')){state='play';show(null)}}});
 addEventListener('keyup',e=>{if(KM[e.code])input[KM[e.code]]=0});
 /* Oyun kolu (G111, Steam/masaüstü/Quest): kol, yukarıdaki klavye tuşlarına çevrilir. RT gaz, LT fren, sol çubuk direksiyon, A iş, B korna, X kamera, Y dörtlü, LB/RB radyo, Start mola */
-if(window.OyunKolu)OyunKolu.kur({esle:{a:'Space',b:'KeyH',x:'KeyC',y:'KeyZ',lb:'KeyN',rb:'KeyR',lt:'ArrowDown',rt:'ArrowUp',geri:'KeyC',baslat:'KeyP'},menu:()=>state!=='play'||$('docs').classList.contains('on'),ilk:()=>{const a=document.activeElement;return document.querySelector('#ayarKok .sil-vazgec')||(a&&a.matches('#ayarKok .sil-bas')?a:null)},geriMenu:()=>{if(SILME.vazgec())return true;if(state==='paused'){state='play';show(null);return true}return false},dil:()=>SAVE&&SAVE.lang||'tr',bildir:y=>{try{toast(y,'#8ff0a4',2)}catch(e){}}});addEventListener('blur',()=>{input.gas=input.brake=input.left=input.right=0});
+if(window.OyunKolu)OyunKolu.kur({esle:{a:'Space',b:'KeyH',x:'KeyC',y:'KeyZ',lb:'KeyN',rb:'KeyR',lt:'ArrowDown',rt:'ArrowUp',geri:'KeyC',baslat:'KeyP'},menu:()=>state!=='play'||$('docs').classList.contains('on'),ilk:()=>{const a=document.activeElement;return document.querySelector('.mra-ay-perde [data-s="e"]')||document.querySelector('#ayarKok .sil-vazgec')||(a&&a.matches('#ayarKok .sil-bas')?a:null)},geriMenu:()=>{if(panelGeri(1))return true;if(state==='paused'&&$('pause').classList.contains('on')){state='play';show(null);return true}return false},dil:()=>SAVE&&SAVE.lang||'tr',bildir:y=>{try{toast(y,'#8ff0a4',2)}catch(e){}}});addEventListener('blur',()=>{input.gas=input.brake=input.left=input.right=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 let px=0,py=0,pd=0;canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;pd=0});
 addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-px,dy=e.clientY-py;pd+=Math.abs(dx)+Math.abs(e.clientY-py);px=e.clientX;py=e.clientY;if(FOTO.on){FOTO.y-=dx*.008;FOTO.p=clamp(FOTO.p+dy*.006,.04,1.35)}else if(phase==='drone')G.orb+=dx*.008;else camYaw=clamp(camYaw-dx*.006,-Math.PI,Math.PI)});
@@ -1999,7 +1999,13 @@ $('rbYes').onclick=()=>{$('rateBox').style.display='none';rateNow()};$('rbFeed')
 function eraseData(){const f=SAVE.full;SAVE=freshSave();SAVE.lang=L;SAVE.full=f;SILME.sil(SAVE);toast(T('erased'))}
 /* yalnız eski (gizli) satır için iki dokunuş */let eraseArm=0;
 $('setErase').onclick=()=>{if(eraseArm){eraseArm=0;eraseData();return}eraseArm=1;$('setErase').textContent=T('eraseSure');setTimeout(()=>{eraseArm=0;$('setErase').textContent=T('erase')},4000)};$('setRate').onclick=rateNow;$('setFeed').onclick=feedback;$('sShare').onclick=()=>shareGame(0);
-let backTo='menu';
+/* backTo: Ayarlar'ın, helpTo: Nasıl Oynanır'ın döneceği ekran (ayrı tutulur: mola › Ayarlar › Nasıl Oynanır › ✕ › ✕ molaya döner) */
+let backTo='menu',helpTo='menu';
+/* Geri (Esc, P, kolda B, Android geri): açık paneli ✕ gibi bir adım kapatır; kaydedilmemiş ayar varsa ✕ gibi sorar. Üstte soru ya da başka pencere varsa o kapanır
+   (pencereler Escape'i kendisi dinler; dis: tuş klavyeden gelmediyse Escape biz göndeririz). Panel yoksa false döner */
+function panelGeri(dis){if(SILME.vazgec())return true;const k=$('help').classList.contains('on')?'hClose':$('setp').classList.contains('on')?'sClose':'';if(!k)return false;
+ const b=$(k),r=b.getBoundingClientRect(),u=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+ if(b.contains(u))b.click();else if(dis)(document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true,cancelable:true}));return true}
 function openSettings(from){backTo=from||'menu';fillSettings();show('setp')}
 function fillSettings(){$('sH').textContent=T('settings');$('sLangL').textContent=T('language');$('sSndL').textContent=T('sound');$('sSnd').textContent=SAVE.muted?T('off'):T('on');fmSet();
  $('sHelpL').textContent=T('help');$('sHelp').textContent=T('open');$('sRateL').textContent=T('rateL');$('setRate').textContent=T('rate');$('sFeedL').textContent=T('feedL');$('setFeed').textContent=T('feed');
@@ -2008,13 +2014,13 @@ function fillSettings(){$('sH').textContent=T('settings');$('sLangL').textConten
 $('bSet').onclick=()=>openSettings('menu');$('sClose').onclick=()=>{show(backTo);if(backTo==='menu')renderMenu()};
 $('sSnd').onclick=()=>{setMute(!SAVE.muted);fillSettings()};$('sHelp').onclick=()=>openHelp('setp');
 document.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{pickLang(b.dataset.sl);fillSettings()});
-function openHelp(from){backTo=from||'menu';$('hH').textContent=T('help');
+function openHelp(from){helpTo=from||'menu';$('hH').textContent=T('help');
  let h=HELP[L].map(([a,b])=>`<div class="tip"><b>${a}</b><br>${b}</div>`).join('');
  h+=`<div class="tip"><b>${T('keys')}</b>`+KEYS[L].map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:2px 0"><span style="color:#cfe0cf">${k}</span><span>${v}</span></div>`).join('')+`</div>`;
 h+=L==='en'?`<div class="tip"><b>Licences and sources</b><br>Map and road data: © OpenStreetMap contributors (ODbL), routes via OSRM. Elevation: Copernicus DEM; horizon mountains: AWS Terrain Tiles (Mapzen; SRTM, GMTED, ETOPO1). Fonts: Barlow Condensed, Rubik (SIL OFL). 3D engine: three.js (MIT). Asphalt, ground, concrete, plaster textures and tree models: Poly Haven (CC0). Engine, bird and gull sounds: OpenGameArt CC0 (GGBotNet, isaiah658, Rango Mango). Air brake, gear lever, road noise and turn signal relay: Freesound (CC0: rabbydaw, craigsmith, callmethefoo, artemditkovsky; CC BY 4.0: "Bus, Air Brake, A.wav" by InspectorJ, www.jshaw.co.uk). Radio calls: the developer's own voice (ElevenLabs voice clone). Music: Mr. Anduv! FM, the developer's own songs. Other drawings and models are our own.</div>`:`<div class="tip"><b>Lisanslar ve kaynaklar</b><br>Harita ve yol verisi: © OpenStreetMap katkıcıları (ODbL), rotalar OSRM ile. Yükseklik: Copernicus DEM; ufuk dağları: AWS Terrain Tiles (Mapzen; SRTM, GMTED, ETOPO1). Yazı tipleri: Barlow Condensed, Rubik (SIL OFL). 3B motor: three.js (MIT). Asfalt, zemin, beton, sıva dokuları ve ağaç modelleri: Poly Haven (CC0). Motor, kuş ve martı sesleri: OpenGameArt CC0 (GGBotNet, isaiah658, Rango Mango). Hava freni, vites kolu, yol uğultusu ve sinyal rölesi: Freesound (CC0: rabbydaw, craigsmith, callmethefoo, artemditkovsky; CC BY 4.0: InspectorJ'nin "Bus, Air Brake, A.wav" kaydı, www.jshaw.co.uk). Telsiz anonsları: yapımcının kendi sesi (ElevenLabs ses klonu). Müzik: Mr. Anduv! FM, yapımcının kendi şarkıları. Diğer çizim ve modeller bizim.</div>`;
  h+=`<div class="setrow"><span class="sig">Bir Mr. Anduv! yapımıdır.</span><button class="btn sm" id="hReset">${T('resetTips')}</button></div>`;$('hBody').innerHTML=h;
  $('hReset').onclick=()=>{SAVE.tips={};save();toast(T('tipsReset'))};show('help')}
-$('bHelp').onclick=()=>openHelp('menu');$('hClose').onclick=()=>{if(backTo==='setp')openSettings('menu');else{show(backTo);if(backTo==='menu')renderMenu()}};
+$('bHelp').onclick=()=>openHelp('menu');$('hClose').onclick=()=>{if(helpTo==='setp')openSettings(backTo);else{show(helpTo);if(helpTo==='menu')renderMenu()}};
 
 // ---- ses
 let AC=null,eng=null;
@@ -2106,7 +2112,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/tesis.js?v=4"></script>
 <script src="js/kenar.js?v=4"></script><script src="js/supurme.js?v=3"></script><script src="js/uzun-dorse.js?v=2"></script>
 <script src="js/korkuluk.js?v=4"></script><script src="js/sis.js?v=1"></script><script src="js/yolkenari.js?v=4"></script>
-<script src="js/grafik.js"></script>
+<script src="js/grafik.js?v=2"></script>
 <script src="js/direksiyon.js?v=3"></script>
 <script src="js/bogaz.js?v=1"></script>
 <script src="js/gemi.js"></script>
@@ -2115,10 +2121,10 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/tir-model.js?v=1"></script><script src="js/dorse-model.js?v=1"></script>
 <script src="js/yol.js"></script>
 <script src="js/hava.js"></script><script src="js/islak-yansima.js?v=1"></script>
-<script src="js/kisa.js?v=2"></script>
-<script src="js/tema.js?v=2"></script>
+<script src="js/kisa.js?v=3"></script>
+<script src="js/tema.js?v=3"></script>
 <script src="js/dis-muzik.js?v=2"></script>
-<script src="js/his.js?v=4"></script>
+<script src="js/his.js?v=5"></script>
 <script src="js/gorsel.js?v=3"></script><script src="js/telsiz.js?v=2"></script><script src="js/camyagmur.js?v=1"></script><script src="js/gece.js?v=1"></script><script src="js/ses-ek.js?v=1"></script><script src="js/ses-tir.js?v=3"></script><script src="js/ufuk.js?v=1"></script><script src="js/yesil.js?v=1"></script><script src="js/bulut.js?v=1"></script><script src="js/kanatuc.js?v=1"></script>
 <script src="js/otomobil.js?v=7"></script><script src="js/direk.js?v=3"></script>
 <script src="js/firkete.js?v=2"></script>
