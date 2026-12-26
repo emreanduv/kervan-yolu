@@ -1,0 +1,6 @@
+• Dokunmatikte yuvarlak direksiyon geldi; istersen Ayarlar'dan eski düğmelere dönersin.
+• Teslim süreleri hız sınırına uyan sürücüye yetiyor.
+• Virajda dorse yol kenarındaki dikme ve korkulukların içinden geçmiyor.
+• Ağaçlar daha doğal.
+• Yazılar açık ve koyu temada daha okunur; Ayarlar'a Yazı boyutu eklendi.
+• Serbest Sürüş'te havayı sen seçebilirsin: açık, yağmurlu, karlı ya da sisli.
