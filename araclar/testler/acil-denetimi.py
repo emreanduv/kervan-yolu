@@ -32,8 +32,11 @@ async def one(p,TIP):
         for(let k=0;k<30*sn;k++){G.t+=dt;placeVehicles(dt);updParticles(dt);
          /* sedye ve sağlık ekibi aracın gövde kutusuna girmesin (Emre 8 Ara 2026: "sedyeyle aracın içinden geçtiler") */
          const K=(typeof ACIL.kisiler==='function')?ACIL.kisiler():null;if(!K||!K.sedye||!K.sedye.visible)continue;
-         truck.g.updateMatrixWorld(true);const kutu=new THREE.Box3();truck.g.traverse(o=>{if(o.isMesh&&gorunur(o)){const b=new THREE.Box3().setFromObject(o);const c=b.getCenter(new THREE.Vector3());if(c.y-truck.g.position.y>.4)kutu.union(b)}});
-         if(kutu.isEmpty())continue;kutu.expandByScalar(-.15);const p=K.sedye.position.clone();p.y=kutu.min.y+.5;if(kutu.containsPoint(p))ic++}
+         /* kutu aracın kendi ekseninde: dünya eksenli kutu, araç yolda çapraz durunca şişip sahte uyarı veriyordu */
+         const y0=truck.g.position.clone(),r0=truck.g.rotation.clone();truck.g.position.set(0,0,0);truck.g.rotation.set(0,0,0);truck.g.updateMatrixWorld(true);
+         const kutu=new THREE.Box3();truck.g.traverse(o=>{if(o.isMesh&&gorunur(o)){const b=new THREE.Box3().setFromObject(o);if(b.getCenter(new THREE.Vector3()).y>.4)kutu.union(b)}});
+         truck.g.position.copy(y0);truck.g.rotation.copy(r0);truck.g.updateMatrixWorld(true);
+         if(kutu.isEmpty())continue;kutu.expandByScalar(-.15);const p=truck.g.worldToLocal(K.sedye.position.clone());p.y=kutu.min.y+.5;if(kutu.containsPoint(p))ic++}
         snapCam();return ic}"""
       icinden=await pg.evaluate(OLC,4)
       await pg.screenshot(path=f'/tmp/acil-den/{TIP}-2.png')
