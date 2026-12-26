@@ -20,7 +20,8 @@ const A={tr:{oyun:'🎮 Oyun',dilA:'Oyunun dili.',temaA:'Menü ve panellerin ren
   yardim:'💬 Yardım ve destek',nasil:'❓ Nasıl Oynanır',nasilA:'Kontroller, ipuçları ve rehber.',ac:'Aç',puan:'⭐ Puan ver',puanA:'Beğendiysen mağazada bir puan çok yardımcı olur.',
   oner:'📣 Arkadaşına öner',onerA:'Oyunu bir arkadaşına gönder.',yaz:'✉️ Bize yaz',yazA:'Hata, öneri ya da soru: doğrudan yapımcıya gider.',gonder:'Gönder',
   diger:'🎲 Diğer oyunlarımız',digerA:'Mr. Anduv! oyunları ve uygulamaları.',gor:'Gör',lis:'📜 Lisanslar ve kaynaklar',lisA:'Harita, yükseklik, ses, yazı tipi ve model kaynakları (Nasıl Oynanır\'ın sonunda).',
-  sil:'🗑️ Verilerimi sil',silA:'Kazanç, sefer ve ayarlar silinir. Tam Sürüm kalır.'},
+  sil:'🗑️ Verilerimi sil',silA:'Kazanç, sefer ve ayarlar silinir. Tam Sürüm kalır.',
+  emin:'⚠️ Emin misin?',eminA:'Kazanç, sefer ve ayarlar silinir, geri alınamaz. Tam Sürüm kalır.',evet:'Evet, sil',vazgec:'Vazgeç'},
  en:{oyun:'🎮 Game',dilA:'The game language.',temaA:'Colour of menus and panels. System follows your phone’s dark/light setting.',
   sesA:'All game sound. When off, music, engine and radio are silent.',fmA:'Volume of the Mr. Anduv! FM radio.',telA:'Short radio calls from the escort car and dispatch.',
   grafikA:'Auto picks for your device and steps down if it stutters. Low draws light for battery and heat; High is the sharpest picture.',
@@ -29,7 +30,8 @@ const A={tr:{oyun:'🎮 Oyun',dilA:'Oyunun dili.',temaA:'Menü ve panellerin ren
   yardim:'💬 Help and support',nasil:'❓ How to Play',nasilA:'Controls, tips and the guide.',ac:'Open',puan:'⭐ Rate',puanA:'If you like it, a store rating helps a lot.',
   oner:'📣 Tell a friend',onerA:'Send the game to a friend.',yaz:'✉️ Write to us',yazA:'Bug, idea or question: goes straight to the developer.',gonder:'Send',
   diger:'🎲 Our other games',digerA:'Mr. Anduv! games and apps.',gor:'See',lis:'📜 Licences and sources',lisA:'Map, elevation, sound, font and model sources (at the end of How to Play).',
-  sil:'🗑️ Erase my data',silA:'Earnings, trips and settings are erased. Full Version stays.'}};
+  sil:'🗑️ Erase my data',silA:'Earnings, trips and settings are erased. Full Version stays.',
+  emin:'⚠️ Are you sure?',eminA:'Earnings, trips and settings are erased for good. Full Version stays.',evet:'Yes, delete',vazgec:'Cancel'}};
 const at=k=>A[L==='en'?'en':'tr'][k];
 const yazi=(id,y)=>{const e=$(id);return (e&&e.textContent.trim())||y};
 const gorunur=id=>{const e=$(id);return !!e&&!e.hidden&&e.style.display!=='none'};
@@ -42,8 +44,20 @@ function acKap(k,baslik,aciklama,oku,yaz,goster){return {k,baslik,aciklama,secen
 const ayril=fn=>()=>AyarEkrani.cik(fn);
 const FMSES=[['0.3','%30'],['0.55','%55'],['0.8','%80'],['1','%100']];
 function fmOku(){const F=window.MrAnduvFM;const v=F?F.durum().vol:1;let e=FMSES[0];FMSES.forEach(o=>{if(Math.abs(+o[0]-v)<Math.abs(+e[0]-v))e=o});return e[0]}
-let silT=0;
+/* Verilerimi sil: ilk dokunuş aynı satırda soruyu açar. "Vazgeç" öne seçilidir ve soru açıldıktan sonraki 0,7 sn "Evet" işlemez (çift dokunuş ya da basılı kalan tuş silmez).
+   Soru 6 sn sonra, başka bir düğmeye basılınca, Esc / kolda B / Android geri ile ya da uygulama arka plana gidince kapanır. Kaydedilmemiş seçimlere dokunmaz. */
+let silAcik=false,silT=0,silAn=0;
+function silOdak(c){const b=kok.querySelector('.'+c);if(b)try{b.scrollIntoView({block:'center'});b.focus({preventScroll:true})}catch(e){}}
+function silSor(){silAcik=true;silAn=performance.now();clearTimeout(silT);silT=setTimeout(silKapat,6000);AyarEkrani.yenile();silOdak('sil-vazgec')}
+function silKapat(){if(!silAcik)return false;const o=document.activeElement,icte=!!(o&&o.closest&&o.closest('.sil-vazgec,.sil-evet'));silAcik=false;clearTimeout(silT);AyarEkrani.yenile();if(icte)silOdak('sil-bas');return true}
+const silSatir={get baslik(){return at(silAcik?'emin':'sil')},get aciklama(){return at(silAcik?'eminA':'silA')},
+ get dugmeler(){return silAcik?[[at('evet'),()=>{if(performance.now()-silAn<700)return;silKapat();eraseData()},'kirmizi sil-evet'],[at('vazgec'),silKapat,'on sil-vazgec']]:[[T('erase'),silSor,'kirmizi sil-bas']]}};
+document.addEventListener('click',e=>{if(silAcik&&!(e.target.closest&&e.target.closest('.sil-bas,.sil-evet,.sil-vazgec')))silKapat()});
+addEventListener('keydown',e=>{if(!silAcik)return;if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();silKapat()}else if(!/^(Tab|Enter|Space|Shift|Arrow)/.test(e.code))silKapat()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silKapat()});
+SILME.vazgec=silKapat;
 function kur(){
+ silAcik=false;clearTimeout(silT);
  try{fillSettings()}catch(e){}   // gizli satırların yazıları güncel dile gelsin
  const oyun=[
   {k:'dil',baslik:'🌐 Dil · Language',aciklama:at('dilA'),secenekler:[['tr','🇹🇷 Türkçe'],['en','🇬🇧 English']],oku:()=>L,yaz:v=>{pickLang(v);try{fillSettings()}catch(e){}},son:true,ceviriYok:true},
@@ -66,7 +80,7 @@ function kur(){
  yr.push({baslik:at('oner'),aciklama:at('onerA'),dugmeler:[[at('gonder'),()=>$('sShare').click()]]},{baslik:at('yaz'),aciklama:at('yazA'),dugmeler:[[at('gonder'),()=>$('setFeed').click()]]});
  if(window.Vitrin&&Vitrin.liste().length)yr.push({baslik:at('diger'),aciklama:at('digerA'),dugmeler:[[at('gor'),()=>Vitrin.ac()]]});
  yr.push({baslik:at('lis'),aciklama:at('lisA'),dugmeler:[[at('ac'),ayril(()=>{openHelp('setp');setTimeout(()=>{const b=$('hBody');if(b)b.scrollTop=b.scrollHeight},50)})]]},
-  {baslik:at('sil'),aciklama:at('silA'),dugmeler:[[yazi('setErase','Sil'),()=>{$('setErase').click();kur();clearTimeout(silT);silT=setTimeout(()=>{if(getComputedStyle($('setp')).display!=='none')kur()},4100)},'kirmizi']]});
+  silSatir);
  gruplar.push({baslik:at('yardim'),satirlar:yr});
  AyarEkrani.ac(kok,{dil:()=>L==='en'?'en':'tr',koyu:()=>!document.documentElement.classList.contains('aydinlik'),gruplar,kaydedildi:()=>kur(),imza:false});
 }
