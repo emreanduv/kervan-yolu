@@ -13,10 +13,10 @@ const RAY_Y0=.52,RAY_Y1=.82,KENAR=5.4;
 let MAT=null,DMAT=null;
 function malz(){if(!MAT){MAT=new THREE.MeshStandardMaterial({color:0xb9bec2,metalness:.75,roughness:.42,side:THREE.DoubleSide});DMAT=new THREE.MeshStandardMaterial({color:0x8d9296,metalness:.6,roughness:.55})}}
 function temizle(){for(const o of KUR){if(o.parent)o.parent.remove(o);if(o.geometry)o.geometry.dispose()}KUR=[]}
-/* yol yönü değişimi (rad/m) ve işaretli yan: + sağa dönüş */
+/* yol yönü değişimi (rad/m): + sola dönüş (y yukarı, atan2(x,z) artar) */
 function kivrim(i,ds){const a=Math.max(1,i-Math.round(18/ds)),b=Math.min(NS-2,i+Math.round(18/ds));
  const h1=Math.atan2(RS[a+1].x-RS[a].x,RS[a+1].z-RS[a].z),h2=Math.atan2(RS[b+1].x-RS[b].x,RS[b+1].z-RS[b].z);let d=h2-h1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d/Math.max(1,(b-a)*ds)}
-function gerekli(i,s,ds){/* dış viraj: sola dönüşte sağ yan dıştır (sideAt'te + sağ) */const k=kivrim(i,ds);if(Math.abs(k)>1/260&&Math.sign(-k)===s)return true;
+function gerekli(i,s,ds){/* dış viraj: sola dönüşte sağ yan dıştır (sideAt'te + sağ). 26 Aralık 2026'ya dek işaret tersti: korkuluk virajın içine, dorsenin kestiği yana dikiliyordu */const k=kivrim(i,ds);if(Math.abs(k)>1/260&&Math.sign(k)===s)return true;
  /* yol kenarı düşüyor: 30 m dışarıda zemin yolun 6 m altında */const p=sideAt(i,s*25);return getH(p.x,p.z)<RY[i]-3.5}
 function bosluk(ds){const B=new Uint8Array(NS);const kapat=(i,m)=>{const r=Math.round(m/ds);for(let k=Math.max(0,i-r);k<=Math.min(NS-1,i+r);k++)B[k]=1};
  const gi=(typeof PORTOPS!=='undefined'&&PORTOPS&&PORTOPS.gi)||Math.round(220/ds);for(let k=0;k<Math.min(NS,gi+Math.round(120/ds));k++)B[k]=1;
@@ -44,7 +44,7 @@ function kesim(i0,i1,s){malz();const ds=ROADLEN/(NS-1);const adim=Math.max(1,Mat
  const D=new THREE.BoxGeometry(.1,1.05,.14);D.translate(0,.42,0);const dm=new THREE.InstancedMesh(D,DMAT,n);const o3=new THREE.Object3D();let c=0;
  for(let k=0;k<n;k++){if(yuk(k)<1)continue;const q=P[k];const a=P[Math.max(0,k-1)],b=P[Math.min(n-1,k+1)];const h=Math.atan2(b.x-a.x,b.z-a.z);
   const p=sideAt(q.i,s*(kenarUzak(q.i,s,KENAR)+.12));o3.position.set(p.x,getH(p.x,p.z)-.3,p.z);o3.rotation.set(0,h,0);o3.updateMatrix();dm.setMatrixAt(c++,o3.matrix)}
- dm.count=c;dm.castShadow=true;dm.userData.ince=1;dm.userData.korkuluk=1;dm.userData.parca=ray.userData.parca;dm.frustumCulled=false;scene.add(dm);KUR.push(dm)}
+ dm.count=c;dm.castShadow=true;dm.userData.ince=1;dm.userData.korkuluk=1;dm.userData.parca=ray.userData.parca;dm.userData.ray=ray;/* q. dikme, rayın q+2. sütununda (uçtaki ikişer sütun yere iner) */dm.frustumCulled=false;scene.add(dm);KUR.push(dm)}
 function kur(){temizle();if(typeof RS==='undefined'||!RS.length||!RY)return;const ds=ROADLEN/(NS-1);const B=bosluk(ds);const cift=RG().cift;
  for(const s of(cift?[1]:[1,-1])){let bas=-1;const enAz=Math.round(36/ds),birles=Math.round(30/ds);let son=-1e9;
   const kapat=(a,b)=>{if(b-a>=enAz)kesim(a,b,s)};

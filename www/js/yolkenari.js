@@ -32,7 +32,7 @@ function dikmeler(){const n=Math.ceil(NS/4)*2+4;const gov=new THREE.InstancedMes
   for(const s of(cift?[1]:[1,-1])){if(c>=n)break;if(kork.has(s*1e6+i))continue;const U=kenarUzak(i,s,5.6),x=RS[i].x-tz*s*U,z=RS[i].z+tx*s*U;/* firketede yolun öbür koluna düşmesin */if(!kenarSigar(i,s,5.6))continue;
    /* +s yanında trafik artan i yönünde gider: kırmızı yüz (yerel -z) gelen trafiğe, yani -t'ye bakar */dm.position.set(x,getH(x,z),z);dm.rotation.set(0,Math.atan2(tx,tz)+(s>0?0:Math.PI),0);dm.updateMatrix();
    gov.setMatrixAt(c,dm.matrix);rk.setMatrixAt(c,dm.matrix);rb.setMatrixAt(c,dm.matrix);c++}}
- gov.castShadow=true;for(const m of[gov,rk,rb]){m.count=c;if(m===gov)m.userData.ince=1;m.userData.gecirgen=1;m.userData.yolKenari=1;m.frustumCulled=false;m.instanceMatrix.needsUpdate=true;scene.add(m);
+ gov.castShadow=true;for(const m of[gov,rk,rb]){m.count=c;m.userData.dikme=1;/* uzun yük geçerken sökülür (uzun-dorse.js) */if(m===gov)m.userData.ince=1;m.userData.gecirgen=1;m.userData.yolKenari=1;m.frustumCulled=false;m.instanceMatrix.needsUpdate=true;scene.add(m);
   /* parça parça çizim (js/parca.js): uzaktaki dikme çizilmez */for(const p of(window.PARCACIZ?PARCACIZ.bol(m,{gor:500}):[m]))KUR.push(p)}return c}
 /* eski kutu dikmeleri (buildRegion içinde kurulan .18×1×.18 kutu + turuncu küp) sahneden kalkar */
 function eskiDikmeKaldir(){const sil=[];scene.traverse(o=>{if(!o.isInstancedMesh||!o.geometry||!o.geometry.parameters)return;const q=o.geometry.parameters;
@@ -70,7 +70,7 @@ function lambalar(){if(typeof KENT==='undefined'||!KENT)return 0;
   const x=RS[i].x-tz*s*UZ,z=RS[i].z+tx*s*UZ;dm.position.set(x,getH(x,z),z);/* kol yola uzanır: yerel +z yol eksenine */dm.rotation.set(0,Math.atan2(tz*s,-tx*s),0);dm.updateMatrix();
   for(const m of[mD,mK,mB,mI])m.setMatrixAt(k,dm.matrix);const hx=RS[i].x-tz*s*(UZ-KOL-.22),hz=RS[i].z+tx*s*(UZ-KOL-.22);pm.position.set(hx,getH(hx,hz)+.04,hz);YER.push(hx,getH(hx,hz)+.04,hz);pm.updateMatrix();mP.setMatrixAt(k,pm.matrix);k++}
  mD.castShadow=mK.castShadow=true;LAMBA={IM,PM,yan:false,yer:YER/* ıslak yansıma (js/islak-yansima.js): armatürün altındaki asfalt */};const L0=LAMBA;
- for(const m of[mD,mK,mB,mI,mP]){m.count=k;if(m===mD)m.userData.ince=1;m.userData.gecirgen=1;m.userData.yolKenari=1;m.frustumCulled=false;m.instanceMatrix.needsUpdate=true;scene.add(m);
+ for(const m of[mD,mK,mB,mI,mP]){m.count=k;if(m===mD)m.userData.ince=1;if(m!==mP)m.userData.dikme=1;/* uzun yükün geçtiği lamba da sökülür */m.userData.gecirgen=1;m.userData.yolKenari=1;m.frustumCulled=false;m.instanceMatrix.needsUpdate=true;scene.add(m);
   /* parça parça çizim (js/parca.js); ışık havuzu yalnız akşam ve gece */const kosul=m===mP?()=>L0.yan:null;if(m===mP)m.visible=false;
   for(const p of(window.PARCACIZ?PARCACIZ.bol(m,{gor:700,n:32,pay:25,kosul}):[m]))KUR.push(p)}
  todUygula();return k}

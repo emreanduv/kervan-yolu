@@ -218,7 +218,7 @@ body.fotom #speedo,body.fotom #cl,body.fotom #cr,body.fotom #bcam,body.fotom #hS
 <script src="js/agac.js?v=2"></script>
 <script>
 "use strict";
-const VERSION='1.3.38';   // ios.yml ve android.yml'deki sürüm adıyla aynı tutulur
+const VERSION='1.3.39';   // ios.yml ve android.yml'deki sürüm adıyla aynı tutulur
 // ================= METİNLER =================
 const STR={
 tr:{lGece:"Taşıma izni",lRefakat:"Güvenlik refakati",rf_polis:"Trafik polisi",rf_jandarma:"Jandarma trafik",docsSart:"İZİN ŞARTLARI",docsGece:"Yalnız gece taşınır (22:00–06:00), gece ücreti navlunda.",docsRef:"Önde {k} refakat eder, köy girişlerinde trafiği durdurur.",docsHiz:"Hız: yerleşimde 30, dışında 50 km/sa.",tz_pol_polis:"Trafik polisi: Konvoy hazır, önden yolu açıyoruz. Bizi takip edin.",tz_pol_jandarma:"Jandarma: Konvoy hazır, önden yolu açıyoruz. Bizi takip edin.",tz_koyPol:"Refakat: Köy girişini kapattık, karşı yön bekliyor. 20 ile geçin.",t_yakitHint:"Akaryakıt tesisi {m} m ileride: sağdaki cebe gir, turuncu YAKIT halkasında dur, YAKIT AL'a bas.",tz_karsi2:"Eskort 1: Karşıdan araç geliyor, sağında kal.",k_ordino:"Liman çıkış belgesi (ordino) ve irsaliye",docsTxtF:"Limandan çıkan her yükün belgeleri kapıda kontrol edilir: çıkış belgesi ve irsaliye; ağır ve gabari dışı yükte özel izinler, ithal yükte gümrük beyannamesi. Serbest modda bedel yok, belgeleri teslim et.",docsOkF:"BELGELERİ TESLİM ET",t_gumrukF:"İthal yük: önce gümrük muayenesi, sonra belgeler ve çıkış kapısı.",tz_acik:"Eskort 1: Önümüz açık, aynı tempoda devam.",tz_karsi:"Eskort 1: Karşıdan araç geliyor, bankete aldım, dörtlüsü yanıyor. Sağında kal, gelebilirsin.",tz_karsiV:"Eskort 1: Karşıdan gelen aracı virajdan önce durdurdum, kanat ucu karşı şeridi süpürecek. Viraj senin, geniş al.",tz_kopru:"Eskort 2: Arka temiz, şerit bizde.",tz_viraj1:"Eskort 1: Önde keskin viraj, karşı şerit kapalı, gelebilirsin.",tz_viraj2:"Eskort 1: Viraj temiz, sağa yanaş, yavaş gel.",tz_viraj3:"Eskort 1: Kanat ucu bariyere yakın, kaldırma payın var, ağır gel.",tz_koy:"Eskort 1: Köy girişi, yayalar var. 20 ile geçiyoruz.",tz_arka:"Eskort 2: Arkada trafik birikti, uygun yerde sağa çekip geçirelim.",tz_son:"Eskort 1: Saha girişi göründü. Eline sağlık usta.",fb_yol:"{r} hattında {to} yönü açık, ağır vasıta trafiği normal.",fb_ruzgar:"Bölgede rüzgâr {w} m/s; uzun yük taşıyanlar dikkatli olsun.",fb_buz:"Yaylada buzlanma uyarısı: zincirsiz yokuşa girmeyin.",fb_gece:"Gece sürüşünde eskort ışıklarınızı açık tutun, iyi yolculuklar.",fb_konvoy:"Özel yük konvoyu yolda; sürücülerden sabır rica ediyoruz.",fb_mola:"4,5 saatte bir mola: takograf dostunuzdur.",yakitL:"Yakıt",a_yakit:"YAKIT AL",a_kantar:"TARTIL",k_yakit:"Motorin",t_yakitAl:"Pompa çalışıyor…",t_yakitOk:"{l} L motorin alındı: {tl}",t_yakitAz:"Yakıt sahaya yetmez ({l} L). {m} m ileride dinlenme tesisinde yakıt al.",t_yakitRez:"Yedek depoya düştün!",t_yakitBitti:"Yakıt bitti! Kenara çek, yakıt servisi geliyor.",t_yakitServis:"Yol yardım 60 L motorin getirdi: {tl}",t_kantarHint:"{m} m ileride kantar: sağdaki cebe gir, ağır yük tartılmadan geçilmez.",t_kantar:"Kantar fişi: toplam {t} t (yük {y} t, çekici ve dorse {d} t).",t_aks:"Aks yükleri: ön aks {o} t, diğer her aks hattı {a} t ({n} dorse hattı, lastik başı {l} t). İzin belgesine uygun.",t_aksIzin:"Aks hattı yükü özel izinle taşınıyor.",t_kantarCeza:"Kantara girmeden geçtin: 5.000 ₺ ceza.",t_kantarKacti:"Kantarı atladın.",foto:"Fotoğraf modu",fCek:"Çek",fSaat:"Saat",fYuk:"Yakın",fKapat:"Kapat",fIpucu:"Sürükle: döndür · iki parmak / tekerlek: yaklaş",fKaydet:"Fotoğrafı kaydet ya da paylaş",fSure:"Kervan Yolu ile çektim",sub:"Uzun yolun ustası ol",free:"Serbest Sürüş",career:"Seferler",
@@ -416,7 +416,7 @@ const _pit={sx:NaN,sz:NaN,n:-1,x:0,z:0};function pitPos(){if(_pit.sx!==SITE.x||_
 const siteMask=(x,z)=>{const s=1-sstep(48,78,Math.hypot(x-SITE.x,z-SITE.z));if(s>=1||typeof RS==='undefined'||!RS||!RS.length)return s;const p=pitPos();return Math.max(s,1-sstep(20,34,Math.hypot(x-p.x,z-p.z)))};
 const world={turbines:[],rotors:[],lights:[],markers:[],boards:[],clouds:[]};
 const OBS=[];const obsC=(x,z,r)=>OBS.push({c:1,x,z,r});const obsR=(x0,x1,z0,z1)=>OBS.push({c:0,x0,x1,z0,z1});
-function hitObs(x,z){for(const o of OBS){if(o.c){if((x-o.x)**2+(z-o.z)**2<o.r*o.r)return true}else if(x>o.x0&&x<o.x1&&z>o.z0&&z<o.z1)return true}return false}
+/* değilen engelin kendisi döner: hareket engeli hangi cisme değildiğini bilsin (hepsi aynı sayılınca bir levhaya değen tır başka engele girebiliyordu) */function hitObs(x,z){for(const o of OBS){if(o.serbest)continue;if(o.c){if((x-o.x)**2+(z-o.z)**2<o.r*o.r)return o}else if(x>o.x0&&x<o.x1&&z>o.z0&&z<o.z1)return o}return false}
 const DEPOT={x:8,z:16};
 
 // ---- Tesis planı: dinlenme tesisi (akaryakıt) ve kantar, köy/aktarma/zincir alanıyla çakışmayacak yerde; zemini düzlenir
@@ -1555,7 +1555,7 @@ function collides(v,nx,nz,hepsi){if(!hepsi&&TILED&&window.bariyerVar&&bariyerVar
  if(v===truck.v){// tır + dorse + yük: tam dış çizgi
   const dx=nx-v.x,dz=nz-v.z,ign=[truck.g,trailer.g];
   for(const[g,yuk]of[[truck.g,false],[trailer.g,false],[trailer.g,true]]){if(!g||!g.visible)continue;const b=cevreKutu(g,yuk);if(b.isEmpty())continue;g.updateMatrixWorld();
-   for(const[x,y,z]of cevreNoktalari(b,1)){_cvV.set(x,y,z).applyMatrix4(g.matrixWorld);_cvV.x+=dx;_cvV.z+=dz;if(vur(katiVar(_cvV.x,_cvV.y,_cvV.z,ign))||vur(hitObs(_cvV.x,_cvV.z)&&_cvV.y<getH(_cvV.x,_cvV.z)+3.5?true:null))return true}}
+   for(const[x,y,z]of cevreNoktalari(b,1)){_cvV.set(x,y,z).applyMatrix4(g.matrixWorld);_cvV.x+=dx;_cvV.z+=dz;if(vur(katiVar(_cvV.x,_cvV.y,_cvV.z,ign))||vur(_cvV.y<getH(_cvV.x,_cvV.z)+3.5?hitObs(_cvV.x,_cvV.z):null))return true}}
   /* ince direk (levha, 0,2 m): dış çizginin ön noktaları 1,7 m arayla durur, direk aradan geçerdi. Giden kenara (ileride tampon, geride dorse arkası)
      0,3 m arayla bakılır; kare hızı düşünce tır bir karede direği atlamasın diye eski ve yeni konumun arası da 0,2 m arayla sınanır */
   {const s=fx*dx+fz*dz,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.2)),ar=trailer.g&&trailer.g.visible?trailer.g:truck.g;
@@ -2104,8 +2104,8 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/duvar.js?v=2"></script>
 <script src="js/yasam.js?v=4"></script>
 <script src="js/tesis.js?v=4"></script>
-<script src="js/kenar.js?v=4"></script><script src="js/supurme.js?v=1"></script><script src="js/uzun-dorse.js?v=1"></script>
-<script src="js/korkuluk.js?v=2"></script><script src="js/sis.js?v=1"></script><script src="js/yolkenari.js?v=3"></script>
+<script src="js/kenar.js?v=4"></script><script src="js/supurme.js?v=2"></script><script src="js/uzun-dorse.js?v=2"></script>
+<script src="js/korkuluk.js?v=3"></script><script src="js/sis.js?v=1"></script><script src="js/yolkenari.js?v=4"></script>
 <script src="js/grafik.js"></script>
 <script src="js/direksiyon.js?v=3"></script>
 <script src="js/bogaz.js?v=1"></script>
@@ -2120,7 +2120,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/dis-muzik.js?v=2"></script>
 <script src="js/his.js?v=4"></script>
 <script src="js/gorsel.js?v=3"></script><script src="js/telsiz.js?v=1"></script><script src="js/camyagmur.js?v=1"></script><script src="js/gece.js?v=1"></script><script src="js/ses-ek.js?v=1"></script><script src="js/ses-tir.js?v=3"></script><script src="js/ufuk.js?v=1"></script><script src="js/yesil.js?v=1"></script><script src="js/bulut.js?v=1"></script><script src="js/kanatuc.js?v=1"></script>
-<script src="js/otomobil.js?v=7"></script>
+<script src="js/otomobil.js?v=7"></script><script src="js/direk.js?v=1"></script>
 <script src="js/firkete.js?v=2"></script>
 <script src="js/kar-koridoru.js?v=1"></script>
 <script src="js/yogun-sis.js?v=1"></script>
