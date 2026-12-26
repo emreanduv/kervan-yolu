@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verilerimi sil denetimi. S1 ilk dokunuş soruyu gösterir, hiçbir şey silmez, kaydedilmemiş seçim durur, öne seçili düğme Vazgeç'tir, hızlı ikinci dokunuş (çift dokunuş) silmez;
+S1b aynı noktaya 80–500 ms arayla 8 dokunuş hiçbir ekran ölçüsünde, dilde ve yönde silmez, soruyu yeniden açmaz; ortak ayar uyarısı yalnız tarayıcıda çıkar;
 S2 süre, başka düğme, Esc, kolda B, Android geri (SILME.vazgec) soruyu kapatır ve silmez; S3 onaylanınca kayıt ve ortak ayarlar gider, Tam Sürüm bir an bile kaybolmaz;
 S4 silmeden sonra hiçbir şey yazamaz; S5 açık ikinci sekme eski kaydı geri yazamaz; S6 iCloud karşılaştırması bitmeden kayıt yazılmaz, buluttan gelen yeni kayıt ezilmez,
 karşılaştırma bitmeden yapılan silme buluttan geri dönmez. Kullanım: python3 araclar/testler/silme-denetimi.py [www]"""
@@ -43,9 +44,9 @@ try:
   bak('S1 soru görünür',pg.evaluate(GOR));bak('S1 ilk dokunuş silmez',kayit(pg).get('money')==777000)
   bak('S1 kaydedilmemiş seçim durur',pg.evaluate("AyarEkrani.degisiklikVar()"))
   bak('S1 öne seçili düğme Vazgeç',pg.evaluate("document.activeElement.textContent")=='Vazgeç')
-  pg.keyboard.press('Escape');pg.evaluate("()=>{for(let k=0;k<2;k++)document.querySelector('#ayarKok button.kirmizi').click()}");pg.wait_for_timeout(200);bak('S1 çift dokunuş silmez',kayit(pg).get('money')==777000)
+  pg.keyboard.press('Escape');pg.wait_for_timeout(800);pg.evaluate("()=>{for(let k=0;k<2;k++)document.querySelector('#ayarKok button.kirmizi').click()}");pg.wait_for_timeout(200);bak('S1 çift dokunuş silmez',kayit(pg).get('money')==777000)
   def kapanir(ad,js):
-   if not pg.evaluate(GOR):pg.click(SIL)
+   if not pg.evaluate(GOR):pg.wait_for_timeout(800);pg.click(SIL)
    acikti=pg.evaluate(GOR);js();pg.wait_for_timeout(150);bak('S2 '+ad,acikti and not pg.evaluate(GOR) and kayit(pg).get('money')==777000 and pg.evaluate("getComputedStyle(document.getElementById('setp')).display!=='none'"))
   kapanir('Enter öne seçiliyi (Vazgeç) basar',lambda:pg.keyboard.press('Enter'))
   kapanir('Esc',lambda:pg.keyboard.press('Escape'))
@@ -55,11 +56,11 @@ try:
   # sahte oyun kolu
   pg.evaluate("""()=>{window.KOL=Array.from({length:17},()=>({pressed:false,value:0}));navigator.getGamepads=()=>[{connected:true,buttons:KOL,axes:[0,0,0,0]}]}""");pg.wait_for_timeout(300)
   def kol(i):pg.evaluate("i=>{KOL[i].pressed=true}",i);pg.wait_for_timeout(250);pg.evaluate("i=>{KOL[i].pressed=false}",i);pg.wait_for_timeout(150)
-  pg.click(SIL);pg.wait_for_timeout(300);bak('S2 kolda seçili düğme Vazgeç',pg.evaluate("(document.querySelector('.kol-odak')||{}).textContent")=='Vazgeç')
+  pg.wait_for_timeout(800);pg.click(SIL);pg.wait_for_timeout(300);bak('S2 kolda seçili düğme Vazgeç',pg.evaluate("(document.querySelector('.kol-odak')||{}).textContent")=='Vazgeç')
   kapanir('kolda A (seçili düğme)',lambda:kol(0));kapanir('kolda B',lambda:kol(1))
   pg.evaluate("navigator.getGamepads=()=>[]");kapanir('süre dolunca',lambda:pg.wait_for_timeout(6500))
   # S3-S5
-  pg.click(SIL);pg.wait_for_timeout(900);pg.evaluate("YAZ.length=0")
+  pg.wait_for_timeout(800);pg.click(SIL);pg.wait_for_timeout(900);pg.evaluate("YAZ.length=0")
   iki.evaluate("window._eski=1;window._z=setInterval(()=>save(),20)")
   EV="""()=>{const b=[...document.querySelectorAll('#ayarKok button.kirmizi')].pop();b.click();SAVE.money=5;save();localStorage.setItem('mranduv_yazi','buyuk');dispatchEvent(new Event('pagehide'));save();
    return{ara:YAZ.filter(v=>v===null||!JSON.parse(v).full).length,ham:localStorage.getItem('kervanyolu_v1'),yazi:localStorage.getItem('mranduv_yazi')}}"""
@@ -73,6 +74,23 @@ try:
   # öbür sekmenin geç yerleşen eski yazışı açılışta atılır; silmeden sonraki gerçek ilerleme kalır
   pg.evaluate("SAVE.money=1234;save()");yeniden(pg,lambda:pg.reload());bak('S5 silmeden sonraki ilerleme kalır',kayit(pg).get('money')==1234,kayit(pg))
   iki.close();pg.evaluate("v=>localStorage.setItem('kervanyolu_v1',v)",json.dumps(KAYIT));yeniden(pg,lambda:pg.reload());k=pg.evaluate('SAVE');bak('S5 geç yerleşen eski kayıt atılır',k['money']==0 and k['full']==1 and k['lang']=='tr',k);c.close()
+  # S1b: aynı noktaya art arda dokunuş (gerçek koordinatla). Silme yalnız sayılır, sayfa açık kalır
+  c=b.new_context();pg=ac(c,{'y':{K:json.dumps(KAYIT)}});pg.evaluate("window.SILDI=0;eraseData=()=>{SILDI++}")
+  # dokunuşlar sayfanın içinden, noktada o an ne varsa ona gider: aralık kesin olur; ilk dokunuş düğmenin ortasına ve iki kenarına
+  SERI="""async([ara,pay])=>{let ac=0,ilk='';const a=[...document.querySelectorAll('#ayarKok button.kirmizi')].pop();a.scrollIntoView({block:'center'});const q=a.getBoundingClientRect(),x=q.left+q.width*pay,y=q.top+q.height/2;const soru=()=>/Emin misin|Are you sure/.test(kokY());const kokY=()=>document.getElementById('ayarKok').innerText;
+   let once=soru();for(let k=0;k<8;k++){const e=document.elementFromPoint(x,y);if(k===1)ilk=e.textContent;e.click();const s=soru();if(s&&!once)ac++;once=s;await new Promise(r=>setTimeout(r,ara))}
+   const kaldi=soru();await new Promise(r=>setTimeout(r,750));return{ac,ilk,kaldi,sildi:SILDI}}"""
+  for w,h in((390,844),(844,390),(320,568),(568,320),(768,1024),(1280,800)):
+   for l in('tr','en'):
+    pg.set_viewport_size({'width':w,'height':h});pg.evaluate("l=>{SILDI=0;pickLang(l);openSettings('menu')}",l);kotu=[]
+    for ara,pay in((80,.5),(250,.1),(250,.9),(400,.5),(500,.5)):
+      r=pg.evaluate(SERI,[ara,pay])
+      if r['sildi'] or r['ac']!=1 or r['kaldi'] or r['ilk']!=('Vazgeç' if l=='tr' else 'Cancel'):kotu.append([ara,pay,r]);pg.evaluate("SILDI=0")
+    bak(f'S1b {w}x{h} {l} art arda dokunuş',not kotu,kotu[:3])
+  UY="()=>{openSettings('menu');document.querySelector('#ayarKok button.kirmizi').click();return document.getElementById('ayarKok').innerText.includes('at this address')}"
+  bak('S1b tarayıcıda ortak ayar uyarısı',pg.evaluate(UY));pg.wait_for_timeout(800);bak('S1b uygulamada uyarı yok',not pg.evaluate("()=>{window.KY_MAGAZA='x';return("+UY+")()}"))
+  # yavaş ve bilerek basan yine siler
+  pg.evaluate("window.KY_MAGAZA=undefined;openSettings('menu')");pg.wait_for_timeout(800);pg.click(SIL);pg.wait_for_timeout(900);pg.click('#ayarKok .sil-evet');bak('S1b bilerek basınca siler',pg.evaluate('SILDI')==1);c.close()
   # S6: bulutta daha yeni kayıt varken açılışta yazma
   z=lambda v,t:json.dumps({'t':t,'v':v})
   def ozet(v):
