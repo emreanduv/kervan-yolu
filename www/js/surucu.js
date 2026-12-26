@@ -42,7 +42,7 @@ function ciz(){const s=kutu.querySelector('#adS'),k=kutu.querySelector('#adK'),j
 // ---------- denetim: vehStep'e giden girdiyi ve direksiyonu ayarlar (yalnız sürülen araç) ----------
 function yolYonu(v,i){const a=RS[Math.max(0,i-1)],b=RS[Math.min(NS-1,i+1)];const tx=b.x-a.x,tz=b.z-a.z;return(-Math.sin(v.h))*tx+(-Math.cos(v.h))*tz>=0?1:-1}
 function kivrim(i,yon,m){/* önümüzdeki m metrede en büyük eğrilik (1/yarıçap) */const n=Math.max(3,Math.round(m/ds1()));let en=0;const adim=Math.max(2,Math.round(8/ds1()));
- for(let k=0;k<n;k+=adim){const a=i+yon*k,b=a+yon*adim,c=b+yon*adim;if(c<1||c>NS-2||a<1||a>NS-2)break;const p=RS[a],q=RS[b],r=RS[c];
+ for(let k=0;k<n;k+=adim){const a=i+yon*k,b=a+yon*adim,c=b+yon*adim;if(c<1||c>NS-2||a<1||a>NS-2)break;/* tırın kendi şeridi: iç şeridin yarıçapı yol ortasından dardır; orta çizgiyle hesaplanınca sabitleyici viraja hızlı giriyor, yük kayıyordu (Emre, 26 Aralık 2026) */const p=sideAt(a,yon*LANE),q=sideAt(b,yon*LANE),r=sideAt(c,yon*LANE);
   const h1=Math.atan2(q.x-p.x,q.z-p.z),h2=Math.atan2(r.x-q.x,r.z-q.z);let d=h2-h1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;const L=Math.hypot(r.x-p.x,r.z-p.z)/2;if(L>0)en=Math.max(en,Math.abs(d)/L)}return en}
 const _ps=new WeakMap();
 function oncu(v,dt){/* aynı şeritte öndeki araç (trafik, eskort, polis): uzaklık ve hızı; hız konum farkından */const fx=-Math.sin(v.h),fz=-Math.cos(v.h);let en=null;/* yol çerçevesinde yan konum: virajda bankete çekilip duran karşı araç önümüzde sanılıyor, ikimiz de birbirimizi bekliyorduk (Emre, Trakya nasel, 5 Ara 2026) */
@@ -51,7 +51,7 @@ function oncu(v,dt){/* aynı şeritte öndeki araç (trafik, eskort, polis): uza
  for(const c of L){const gp=c.g.position;if(c.off!=null&&c.dir!=null&&TRAF.includes(c)){if(c.dir!==yon&&!c.ayni)continue;if(Math.abs(c.off-tOff)>2.6)continue}const o=_ps.get(c);let hz=c.cur!=null?c.cur:c.spd;if(o&&dt>0){const h=Math.hypot(gp.x-o.x,gp.z-o.z)/dt;if(hz==null||!(hz>=0))hz=h;else hz=Math.min(hz,h+.5)}_ps.set(c,{x:gp.x,z:gp.z});
   const dx=gp.x-v.x,dz=gp.z-v.z;const al=dx*fx+dz*fz,yan=Math.abs(dx*fz-dz*fx);if(al>3&&al<80&&yan<2.2){const ln=c.len||5;const d=al-ln/2-(window.ACIL&&ACIL.aktif()?2.3:4.5);if(!en||d<en.d)en={d,v:Math.max(0,hz||0)}}}return en}
 function hedefHiz(v,i,yon){let t=A.sabit;const lim=(G.job&&G.job.type==='acil'&&window.ACIL&&ACIL.lat)?ACIL.lat():LAT[G.job&&G.job.type]||3.6;
- const bak=Math.max(60,v.speed*v.speed/2.4+40);const kap=kivrim(i,yon,bak);if(kap>1e-4)t=Math.min(t,Math.sqrt(lim*.78/kap));
+ const bak=Math.max(60,v.speed*v.speed/2.4+40);const kap=kivrim(i,yon,bak);/* yan rüzgâr yükü aynı sınırdan yer (driveLogic: latS = viraj + rüzgâr) */const ry=typeof windLat==='function'?windLat(Math.abs(v.speed)):0;if(kap>1e-4)t=Math.min(t,Math.sqrt(Math.max(lim*.3,lim*.82-ry)/kap));
  const o=oncu(v,1/30);if(o){const ara=o.d-(6+v.speed*1.4);t=Math.min(t,Math.max(0,o.v+ara*.3))}
  const gr=window.GECIT?GECIT():null;if(gr!==null){const kalan=(gr-i)*yon*ds1()-14;if(kalan>-3&&kalan<260)t=Math.min(t,Math.sqrt(2*1.3*Math.max(0,kalan-6)))}
  /* varış halkasında durur (Emre, 6 Ara 2026: şerit takip + hız sabitleyiciyle sefer kendiliğinden tamamlansın): hedefe yaklaşırken yumuşak yavaşlar, halkanın ortasında durur; teslim düğmesi çıkar */
@@ -71,7 +71,7 @@ const _vs=vehStep;vehStep=function(v,dt,inp,load){if(!(surusMu()&&v===truck.v))r
      tahliye ve muayene sırasında bekler; kapı ve gümrük durakları hız sabitleyicide (hedefHiz) */
   const liman=G.pst&&G.pst!=='yolda'&&G.pst!=='serbest';
   /* buzda da çalışır (Emre, 15 Ara 2026: Sivas'ta karda sirenli araçta şerit takip hep bekliyordu); kayma fiziğe kalır */
-  if(rd>LANE+((liman||(window.OTO&&OTO.aktif()))?9:3.2)||ring<6||G.pst==='tahliye'||G.pst==='muayene'||(liman?v.speed<.4:Math.abs(v.speed)<1.5))bekle=true;else sur=true}
+  if(rd>LANE+((liman||(window.OTO&&OTO.aktif()))?9:3.2)||ring<6||G.pst==='tahliye'||G.pst==='muayene'||/* ağır yük yokuşta 5 km/sa altına iner: orada da şeritte kalır (26 Aralık 2026: Karadeniz kule seferinde yoldan çıkıyordu) */v.speed<.4)bekle=true;else sur=true}
  if(sur){const isTir=!(window.ACIL&&ACIL.aktif());const Ld=Math.max(isTir?11:7,Math.abs(v.speed)*(isTir?1.1:.8));const k=Math.min(NS-2,Math.max(1,i+yon*Math.round(Ld/ds1())));
   const lim2=G.pst&&G.pst!=='yolda'&&G.pst!=='serbest';/* limanda kapıdan geçiş çizgisi (gateBlock ile aynı: şeridin yarısı) */const hd=(G.target&&Math.hypot(v.x-G.target.x,v.z-G.target.z)<30)?G.target:sideAt(k,yon*LANE*(lim2?.5:1)*(window.seritCarpan?seritCarpan(k):1));const fx=-Math.sin(v.h),fz=-Math.cos(v.h);const dx=hd.x-v.x,dz=hd.z-v.z;const L2=Math.hypot(dx,dz)||1;const sn=(fx*dz-fz*dx)/L2;/* hedef soldaysa + */
   const ms=p.steer/(1+Math.abs(v.speed)*p.steerFall);let ist=Math.atan(2*p.wb*(-sn)/L2);ist=Math.max(-ms,Math.min(ms,ist));

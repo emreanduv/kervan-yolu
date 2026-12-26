@@ -28,5 +28,12 @@ window.AGAC=(function(){
   if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=true;im.receiveShadow=false;/* kendi çapraz düzleminin gölgesiyle kararmasın */im.frustumCulled=false;im.userData.ince=1;/* ağaç gibi: zemine oturur, asfalttan itilir (kati.js) */return im}
  /* kış: aralık, ocak, şubat. Yapraklı ağaçların çoğu çıplak, beşte biri (meşe gibi) kuru kahve yapraklarını taşır */
  function kis(){const a=(window.KIS_AY!=null?KIS_AY:new Date().getMonth());return a===11||a===0||a===1}
- return {var:var_,kur,kis};
+ /* tek ağaç: top biçimli taç kalmasın (Emre, 26 Aralık 2026: "şu top gibi ağaçları düzeltebiliriz"). g: üst grup, taban y'de, boy metre.
+    Kart geçirgendir (katı ızgaraya girmez); gövdeyi çağıran ayrıca koyar. Kışın yapraksız ya da kuru yapraklı. */
+ function tek(g,x,y,z,boy,no){no=Math.abs(Math.round(no!=null?no:x*7+z*13));const k0=kis()&&no%5!==2?T['ciplak'+(no%3+1)]:T.yaprak;if(!k0)return null;
+  const m=new THREE.MeshStandardMaterial({map:k0.t,alphaTest:.42,side:THREE.DoubleSide,roughness:.92,metalness:0});
+  if(kis())m.color.setRGB(...(k0===T.yaprak?[.8,.52,.34]:[.66,.63,.6]));else m.color.setHSL(.29,.3,.9);
+  const o=new THREE.Mesh(geo(k0.asp),m);o.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:k0.t,alphaTest:.42});
+  o.position.set(x,y-.15,z);o.scale.setScalar(boy);o.rotation.y=no*1.7;o.castShadow=true;o.userData.gecirgen=1;o.userData.tekAgac=1;g.add(o);return o}
+ return {var:var_,kur,kis,tek};
 })();

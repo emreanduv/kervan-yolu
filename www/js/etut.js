@@ -66,10 +66,10 @@ function dsYapildi(){return !!(SAVE.ds&&SAVE.ds[REG])}
 function gizli(o){if(dsYapildi()||TUR[o.tip].c!=='sari')return false;let h=0;for(const ch of o.id+REG)h=(h*31+ch.charCodeAt(0))>>>0;return h%4===0}
 function hazir(){const s=(SAVE.etut&&SAVE.etut[REG])||[];return new Set(s)}
 
-function agacG(g,x,z,ang,side,uzan){const k=P('#5a4330',{shininess:4}),y=P('#3f6b33',{shininess:6});const t=new THREE.Group();t.position.set(x,getH(x,z),z);t.rotation.y=ang;g.add(t);
- addCyl(.28,.42,5,7,k,0,2.5,0,t);const cr=new THREE.Mesh(new THREE.IcosahedronGeometry(3.2,1),y);cr.position.set(0,6.4,0);cr.castShadow=true;t.add(cr);
+function agacG(g,x,z,ang,side,uzan){const k=P('#5a4330',{shininess:4});const t=new THREE.Group();t.position.set(x,getH(x,z),z);t.rotation.y=ang;g.add(t);
+ addCyl(.13,.24,2.6,9,k,0,1.3,0,t);AGAC.tek(t,0,0,0,9.6,x+z);
  const dal=new THREE.Group();t.add(dal);const L=uzan;const b=addCyl(.12,.2,L,6,k,0,0,0,dal);b.rotation.z=Math.PI/2;b.position.set(-side*L/2,5.6,0);
- const yp=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7,1),y);yp.position.set(-side*(L-.6),5.3,0);yp.scale.set(1.3,.7,1);dal.add(yp);
+ /* dalın ucundaki yapraklar: düzensiz öbekler; kışın kuru kahve */const ym=new THREE.MeshLambertMaterial({color:AGAC.kis()?0x7a5a38:0x4a7a38,vertexColors:true});for(const[a,b,c,s]of[[.5,5.3,0,.52],[1.7,5.45,.5,.4],[1.3,5.2,-.7,.36]]){const yp=new THREE.Mesh(leafGeo(),ym);yp.position.set(-side*(L-a),b,c);yp.scale.set(s*1.25,s*.7,s);yp.rotation.y=a*3;yp.castShadow=true;dal.add(yp)}
  const kut=new THREE.Group();t.add(kut);for(let n=0;n<3;n++){const l=addCyl(.13,.13,2.2,6,k,0,.15+n*.24,0,kut);l.rotation.z=Math.PI/2;l.position.set(1.3*side,.15+n*.22,(n-1)*.3)}
  return{bad:dal,ok:kut}}
 function levhaG(g,p,ang){const t=new THREE.Group();t.position.set(p.x,getH(p.x,p.z),p.z);t.rotation.y=ang;g.add(t);addBox(.08,2.4,.08,MAT.steel,0,1.2,0,t);
