@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head><script src="ses-kurtarici.js?v=6"></script><script src="ses-ayar.js"></script><script src="grafik-ayar.js"></script><script>/* Ses efektleri kapalı mı (Ayarlar › Ses ya da Ses efektleri; G150). Müzik Mr. Anduv! FM, konuşma telsizdir. */window.EFK=function(){try{return !!SAVE.muted||!!(window.SesAyar&&!SesAyar.efekt())}catch(e){return false}};</script><script src="web-kilit.js"></script><script src="titresim.js"></script><script src="oyun-kolu.js"></script><script src="muzik/mranduv-fm.js?v=4"></script>
-<meta charset="utf-8"><script src="esitle.js"></script>
+<meta charset="utf-8"><script src="esitle.js"></script><script src="js/silme.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Kervan Yolu</title>
 
@@ -1930,7 +1930,7 @@ const KM={'ArrowLeft':'left','KeyA':'left','ArrowRight':'right','KeyD':'right','
 addEventListener('keydown',e=>{if(KM[e.code]){input[KM[e.code]]=1;if(state==='play')e.preventDefault()}if((e.code==='Space'||e.code==='KeyE')&&actFn&&state==='play'){e.preventDefault();actFn()}if(e.code==='KeyC'&&state==='play')$('bcam').click();if(e.code==='KeyH'&&state==='play')korna();if(e.code==='KeyZ'&&state==='play')dortlu();if(e.code==='KeyF'&&(state==='play'||state==='paused')&&!FOTO.on){fotoAc();return}if(FOTO.on){if(e.code==='Escape'||e.code==='KeyF'){fotoKapat();return}if(e.code==='Space'||e.code==='Enter'){e.preventDefault();fotoCek();return}if(e.code==='KeyT'){$('fSaat').click()}return}if(e.code==='Escape'||e.code==='KeyP'){if(state==='play')pauseGame();else if(state==='paused'){state='play';show(null)}}});
 addEventListener('keyup',e=>{if(KM[e.code])input[KM[e.code]]=0});
 /* Oyun kolu (G111, Steam/masaüstü/Quest): kol, yukarıdaki klavye tuşlarına çevrilir. RT gaz, LT fren, sol çubuk direksiyon, A iş, B korna, X kamera, Y dörtlü, LB/RB radyo, Start mola */
-if(window.OyunKolu)OyunKolu.kur({esle:{a:'Space',b:'KeyH',x:'KeyC',y:'KeyZ',lb:'KeyN',rb:'KeyR',lt:'ArrowDown',rt:'ArrowUp',geri:'KeyC',baslat:'KeyP'},menu:()=>state!=='play'||$('docs').classList.contains('on'),geriMenu:()=>{if(state==='paused'){state='play';show(null);return true}return false},dil:()=>SAVE&&SAVE.lang||'tr',bildir:y=>{try{toast(y,'#8ff0a4',2)}catch(e){}}});addEventListener('blur',()=>{input.gas=input.brake=input.left=input.right=0});
+if(window.OyunKolu)OyunKolu.kur({esle:{a:'Space',b:'KeyH',x:'KeyC',y:'KeyZ',lb:'KeyN',rb:'KeyR',lt:'ArrowDown',rt:'ArrowUp',geri:'KeyC',baslat:'KeyP'},menu:()=>state!=='play'||$('docs').classList.contains('on'),ilk:()=>{const a=document.activeElement;return document.querySelector('#ayarKok .sil-vazgec')||(a&&a.matches('#ayarKok .sil-bas')?a:null)},geriMenu:()=>{if(SILME.vazgec())return true;if(state==='paused'){state='play';show(null);return true}return false},dil:()=>SAVE&&SAVE.lang||'tr',bildir:y=>{try{toast(y,'#8ff0a4',2)}catch(e){}}});addEventListener('blur',()=>{input.gas=input.brake=input.left=input.right=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 let px=0,py=0,pd=0;canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;pd=0});
 addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-px,dy=e.clientY-py;pd+=Math.abs(dx)+Math.abs(e.clientY-py);px=e.clientX;py=e.clientY;if(FOTO.on){FOTO.y-=dx*.008;FOTO.p=clamp(FOTO.p+dy*.006,.04,1.35)}else if(phase==='drone')G.orb+=dx*.008;else camYaw=clamp(camYaw-dx*.006,-Math.PI,Math.PI)});
@@ -1995,10 +1995,10 @@ async function rateNow(){SAVE.rated=1;save();const R=window.Capacitor&&window.Ca
 function maybeAskRate(meaningful){const b=$('rateBox');b.style.display='none';if(!meaningful||!RATEOK()||SAVE.rated||SAVE.rateAsks>=2)return;SAVE.rateAsks++;save();
  $('rbQ').textContent=T('rateQ');$('rbYes').textContent=T('rateYes');$('rbFeed').textContent=T('rateFeed');$('rbLater').textContent=T('later');b.style.display='block'}
 $('rbYes').onclick=()=>{$('rateBox').style.display='none';rateNow()};$('rbFeed').onclick=()=>{$('rateBox').style.display='none';SAVE.rated=1;save();feedback()};$('rbLater').onclick=()=>{$('rateBox').style.display='none'};
-let eraseArm=0;
-function eraseData(){if(!eraseArm){eraseArm=1;$('setErase').textContent=T('eraseSure');setTimeout(()=>{eraseArm=0;$('setErase').textContent=T('erase')},4000);return}
- try{localStorage.removeItem(SKEY)}catch(e){}const l=L;SAVE=freshSave();SAVE.lang=l;save();eraseArm=0;toast(T('erased'));fillSettings()}
-$('setErase').onclick=eraseData;$('setRate').onclick=rateNow;$('setFeed').onclick=feedback;$('sShare').onclick=()=>shareGame(0);
+/* Onaylanmış silme (soru: js/ayar-ekrani.js). Tam Sürüm ve dil kalır; sayfa kilitlenip yeniden açılır (js/silme.js) */
+function eraseData(){const f=SAVE.full;SAVE=freshSave();SAVE.lang=L;SAVE.full=f;SILME.sil(SAVE);toast(T('erased'))}
+/* yalnız eski (gizli) satır için iki dokunuş */let eraseArm=0;
+$('setErase').onclick=()=>{if(eraseArm){eraseArm=0;eraseData();return}eraseArm=1;$('setErase').textContent=T('eraseSure');setTimeout(()=>{eraseArm=0;$('setErase').textContent=T('erase')},4000)};$('setRate').onclick=rateNow;$('setFeed').onclick=feedback;$('sShare').onclick=()=>shareGame(0);
 let backTo='menu';
 function openSettings(from){backTo=from||'menu';fillSettings();show('setp')}
 function fillSettings(){$('sH').textContent=T('settings');$('sLangL').textContent=T('language');$('sSndL').textContent=T('sound');$('sSnd').textContent=SAVE.muted?T('off'):T('on');fmSet();
@@ -2127,11 +2127,11 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/hava-secim.js?v=1"></script>
 <script src="js/kati.js?v=4"></script>
 <script src="js/menu-guvence.js?v=1"></script>
-<script src="js/bildirim.js"></script>
+<script src="js/bildirim.js?v=2"></script>
 <script src="js/vitrin.js"></script>
 <script src="js/ortam.js?v=2"></script>
 <script src="vitrin.js"></script>
 <script>if (window.Vitrin) /* Vitrin (P06): Diğer oyunlarımız */ Vitrin.kur({ urun: 'kervanyolu', dil: () => { try { return SAVE.lang === 'en' ? 'en' : 'tr'; } catch (e) { return 'tr'; } }, ayarSatiri: '#sShare', renk: { zemin: '#16201b', yazi: '#e8efe6', vurgu: '#f2b632' } });</script>
-<script src="yazi-boyutu.js"></script><script>if(window.YaziBoyutu)YaziBoyutu.kur({hazir:true});</script><script src="ayarlar.js"></script><script src="js/ayar-ekrani.js?v=1"></script>
+<script src="yazi-boyutu.js"></script><script>if(window.YaziBoyutu)YaziBoyutu.kur({hazir:true});</script><script src="ayarlar.js"></script><script src="js/ayar-ekrani.js?v=3"></script>
 </body>
 </html>
