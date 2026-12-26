@@ -22,7 +22,7 @@ function kbYan(x,z){const cx=Math.floor(x/KC),cz=Math.floor(z/KC);let bi=-1,bd=1
  /* sideAt ile aynı işaret: +off = (−tz, tx) */return{i:bi,off:(x-RS[bi].x)*(-tz)+(z-RS[bi].z)*tx,nx:-tz,nz:tx}}
 /* x,z asfaltın içinde mi (pay: kenardan güvenlik payı, m); liman ve saha düzlükleri sayılmaz */
 function asfaltIci(x,z,pay){if(!KB.m||KB.ns!==NS)kbKur();const r=kbYan(x,z);if(!r)return null;try{if(yardMask(x,z)>.05||siteMask(x,z)>.05)return null}catch(e){}
- const p=pay||0;/* bölünmüş yolda refüj (−4,6..−7,6 m) asfalt sayılmaz: refüj levhası, çalısı kalabilir */if(KB.lo<-10)return((r.off>-4.6-0&&r.off<KB.hi+p)||(r.off>KB.lo-p&&r.off<-7.6))?r:null;return(r.off>KB.lo-p&&r.off<KB.hi+p)?r:null}
+ const p=pay||0;/* bölünmüş yolda refüj (−4,6..−7,6 m) asfalt sayılmaz: refüj levhası, çalısı kalabilir */if(KB.lo<-10)return((r.off>-4.6-0&&r.off<Math.max(KB.hi,window.supurme?supurme(r.i,1):0)+p)||(r.off>KB.lo-p&&r.off<-7.6))?r:null;/* dorsenin virajda süpürdüğü yer de yol sayılır (js/supurme.js) */const sg=window.supurme?supurme(r.i,1):0,sl=window.supurme?supurme(r.i,-1):0;return(r.off>Math.min(KB.lo,-sl)-p&&r.off<Math.max(KB.hi,sg)+p)?r:null}
 window.asfaltIci=asfaltIci;
 const _KM=new THREE.Matrix4(),_KW=new THREE.Matrix4(),_KV=new THREE.Vector3();
 function kbMuaf(o){for(let q=o;q&&q!==scene;q=q.parent){const u=q.userData||{};if(u.dinamik||u.gecirgen||u.etutKotu||u.etutOk||u.yolYapisi||u.kenarSabit||u.hat||u.cift||u.zemin)return true;

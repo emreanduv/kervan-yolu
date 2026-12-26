@@ -40,7 +40,7 @@ const kepenk=(g,w,h,x,z)=>{const tx=sacDoku('#8d9399').clone();tx.needsUpdate=tr
 function lastikYigin(g,x,z,n){const geo=new THREE.TorusGeometry(.32,.13,8,16);geo.rotateX(Math.PI/2);const mt=new THREE.MeshLambertMaterial({color:0x1a1b1e});for(let k=0;k<n;k++){const t=new THREE.Mesh(geo,mt);t.position.set(x+(hash2(k,3)-.5)*.06,.13+k*.26,z);t.castShadow=true;g.add(t)}}
 function araba(g,x,z,ry,renk){const a=new THREE.Group();a.position.set(x,0,z);a.rotation.y=ry;g.add(a);rbox(1.75,.7,4.2,.25,P(renk,{shininess:90}),0,.6,0,a);rbox(1.55,.55,2.2,.25,P('#26303a',{shininess:120}),0,1.18,-.2,a);
  for(const s of[-1,1])for(const t of[-1.3,1.3]){const w=addCyl(.32,.32,.24,12,P('#151618'),s*.82,.32,t,a);w.rotation.z=Math.PI/2}return a}
-function agac(g,x,z,s){addCyl(.15*s,.2*s,1.6*s,6,P('#6b4a2a'),x,.8*s,z,g);const c=new THREE.Mesh(new THREE.SphereGeometry(1.4*s,8,6),P('#3f6b2e'));c.position.set(x,2.4*s,z);c.castShadow=true;g.add(c)}
+function agac(g,x,z,s){addCyl(.08*s,.13*s,1.6*s,7,P('#5a4330'),x,.8*s,z,g);AGAC.tek(g,x,0,z,5.2*s)}
 function semsiye(g,x,z,renk){addCyl(.03,.03,2.3,6,P('#ddd'),x,1.15,z,g);const s=new THREE.Mesh(new THREE.ConeGeometry(1.25,.5,8,1,true),new THREE.MeshLambertMaterial({color:renk,side:THREE.DoubleSide}));s.position.set(x,2.35,z);s.userData.gecirgen=1;g.add(s)}
 function masaTak(g,x,z){addBox(.7,.04,.7,P('#9a7a52'),x,.7,z,g);addCyl(.04,.05,.68,6,MAT.dark,x,.34,z,g);for(const[a,b]of[[.55,0],[-.55,0],[0,.55]])addCyl(.17,.19,.44,8,P('#8a5a32'),x+a,.22,z+b,g)}
 /* ---------- yapılar (yerel çerçeve: +z yola bakar, yapının önü z=+D/2) ---------- */

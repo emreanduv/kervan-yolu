@@ -29,7 +29,7 @@ function dikmeler(){const n=Math.ceil(NS/4)*2+4;const gov=new THREE.InstancedMes
  /* korkuluk olan kesim ve yan */const kork=new Set();if(window.KORKULUK)for(const o of KORKULUK.liste())if(o.userData.i0!=null&&o.userData.yan)for(let i=o.userData.i0;i<=o.userData.i1;i++)kork.add(o.userData.yan*1e6+i);
  const dm=new THREE.Object3D();let c=0;const cift=RG().cift;
  for(let i=4;i<NS-4;i+=4){if(yardMask(RS[i].x,RS[i].z)>.1||siteMask(RS[i].x,RS[i].z)>.1)continue;const a=RS[i-1],b=RS[i+1];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz);tx/=l;tz/=l;
-  for(const s of(cift?[1]:[1,-1])){if(c>=n)break;if(kork.has(s*1e6+i))continue;const x=RS[i].x-tz*s*5.6,z=RS[i].z+tx*s*5.6;
+  for(const s of(cift?[1]:[1,-1])){if(c>=n)break;if(kork.has(s*1e6+i))continue;const U=kenarUzak(i,s,5.6),x=RS[i].x-tz*s*U,z=RS[i].z+tx*s*U;/* firketede yolun öbür koluna düşmesin */if(!kenarSigar(i,s,5.6))continue;
    /* +s yanında trafik artan i yönünde gider: kırmızı yüz (yerel -z) gelen trafiğe, yani -t'ye bakar */dm.position.set(x,getH(x,z),z);dm.rotation.set(0,Math.atan2(tx,tz)+(s>0?0:Math.PI),0);dm.updateMatrix();
    gov.setMatrixAt(c,dm.matrix);rk.setMatrixAt(c,dm.matrix);rb.setMatrixAt(c,dm.matrix);c++}}
  gov.castShadow=true;for(const m of[gov,rk,rb]){m.count=c;if(m===gov)m.userData.ince=1;m.userData.gecirgen=1;m.userData.yolKenari=1;m.frustumCulled=false;m.instanceMatrix.needsUpdate=true;scene.add(m);
