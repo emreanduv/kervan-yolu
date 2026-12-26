@@ -14,8 +14,9 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Sürüm
         run: |
           VN=$(sed -n 1p store/TETIK-QUEST); VC=$(sed -n 2p store/TETIK-QUEST)
@@ -26,12 +27,12 @@ jobs:
       - name: Quest mağaza işareti ve görüş adresi
         env: { FM: "${{ vars.FEEDBACK_MAIL }}" }
         run: printf "window.FEEDBACK_MAIL='%s';\nwindow.KY_MAGAZA='quest';\n" "${FM:-emreanduvart@gmail.com}" > www/iletisim.js
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       # Maven Central geçici 429 (çok fazla istek) veriyor (16 Ara 2026, iki derleme düştü): bağımlılıklar önbellekten gelir, kalan indirme 3 denemeyle
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       - run: npm ci
       - name: Quest'e uymayan eklentileri çıkar
         run: npm uninstall --no-audit --no-fund @capgo/native-purchases @capacitor-community/in-app-review @capacitor/local-notifications

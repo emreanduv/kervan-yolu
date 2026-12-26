@@ -40,6 +40,7 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       PAKET: com.anduv.kervanyolu
       WIF_SAGLAYICI: projects/1049118961281/locations/global/workloadIdentityPools/github/providers/github-actions
@@ -47,14 +48,14 @@ jobs:
       KANAL: ${{ github.event.inputs.kanal || vars.PLAY_KANAL || 'production' }}
     steps:
       # Yükleme her zaman main'deki betikle; yalnız bağlantı denemesi tetiklenen dalın betiğini kullanabilir
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { ref: "${{ github.event.inputs.deneme == 'true' && github.ref || 'main' }}" }
-      - name: Marka denetimi (sürüm notu dahil; G162)
+      - name: Marka denetimi (sürüm notu dahil; G167)
         run: python3 araclar/marka-denetimi.py .
       - name: Google'a anahtarsız giriş
         id: auth
         continue-on-error: true
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ env.WIF_SAGLAYICI }}
           service_account: ${{ env.WIF_HESAP }}
@@ -89,14 +90,14 @@ jobs:
           SURUM=$(echo "$AD" | sed -E 's/^kervan-yolu-(.+)-[0-9]+\.aab$/\1/')
           echo "Derleme $RID → $AD (sürüm $SURUM)"
           echo "rid=$RID" >> $GITHUB_OUTPUT; echo "ad=$AD" >> $GITHUB_OUTPUT; echo "surum=$SURUM" >> $GITHUB_OUTPUT
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         if: steps.sir.outputs.var == '1' && github.event.inputs.deneme != 'true'
         with:
           name: ${{ steps.run.outputs.ad }}
           run-id: ${{ steps.run.outputs.rid }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/aab
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         if: steps.sir.outputs.var == '1' && github.event.inputs.deneme != 'true'
         with: { python-version: "3.12" }
       - name: Google Play'e gönder

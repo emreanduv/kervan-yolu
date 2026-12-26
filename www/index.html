@@ -55,6 +55,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1410;font-family:Ru
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
 .chip{flex:1;min-width:70px;padding:8px 6px;text-align:center;border-radius:4px;border:1px solid #3c5c45;background:#1b2c21;font-family:'Barlow Condensed';font-weight:700;font-size:15px;letter-spacing:.05em;color:var(--mut);cursor:pointer}
 .chip.on{color:#2a1a00;background:var(--acc);border-color:#ffd77a}
+/* Yazı boyutu (G164): çip yazıyla genişler, sığmazsa satır sayısı artar */.chip{min-width:calc(70px*var(--yazi,1))}
 .alt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-top:1px solid #1a2b20;background:#14211a;flex:none}
 .alt .sp{flex:1}
 .setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
@@ -217,7 +218,7 @@ body.fotom #speedo,body.fotom #cl,body.fotom #cr,body.fotom #bcam,body.fotom #hS
 <script src="js/agac.js?v=1"></script>
 <script>
 "use strict";
-const VERSION='1.0.0';
+const VERSION='1.3.32';   // ios.yml ve android.yml'deki sürüm adıyla aynı tutulur
 // ================= METİNLER =================
 const STR={
 tr:{lGece:"Taşıma izni",lRefakat:"Güvenlik refakati",rf_polis:"Trafik polisi",rf_jandarma:"Jandarma trafik",docsSart:"İZİN ŞARTLARI",docsGece:"Yalnız gece taşınır (22:00–06:00), gece ücreti navlunda.",docsRef:"Önde {k} refakat eder, köy girişlerinde trafiği durdurur.",docsHiz:"Hız: yerleşimde 30, dışında 50 km/sa.",tz_pol_polis:"Trafik polisi: Konvoy hazır, önden yolu açıyoruz. Bizi takip edin.",tz_pol_jandarma:"Jandarma: Konvoy hazır, önden yolu açıyoruz. Bizi takip edin.",tz_koyPol:"Refakat: Köy girişini kapattık, karşı yön bekliyor. 20 ile geçin.",t_yakitHint:"Akaryakıt tesisi {m} m ileride: sağdaki cebe gir, turuncu YAKIT halkasında dur, YAKIT AL'a bas.",tz_karsi2:"Eskort 1: Karşıdan araç geliyor, sağında kal.",k_ordino:"Liman çıkış belgesi (ordino) ve irsaliye",docsTxtF:"Limandan çıkan her yükün belgeleri kapıda kontrol edilir: çıkış belgesi ve irsaliye; ağır ve gabari dışı yükte özel izinler, ithal yükte gümrük beyannamesi. Serbest modda bedel yok, belgeleri teslim et.",docsOkF:"BELGELERİ TESLİM ET",t_gumrukF:"İthal yük: önce gümrük muayenesi, sonra belgeler ve çıkış kapısı.",tz_acik:"Eskort 1: Önümüz açık, aynı tempoda devam.",tz_karsi:"Eskort 1: Karşıdan araç geliyor, bankete aldım, dörtlüsü yanıyor. Sağında kal, gelebilirsin.",tz_karsiV:"Eskort 1: Karşıdan gelen aracı virajdan önce durdurdum, kanat ucu karşı şeridi süpürecek. Viraj senin, geniş al.",tz_kopru:"Eskort 2: Arka temiz, şerit bizde.",tz_viraj1:"Eskort 1: Önde keskin viraj, karşı şerit kapalı, gelebilirsin.",tz_viraj2:"Eskort 1: Viraj temiz, sağa yanaş, yavaş gel.",tz_viraj3:"Eskort 1: Kanat ucu bariyere yakın, kaldırma payın var, ağır gel.",tz_koy:"Eskort 1: Köy girişi, yayalar var. 20 ile geçiyoruz.",tz_arka:"Eskort 2: Arkada trafik birikti, uygun yerde sağa çekip geçirelim.",tz_son:"Eskort 1: Saha girişi göründü. Eline sağlık usta.",fb_yol:"{r} hattında {to} yönü açık, ağır vasıta trafiği normal.",fb_ruzgar:"Bölgede rüzgâr {w} m/s; uzun yük taşıyanlar dikkatli olsun.",fb_buz:"Yaylada buzlanma uyarısı: zincirsiz yokuşa girmeyin.",fb_gece:"Gece sürüşünde eskort ışıklarınızı açık tutun, iyi yolculuklar.",fb_konvoy:"Özel yük konvoyu yolda; sürücülerden sabır rica ediyoruz.",fb_mola:"4,5 saatte bir mola: takograf dostunuzdur.",yakitL:"Yakıt",a_yakit:"YAKIT AL",a_kantar:"TARTIL",k_yakit:"Motorin",t_yakitAl:"Pompa çalışıyor…",t_yakitOk:"{l} L motorin alındı: {tl}",t_yakitAz:"Yakıt sahaya yetmez ({l} L). {m} m ileride dinlenme tesisinde yakıt al.",t_yakitRez:"Yedek depoya düştün!",t_yakitBitti:"Yakıt bitti! Kenara çek, yakıt servisi geliyor.",t_yakitServis:"Yol yardım 60 L motorin getirdi: {tl}",t_kantarHint:"{m} m ileride kantar: sağdaki cebe gir, ağır yük tartılmadan geçilmez.",t_kantar:"Kantar fişi: toplam {t} t (yük {y} t, çekici ve dorse {d} t).",t_aks:"Aks yükleri: ön aks {o} t, diğer her aks hattı {a} t ({n} dorse hattı, lastik başı {l} t). İzin belgesine uygun.",t_aksIzin:"Aks hattı yükü özel izinle taşınıyor.",t_kantarCeza:"Kantara girmeden geçtin: 5.000 ₺ ceza.",t_kantarKacti:"Kantarı atladın.",foto:"Fotoğraf modu",fCek:"Çek",fSaat:"Saat",fYuk:"Yakın",fKapat:"Kapat",fIpucu:"Sürükle: döndür · iki parmak / tekerlek: yaklaş",fKaydet:"Fotoğrafı kaydet ya da paylaş",fSure:"Kervan Yolu ile çektim",sub:"Uzun yolun ustası ol",free:"Serbest Sürüş",career:"Seferler",
@@ -1416,7 +1417,7 @@ function setupVehicles(){MAT.blade.map=bladeTex();MAT.blade.needsUpdate=true;set
  const inn=new THREE.Mesh(new THREE.CylinderGeometry(R0-.06,R1-.06,KL,48,1,true),P('#8c918f',{shininess:20,side:THREE.BackSide}));inn.rotation.x=Math.PI/2;kule.add(inn);
  const flT=ctex(512,512,(g,w,hh)=>{g.fillStyle='#b8bdbd';g.fillRect(0,0,w,hh);g.fillStyle='#5b6266';for(let k=0;k<72;k++){const a=k/72*Math.PI*2,rr=w*.43;g.beginPath();g.arc(w/2+Math.cos(a)*rr,hh/2+Math.sin(a)*rr,5,0,7);g.fill()}g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=3;g.beginPath();g.arc(w/2,hh/2,w*.48,0,7);g.stroke();g.beginPath();g.arc(w/2,hh/2,w*.385,0,7);g.stroke()});
  const cvT=ctex(512,512,(g,w,hh)=>{const gr=g.createRadialGradient(w/2,hh/2,10,w/2,hh/2,w/2);/* mavi koruma kapağı (branda): sahadaki gerçek kule segmentlerinde olduğu gibi (Emre'nin saha fotoğrafı, 23 Aralık 2026) */gr.addColorStop(0,'#3a6fb8');gr.addColorStop(1,'#1f4a8c');g.fillStyle=gr;g.fillRect(0,0,w,hh);g.strokeStyle='rgba(10,30,70,.35)';g.lineWidth=3;for(let k=0;k<18;k++){const a=k/18*Math.PI*2;g.beginPath();g.moveTo(w/2,hh/2);g.lineTo(w/2+Math.cos(a)*w/2,hh/2+Math.sin(a)*hh/2);g.stroke()}g.fillStyle='#ffffff';g.font='800 52px "Barlow Condensed",sans-serif';g.textAlign='center';g.fillText('DİKKAT · KIRILIR',w/2,hh/2+18)});
- for(const s of[-1,1]){const r=s<0?R1:R0;const fl=new THREE.Mesh(new THREE.RingGeometry(r-.42,r+.08,64),new THREE.MeshStandardMaterial({map:flT,roughness:.45,metalness:.5,side:THREE.DoubleSide}));fl.position.z=s*KL/2*-1;fl.rotation.y=s<0?0:Math.PI;kule.add(fl);
+ for(const s of[-1,1]){const r=s<0?R0:R1;/* s<0: arka uç (+z), dar çap R0; s>0: ön uç, geniş çap R1 (Emre, 25 Aralık 2026: flanşlar ters uçlara takılıydı) */const fl=new THREE.Mesh(new THREE.RingGeometry(r-.42,r+.08,64),new THREE.MeshStandardMaterial({map:flT,roughness:.45,metalness:.5,side:THREE.DoubleSide}));fl.position.z=s*KL/2*-1;fl.rotation.y=s<0?0:Math.PI;kule.add(fl);
   const lip=new THREE.Mesh(new THREE.TorusGeometry(r+.02,.09,8,64),P('#c3c8c8',{shininess:90}));lip.position.z=-s*KL/2;kule.add(lip);
   const cv=new THREE.Mesh(new THREE.CircleGeometry(r-.42,48),new THREE.MeshStandardMaterial({map:cvT,roughness:.8,side:THREE.DoubleSide}));cv.position.z=-s*(KL/2-.25);kule.add(cv)}
  const cradle=P('#e6b21c',{shininess:30});for(const z of[-7.5,7.5]){const r=z<0?R1:R0;addBox(3.4,.5,1.2,cradle,0,-r-.05,z,kule);for(const s of[-1,1]){const b=addBox(.9,1.3,1.2,cradle,s*1.35,-r+.55,z,kule);b.rotation.z=s*.55}addBox(3.2,.12,1.25,MAT.dark,0,-r+.2,z,kule)}
@@ -1767,7 +1768,7 @@ const STRAP_SC={kule:[1.8,3.15],kanat:[1,1.75],donus:[1,1.65],nasel:[1.62,3.05],
 function doStrap(){const t=G.job.type;const sc=STRAP_SC[t]||[1,1];world.straps.forEach(s=>s.scale.set(sc[0],sc[1],1));ownStraps(t);if(t==='kasa'||t==='yedek')world.straps.forEach((s,i)=>s.visible=(t==='kasa'||i===1));else{world.straps[0].visible=world.straps[2].visible=true;if(t!=='kanat'&&t!=='donus')world.straps[1].visible=true}if(CARGO[t]&&CARGO[t].straps)world.straps.forEach(s=>s.visible=false);
  G.strapped=true;toast(T('t_strap'),'#8ff0a4');blip(400,700,.2);setAct(null);if(phase==='drive'){G.t0=G.t;setObj(G.job.type==='donus'?T('o_back'):T('o_drive'))}else setObj(T('o_board'))}
 function rescue(){const v=truck.v;let bi=0,bd=1e9;for(let i=0;i<NS;i++){const d=Math.hypot(RS[i].x-v.x,RS[i].z-v.z);if(d<bd){bd=d;bi=i}}
- const back=mode==='career'&&G.job.type==='donus';const i=clamp(bi,2,NS-3),j=back?i-1:i+1;const rp=sideAt(i,(back?-1:1)*LANE);v.x=rp.x;v.z=rp.z;v.h=Math.atan2(-(RS[j].x-RS[i].x),-(RS[j].z-RS[i].z));v.speed=0;v.steer=0;trailer.th=v.h;G.stuckT=0;setAct(null);snapCam();toast(T('t_rescued'),'#8ff0a4')}
+ const back=mode==='career'&&G.job.type==='donus';const i=clamp(bi,2,NS-3),j=back?i-1:i+1;const rp=sideAt(i,(back?-1:1)*LANE);v.x=rp.x;v.z=rp.z;v.h=Math.atan2(-(RS[j].x-RS[i].x),-(RS[j].z-RS[i].z));v.speed=0;v.steer=0;trailer.th=v.h;trailer.iz=null;/* iz de silinir: yoksa dorse eski yerine döner */G.stuckT=0;setAct(null);snapCam();toast(T('t_rescued'),'#8ff0a4')}
 const FPTS={port:{x:-18,z:-12},site:null};
 /* Hedef ışık sütunu (teslim, yükleme, zincir halkası): yalnız yer gösteren ışıktır, yapı değildir. Sise karışmaz (sisli havada sis rengini alıp
    uzaktan açık renkli dev bir silindir gibi görünüyordu, Emre 1.1.8 Karadeniz), tabanda parlak, yukarı doğru silinir; saydamlığı uzaklıkla azalır (js/kati.js sutunSondur). */
@@ -2074,7 +2075,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/parca.js?v=2"></script>
 <script src="js/birlestir.js?v=1"></script>
 <script src="js/bolgeler.js?v=4"></script>
-<script src="js/genis.js?v=3"></script>
+<script src="js/genis.js?v=4"></script>
 <script src="js/araclar.js?v=10"></script>
 <script src="js/firma.js"></script><script src="js/garaj.js?v=2"></script>
 <script src="js/etut.js?v=3"></script>
@@ -2099,7 +2100,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/kabin.js?v=3"></script>
 <script src="js/tir-model.js?v=1"></script><script src="js/dorse-model.js?v=1"></script>
 <script src="js/yol.js"></script>
-<script src="js/hava.js"></script>
+<script src="js/hava.js"></script><script src="js/islak-yansima.js?v=1"></script>
 <script src="js/kisa.js?v=2"></script>
 <script src="js/tema.js?v=1"></script>
 <script src="js/dis-muzik.js?v=2"></script>
@@ -2109,6 +2110,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/firkete.js?v=1"></script>
 <script src="js/kar-koridoru.js?v=1"></script>
 <script src="js/yogun-sis.js?v=1"></script>
+<script src="js/hava-secim.js?v=1"></script>
 <script src="js/kati.js?v=3"></script>
 <script src="js/menu-guvence.js?v=1"></script>
 <script src="js/bildirim.js"></script>
@@ -2116,5 +2118,6 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/ortam.js?v=2"></script>
 <script src="vitrin.js"></script>
 <script>if (window.Vitrin) /* Vitrin (P06): Diğer oyunlarımız */ Vitrin.kur({ urun: 'kervanyolu', dil: () => { try { return SAVE.lang === 'en' ? 'en' : 'tr'; } catch (e) { return 'tr'; } }, ayarSatiri: '#sShare', renk: { zemin: '#16201b', yazi: '#e8efe6', vurgu: '#f2b632' } });</script>
+<script src="yazi-boyutu.js"></script><script>if(window.YaziBoyutu)YaziBoyutu.kur({hazir:true});</script><script src="ayarlar.js"></script><script src="js/ayar-ekrani.js?v=1"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@ Object.assign(STR.tr,TRx);Object.assign(STR.en,ENx);
 // ---------- iş üretimi: yağmur ve çamur ----------
 const _sefer=sefer;
 sefer=function(n){const j=_sefer(n);if(n>6&&!REGIONS[j.reg].snow){const r=hash2(n,413);j.rain=r<.18;j.mud=j.rain||hash2(n,419)<.12}return j};
-if(SAVE.wx==null)SAVE.wx='clear';
+if(SAVE.wx==null)SAVE.wx='oto';/* hava-secim.js: Otomatik varsayılan */
 
 // ---------- yağmur görseli ----------
 let RAIN=null,rainOn=false,wipe=0,rainSnd=null;

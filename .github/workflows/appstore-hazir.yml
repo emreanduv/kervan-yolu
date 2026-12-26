@@ -11,12 +11,15 @@ env:
   ASC_ISSUER_ID: f4943ef8-df6f-42c8-a561-58554097ea35
   APP_ID: "6837800818"
   SURUM: "1.3.12"
+permissions:
+  contents: read
 jobs:
   metin:
     # Mac kuyruğu doluyken (GitHub kapasitesi) bekleyip düşmesin: deliver Linux'ta da çalışır.
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ruby/setup-ruby@v1
         with: { ruby-version: '3.3' }
       - name: fastlane
@@ -50,8 +53,9 @@ jobs:
     needs: metin
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: pip install pyjwt cryptography requests
       - name: Yaş, fiyat, bölgeler, inceleme bilgileri, derleme
         env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
