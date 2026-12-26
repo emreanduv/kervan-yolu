@@ -51,6 +51,9 @@ PY
 fi
 # Tanımsız isim (10 Aralık 2026; Malazgirt dersi: 8 Aralık'ta silinen bir tanım 696 bölümü açılmaz yapmıştı, node --check görmez)
 if bash araclar/testler/tanimsiz-denetimi.sh www; then echo "✓ tanımsız isim yok"; else echo "::error::Tanımsız isim var (araclar/testler/tanimsiz-denetimi.sh)"; hata=1; fi
+# Okunurluk (G154, 26 Aralık 2026): aydınlık temanın yazı rengi kökte tanımlanırsa sürüş ekranının koyu kutularında yazı okunmaz.
+# Tam ölçüm (araclar/testler/kontrast.py) tarayıcı ister; her PR'da .github/workflows/okunurluk.yml koşar.
+if grep -qE 'html\.aydinlik *\{[^}]*--(txt|mut)' www/js/tema.js www/index.html; then echo "::error::Aydınlık tema yazı rengi kökte tanımlı: sürüş ekranında yazı okunmaz (www/js/tema.js)"; hata=1; else echo "✓ tema yazı rengi yalnız panellerde (G154)"; fi
 # Mr. Anduv! FM nesil denetimi (17 Aralık 2026): durdurulan/değiştirilen radyo gecikmeli çağrıyla geri gelmez (G140)
 if node araclar/testler/fm-nesil-denetimi.cjs >/dev/null 2>&1; then echo "✓ FM nesil denetimi"; else echo "::error::FM nesil denetimi başarısız (araclar/testler/fm-nesil-denetimi.cjs)"; hata=1; fi
 # Marka denetimi (HUKUK 6, G167): başka oyun/marka adı yok. Bulgu ya da araç hatası derlemeyi durdurur.
