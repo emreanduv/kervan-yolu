@@ -30,6 +30,7 @@ with sync_playwright() as p:
         try:
             pg.evaluate("setInterval(()=>0,1e9)");pg.evaluate("if(!window.__oto)window.__oto=setInterval(()=>window.__adim(1),40)")
             pg.evaluate(f"SAVE.reg='{r}';startGame('free')");pg.wait_for_timeout(4500);pg.evaluate("clearInterval(window.__oto);window.__oto=0")
+            pg.evaluate("THREE.WebGLRenderer.prototype.render=function(){};try{renderer.render=function(){}}catch(e){};0")# ölçümde çizim gerekmez: ~5 kat hızlı
             s=pg.evaluate(SUR);print(r,s,flush=True)
             if not s['bitti'] or s['boji']>6 or s['pitch']>max(9,s['yolPitch']+2) or s['aci']>72 or s['salHiz']>120: kotu.append((r,s))
         except Exception as e: hata.append((r,str(e)[:200]))

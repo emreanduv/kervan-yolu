@@ -877,13 +877,13 @@ function yasalSure(t){const agir=HEAVY.includes(t),ds=ROADLEN/(NS-1),yol=ters=>{
 function sureSiniri(t,r,y=YASAL[yasalAd(t,r)]||0){return Math.round(Math.max(y*1.2,ROADLENS[r]/JT[t].v+50+(IMPORT.includes(t)?60:HEAVY.includes(t)?25:10)+(t==='kanat'&&r==='ege'?110:0)+(REGIONS[r].snow?90:0)+(r==='trakya'?40:0)))}
 function curLimit(){if(!G)return 80;let l=baseLimit(G.ri||0);if(HEAVY.includes(G.job.type))l=l<=50?30:50;if(G.alcak)l=Math.min(l,40);if(G.chain)l=Math.min(l,40);if(G.bl>.03)l=Math.min(l,window.blHiz?Math.round(blHiz()*3.6):18);return l}
 function limTex(n){return ctex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.strokeStyle='#d0141a';g.lineWidth=16;g.beginPath();g.arc(64,64,52,0,7);g.stroke();g.fillStyle='#111';g.font='800 56px "Barlow Condensed",sans-serif';g.textAlign='center';g.fillText(n,64,84)})}
-function buildTrafficSigns(){CAMS.length=0;const post=(i,off,mat,w,h,y)=>{const p=sideAt(i,off);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.y=y+h/2-.1;/* yol kenarı model seti: galvaniz boru direk, levha arkası sac (js/yolkenari.js) */if(window.levhaDirek){m.position.z=.02;g.add(m);levhaDirek(g,y-.1,w,h,m,!!mat.transparent)}else{addBox(.12,y,.12,MAT.steel,0,y/2,0,g);g.add(m)}obsC(p.x,p.z,.5);return g};
+function buildTrafficSigns(){CAMS.length=0;const post=(i,off,mat,w,h,y)=>{/* dar virajda dorsenin süpürdüğü yerin dışına; çarpma alanı direğin kendisi kadar (0,5 m iken dorse direğe değmeden görünmez duvara çarpıp duruyordu, 26 Aralık 2026) */const p=sideAt(i,window.kenarUzak?Math.sign(off)*kenarUzak(i,Math.sign(off),Math.abs(off)):off);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.y=y+h/2-.1;/* yol kenarı model seti: galvaniz boru direk, levha arkası sac (js/yolkenari.js) */if(window.levhaDirek){m.position.z=.02;g.add(m);levhaDirek(g,y-.1,w,h,m,!!mat.transparent)}else{addBox(.12,y,.12,MAT.steel,0,y/2,0,g);g.add(m)}obsC(p.x,p.z,.2);if(window.levhaYaz)levhaYaz(g);return g};
  let prev=null;for(let i=2;i<NS-2;i++){const l=baseLimit(i);if(l!==prev){if(prev!==null||i<5){const n=l;post(Math.max(3,i),6.4,new THREE.MeshBasicMaterial({map:limTex(n),transparent:true,side:THREE.DoubleSide}),1.2,1.2,2.4)}prev=l}}
  // EDS (elektronik denetleme) kameraları: tabela + direk
  /* firketeli dağ yolunda (bölge edsDuz) EDS kamerası düz kesime alınır: firketede direk, kanadın savrulduğu yere düşer; ±400 örnek içinde en düz yer */const duzluk=i=>{let k=0;for(let q=-40;q<=40;q+=8){const a=RS[Math.max(0,i+q-12)],b=RS[Math.max(0,Math.min(NS-1,i+q))],c=RS[Math.min(NS-1,i+q+12)];k=Math.max(k,Math.abs(angDiff(Math.atan2(c.x-b.x,c.z-b.z),Math.atan2(b.x-a.x,b.z-a.z))))}return k};
  for(const f of[.33,.68]){let i=Math.round(NS*f);if(RG().edsDuz){let en=i,ek=duzluk(i);for(let q=20;q<=400&&ek>.06;q+=20)for(const j of[i+q,i-q]){if(j<80||j>NS-80)continue;const kk=duzluk(j);if(kk<ek){ek=kk;en=j}}i=en}if(otoyolda(i,60))i=AKT.b+80;if(VZ&&i>VZ.v0-20&&i<VZ.wi+10)i=VZ.wi+20;if(CZ&&Math.abs(i-CZ.ci)<20)i=CZ.ci+30;CAMS.push(i);
   post(i-40,6.4,new THREE.MeshBasicMaterial({map:signTex(L==='tr'?'EDS · Hız kontrolü':'Speed camera'),side:THREE.DoubleSide}),3.2,1.2,2.6);
-  const p=sideAt(i,6.8);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);addCyl(.12,.16,6,8,MAT.steel,0,3,0,g);addBox(1.6,.12,.12,MAT.steel,-.7,5.9,0,g);addBox(.55,.45,.8,P('#e8e8e4',{shininess:60}),-1.4,5.7,0,g);addBox(.3,.3,.06,MAT.glass,-1.4,5.7,-.42,g);obsC(p.x,p.z,.6)}}
+  const p=sideAt(i,window.kenarUzak?kenarUzak(i,1,6.8):6.8);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);addCyl(.12,.16,6,8,MAT.steel,0,3,0,g);addBox(1.6,.12,.12,MAT.steel,-.7,5.9,0,g);addBox(.55,.45,.8,P('#e8e8e4',{shininess:60}),-1.4,5.7,0,g);addBox(.3,.3,.06,MAT.glass,-1.4,5.7,-.42,g);obsC(p.x,p.z,.25);if(window.levhaYaz)levhaYaz(g)}}
 const CAMS=[];
 // ---- Karşı şeritten gelen trafik: otomobil, dolmuş, otobüs, pikap, traktör
 const TRAF=[];const LANE=2.3;
@@ -999,7 +999,7 @@ function buildFields(){const N=MOBILE?2600:4200;const head=new THREE.InstancedMe
  world.socks=[];for(const i of[90,300,520]){const p=sideAt(i,-9);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);scene.add(g);addCyl(.08,.1,6,6,MAT.steel,0,3,0,g);obsC(p.x,p.z,.5);
   const arm=new THREE.Group();arm.position.y=5.9;g.add(arm);const sk=new THREE.Group();arm.add(sk);for(let k=0;k<5;k++){const r0=.38-k*.05;const c=new THREE.Mesh(new THREE.CylinderGeometry(r0-.04,r0,.6,10,1,true),new THREE.MeshLambertMaterial({color:k%2?0xffffff:0xff5a1a,side:THREE.DoubleSide}));c.rotation.x=Math.PI/2;c.position.z=.35+k*.6;sk.add(c)}world.socks.push({arm,sk})}
  // Trakya'ya özgü tabela
- const p=sideAt(Math.round(NS*.55),7.8);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);addBox(.15,3.6,.15,MAT.steel,0,1.8,0,g);const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.8,1.35),new THREE.MeshBasicMaterial({map:signTex(L==='tr'?'Dikkat · Yan rüzgâr':'Caution · Crosswind'),side:THREE.DoubleSide}));pl.position.y=3.7;g.add(pl);obsC(p.x,p.z,.6)}
+ const p=sideAt(Math.round(NS*.55),7.8);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);addBox(.15,3.6,.15,MAT.steel,0,1.8,0,g);const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.8,1.35),new THREE.MeshBasicMaterial({map:signTex(L==='tr'?'Dikkat · Yan rüzgâr':'Caution · Crosswind'),side:THREE.DoubleSide}));pl.position.y=3.7;g.add(pl);obsC(p.x,p.z,.25);if(window.levhaYaz)levhaYaz(g)}
 // Yan rüzgâr: esinti + ani hamle; yüke ve direksiyona etki eder
 const WIND_AREA={kanat:1,kule:.6,kasa:.3,yedek:.3,donus:.25,nasel:.8,hub:.5,aktarma:.4,ankraj:.35,konteyner:.55,free:0};
 function windStep(dt){if(!RG().wind||!G){G&&(G.wind=0);return}const t=G.t;let base=9+fbm(t*.04+3,7,3)*9;if(G.job&&G.job.type==='kanat')base=Math.min(base,G.windOk?10:14); // kanat: sürekli rüzgâr sınırın altında (bekleme sonrası sakin); ani hamleler yine olur
@@ -1009,7 +1009,7 @@ function windArea(){if(!G)return 0;const ty=G.job.type;return WIND_AREA[ty]!==un
 function windLat(sp){if(!RG().wind||!G||!G.wind)return 0;return Math.max(0,G.wind-9)**2*.03*windArea()*Math.min(1.6,sp/14)}
 // ---- İç Anadolu (Sivas): zincir takma cebi, ağıl, Kangal köpekleri, kar yağışı
 function buildSnowStuff(){const sl=RG().snowLine;let ci=NS-1;for(let i=40;i<NS;i++){if(RY[i]>sl-4){ci=i;break}}CZ={ci:Math.min(NS-90,Math.max(60,ci-18))};if(otoyolda(CZ.ci,40))CZ.ci=AKT.b+60;/* köprü tabela (direkler ±7,6 m) düz kesimde durur: virajda direk yola biner */{const R=i=>{const a=RS[Math.max(0,i-12)],b=RS[i],c=RS[Math.min(NS-1,i+12)];const ab=Math.hypot(b.x-a.x,b.z-a.z),bc=Math.hypot(c.x-b.x,c.z-b.z),ca=Math.hypot(a.x-c.x,a.z-c.z);const ar=Math.abs((b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x))/2;return ar<1e-6?1e9:ab*bc*ca/(4*ar)};const ayak=i=>[-7.6,7.6].every(o=>{const p=sideAt(i,o);for(let j=Math.max(0,i-400);j<Math.min(NS,i+400);j++){if(Math.abs(j-i)<6)continue;if((RS[j].x-p.x)**2+(RS[j].z-p.z)**2<64)return false}return true});for(let k=0;k<400&&CZ.ci+k<NS-90;k+=2){const ok=[-30,-26,-22].every(d=>R(CZ.ci+k+d)>120)&&ayak(CZ.ci+k-26);if(ok){CZ.ci+=k;break}}}
- const sgn=(i,txt,off)=>{const p=sideAt(i,off);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);addBox(.15,3.6,.15,MAT.steel,0,1.8,0,g);const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.8,1.35),new THREE.MeshBasicMaterial({map:signTex(txt),side:THREE.DoubleSide}));pl.position.y=3.7;g.add(pl);obsC(p.x,p.z,.6)};
+ const sgn=(i,txt,off)=>{const p=sideAt(i,off);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);addBox(.15,3.6,.15,MAT.steel,0,1.8,0,g);const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.8,1.35),new THREE.MeshBasicMaterial({map:signTex(txt),side:THREE.DoubleSide}));pl.position.y=3.7;g.add(pl);obsC(p.x,p.z,.25);if(window.levhaYaz)levhaYaz(g)};
  sgn(CZ.ci-45,L==='tr'?'Zincir takma alanı 150 m':'Chain-up area 150 m',7.8);sgn(CZ.ci-45,L==='tr'?'Zincir takma alanı 150 m':'Chain-up area 150 m',-7.8);
  // yolun üstünde köprü tabela (gelen tıra bakar)
  {const q=sideAt(CZ.ci-26,0);const gy=getH(q.x,q.z);const g=new THREE.Group();g.position.set(q.x,gy,q.z);g.rotation.y=q.ang+Math.PI;scene.add(g);const gm=P('#d8dadc',{shininess:60});
@@ -1054,7 +1054,7 @@ function buildVillage(){
  const cp=sideAt(bi+6,-(12.5));const cy=getH(cp.x,cp.z);const ce=new THREE.Group();ce.position.set(cp.x,cy,cp.z);ce.rotation.y=cp.ang;scene.add(ce);const stM=new THREE.MeshLambertMaterial({map:TEX.stone});
  addBox(3.4,2.6,1.2,stM,0,1.3,0,ce);addBox(3.8,.4,1.5,stM,0,2.8,0,ce);addBox(2.6,.5,1.4,stM,0,.25,-1,ce);addCyl(.06,.06,.5,6,MAT.chrome,0,1.2,-.7,ce).rotation.x=Math.PI/2;obsC(cp.x,cp.z,2);
  // tabelalar
- const sgn=(i,txt,off)=>{const p=sideAt(i,off);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);addBox(.15,3.6,.15,MAT.steel,0,1.8,0,g);const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.35),new THREE.MeshBasicMaterial({map:signTex(txt),side:THREE.DoubleSide}));pl.position.y=3.7;g.add(pl);obsC(p.x,p.z,.6)};
+ const sgn=(i,txt,off)=>{const p=sideAt(i,off);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);addBox(.15,3.6,.15,MAT.steel,0,1.8,0,g);const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.35),new THREE.MeshBasicMaterial({map:signTex(txt),side:THREE.DoubleSide}));pl.position.y=3.7;g.add(pl);obsC(p.x,p.z,.25);if(window.levhaYaz)levhaYaz(g)};
  sgn(v0-34,L==='tr'?'Dar sokak · Kanadı kaldır':'Narrow street · Raise blade',7.8);sgn(wi-30,L==='tr'?'Enerji hattı · Kanadı indir':'Power line · Lower blade',7.8);
  // enerji hattı: yolun iki yanında direkler, 13 m yükseklikte teller
  const pa=sideAt(wi,-11),pb=sideAt(wi,11);const ya=getH(pa.x,pa.z),yb=getH(pb.x,pb.z);const HY=Math.max(ya+14.4,yb+14.4,yolTepe(wi)+13+1.2);const pm=P('#6b6458');
@@ -1545,6 +1545,7 @@ function cevreKutu(g,yukMu){const k=g.uuid+(yukMu?'Y':'S');let c=_cevC.get(g);if
  const yuklar=typeof CARGO==='object'?Object.entries(CARGO).filter(([t,o])=>o&&t!=='kanat').map(([t,o])=>o):[];const kanat=typeof CARGO==='object'&&CARGO.kanat;
  g.traverse(o=>{if(!o.isMesh||!o.geometry)return;const ms=Array.isArray(o.material)?o.material:[o.material];if(!ms.some(m=>m&&(!m.transparent||m.opacity>=.95)))return;let p=o,yuk=false,kn=false;while(p&&p!==g){if(!p.visible)return;if(crates.includes(p))yuk=true;if(yuklar.includes(p))yuk=true;if(p===kanat)kn=true;p=p.parent}
   if(kn||yuk!==!!yukMu)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));if(b.max.y<.3)return;box.union(b)});
+ /* uzamış dorse (kanat 59 m, kule 24 m): kutu dorse kısayken saklanırsa 13 m, uzunken saklanırsa 59 m çıkıyordu; ikincide tır virajda görünmez engele çarpıp duruyordu. Hep kısa gövde; uzun gövdenin yolundaki levhayı uzun-dorse.js kaldırır */if(!yukMu&&typeof trailer!=='undefined'&&trailer&&g===trailer.g&&box.max.z>12.8)box.max.z=12.8;
  c[k]=box;return box}
 function katiSifirla2(){_cevC=new WeakMap()}
 function cevreNoktalari(b,adim){const P=[];if(b.isEmpty())return P;const ys=[b.min.y+Math.min(.9,(b.max.y-b.min.y)*.3),Math.min(b.max.y-.2,b.min.y+2.6)];
@@ -1555,6 +1556,11 @@ function collides(v,nx,nz,hepsi){if(!hepsi&&TILED&&window.bariyerVar&&bariyerVar
   const dx=nx-v.x,dz=nz-v.z,ign=[truck.g,trailer.g];
   for(const[g,yuk]of[[truck.g,false],[trailer.g,false],[trailer.g,true]]){if(!g||!g.visible)continue;const b=cevreKutu(g,yuk);if(b.isEmpty())continue;g.updateMatrixWorld();
    for(const[x,y,z]of cevreNoktalari(b,1)){_cvV.set(x,y,z).applyMatrix4(g.matrixWorld);_cvV.x+=dx;_cvV.z+=dz;if(vur(katiVar(_cvV.x,_cvV.y,_cvV.z,ign))||vur(hitObs(_cvV.x,_cvV.z)&&_cvV.y<getH(_cvV.x,_cvV.z)+3.5?true:null))return true}}
+  /* ince direk (levha, 0,2 m): dış çizginin ön noktaları 1,7 m arayla durur, direk aradan geçerdi. Giden kenara (ileride tampon, geride dorse arkası)
+     0,3 m arayla bakılır; kare hızı düşünce tır bir karede direği atlamasın diye eski ve yeni konumun arası da 0,2 m arayla sınanır */
+  {const s=fx*dx+fz*dz,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.2)),ar=trailer.g&&trailer.g.visible?trailer.g:truck.g;
+   for(const[g,on]of[[truck.g,true],[ar,false]]){if(on?s<0:s>0)continue;const b=cevreKutu(g,false);if(b.isEmpty())continue;
+    for(let x=b.min.x;;x=Math.min(b.max.x,x+.3)){_cvV.set(x,1,on?b.min.z:b.max.z).applyMatrix4(g.matrixWorld);for(let k=1;k<=n;k++)if(vur(hitObs(_cvV.x+dx*k/n,_cvV.z+dz*k/n)||null))return true;if(x>=b.max.x)break}}}
   if(mode==='career'&&G&&G.job.type==='kanat'&&!(G.bl>.05)){const bx=Math.sin(trailer.th),bz=Math.cos(trailer.th);for(const d of[4,10,18,26,34,42,50,56])if(vur(hitObs(nx+bx*d,nz+bz*d)||null))return true}
   return S||false}
  if(v===fork.v){if(vur(hitObs(nx+fx*1.2,nz+fz*1.2)||hitObs(nx-fx*2.1,nz-fz*2.1)||null))return true;
@@ -2098,7 +2104,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/duvar.js?v=2"></script>
 <script src="js/yasam.js?v=4"></script>
 <script src="js/tesis.js?v=4"></script>
-<script src="js/kenar.js?v=4"></script><script src="js/supurme.js?v=1"></script>
+<script src="js/kenar.js?v=4"></script><script src="js/supurme.js?v=1"></script><script src="js/uzun-dorse.js?v=1"></script>
 <script src="js/korkuluk.js?v=2"></script><script src="js/sis.js?v=1"></script><script src="js/yolkenari.js?v=3"></script>
 <script src="js/grafik.js"></script>
 <script src="js/direksiyon.js?v=3"></script>
