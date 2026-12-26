@@ -1,5 +1,5 @@
 1.3.40:
-• A round steering wheel on touch screens; switch back to the old buttons in Settings any time.
+• The round steering wheel is now the default on touch screens; switch to arrows in Settings any time.
 • Delivery times are now fair to drivers who keep to the speed limit.
 • The trailer no longer passes through roadside posts and guardrails in curves.
 • More natural trees.

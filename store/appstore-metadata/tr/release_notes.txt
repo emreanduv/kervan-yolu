@@ -1,5 +1,5 @@
 1.3.40:
-• Dokunmatikte yuvarlak direksiyon geldi; istersen Ayarlar'dan eski düğmelere dönersin.
+• Dokunmatikte yuvarlak direksiyon artık varsayılan; istersen Ayarlar'dan oklara dönersin.
 • Teslim süreleri hız sınırına uyan sürücüye yetiyor.
 • Virajda dorse yol kenarındaki dikme ve korkulukların içinden geçmiyor.
 • Ağaçlar daha doğal.
