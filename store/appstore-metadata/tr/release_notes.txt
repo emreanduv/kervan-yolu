@@ -1,11 +1,7 @@
-Müzik açıkken yaşanan takılma giderildi, oyun yeniden akıcı.
-
-1.3.26:
-- Ayarlar'da Müzik ve Ses efektleri ayrı ayrı açılıp kapanır. Spotify dinlerken Müzik'i kapat; motor, fren ve yol sesleri sürer.
-- Oyun müziği artık kendiliğinden susmaz.
-
-1.3.24:
-- Yeni: dokunmatik direksiyon. Ayarlar › Direksiyon'dan seçilir, parmakla çevrilir, bırakınca ortalanır.
-- İlk 38 sefer ücretsiz; devamı tek seferlik Tam Sürüm'le.
-- Arka plandan dönünce (bildirim, arama, kilit ekranı) ses artık ilk dokunuşta geri geliyor; radyo da kaldığı yerden sürüyor.
-- Türk bayrakları Bayrak Kanunu'nun ölçülerine birebir uyuyor.
+1.3.40:
+• Dokunmatikte yuvarlak direksiyon geldi; istersen Ayarlar'dan eski düğmelere dönersin.
+• Teslim süreleri hız sınırına uyan sürücüye yetiyor.
+• Virajda dorse yol kenarındaki dikme ve korkulukların içinden geçmiyor.
+• Ağaçlar daha doğal.
+• Yazılar açık ve koyu temada daha okunur; Ayarlar'a Yazı boyutu eklendi.
+• Serbest Sürüş'te havayı sen seçebilirsin: açık, yağmurlu, karlı ya da sisli.
