@@ -871,8 +871,9 @@ const HEAVY=['kanat','nasel','kule','aktarma','hub'];
 function baseLimit(i){if(i<45||i>NS-45)return 30;if(VZ&&i>=VZ.v0-8&&i<=VZ.v1+8)return 50;return 80}
 /* teslim süresi: uzunluk / yük hızı + ekler; hız sınırında hiç durmadan giden sürücünün süresinin en az 1,2 katı (Marmara kulesinde 1,08'e iniyordu) */
 const YASAL={};
-function yasalSure(t){const agir=HEAVY.includes(t),ds=ROADLEN/(NS-1);let s=0;for(let i=1;i<NS;i++){let l=baseLimit(i);if(agir)l=l<=50?30:50;s+=ds/(l/3.6)}return YASAL[REG+agir]=s}
-function sureSiniri(t,r,y=YASAL[r+HEAVY.includes(t)]||0){return Math.round(Math.max(y*1.2,ROADLENS[r]/JT[t].v+50+(IMPORT.includes(t)?60:HEAVY.includes(t)?25:10)+(t==='kanat'&&r==='ege'?110:0)+(REGIONS[r].snow?90:0)+(r==='trakya'?40:0)))}
+const yasalAd=(t,r)=>r+HEAVY.includes(t)+(t==='kanat'?'k':'');/* kanat kalkıkken geçerli sınırlar da sayılır (js/firkete.js); yön bilinmediğinden iki yönün uzunu alınır */
+function yasalSure(t){const agir=HEAVY.includes(t),ds=ROADLEN/(NS-1),yol=ters=>{let s=0;for(let i=1;i<NS;i++){let l=baseLimit(i);if(agir)l=l<=50?30:50;if(t==='kanat'&&window.kanatSinir)l=Math.min(l,kanatSinir(i,ters));s+=ds/(l/3.6)}return s};return YASAL[yasalAd(t,REG)]=t==='kanat'?Math.max(yol(false),yol(true)):yol(false)}
+function sureSiniri(t,r,y=YASAL[yasalAd(t,r)]||0){return Math.round(Math.max(y*1.2,ROADLENS[r]/JT[t].v+50+(IMPORT.includes(t)?60:HEAVY.includes(t)?25:10)+(t==='kanat'&&r==='ege'?110:0)+(REGIONS[r].snow?90:0)+(r==='trakya'?40:0)))}
 function curLimit(){if(!G)return 80;let l=baseLimit(G.ri||0);if(HEAVY.includes(G.job.type))l=l<=50?30:50;if(G.alcak)l=Math.min(l,40);if(G.chain)l=Math.min(l,40);if(G.bl>.03)l=Math.min(l,window.blHiz?Math.round(blHiz()*3.6):18);return l}
 function limTex(n){return ctex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.strokeStyle='#d0141a';g.lineWidth=16;g.beginPath();g.arc(64,64,52,0,7);g.stroke();g.fillStyle='#111';g.font='800 56px "Barlow Condensed",sans-serif';g.textAlign='center';g.fillText(n,64,84)})}
 function buildTrafficSigns(){CAMS.length=0;const post=(i,off,mat,w,h,y)=>{const p=sideAt(i,off);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.y=y+h/2-.1;/* yol kenarı model seti: galvaniz boru direk, levha arkası sac (js/yolkenari.js) */if(window.levhaDirek){m.position.z=.02;g.add(m);levhaDirek(g,y-.1,w,h,m,!!mat.transparent)}else{addBox(.12,y,.12,MAT.steel,0,y/2,0,g);g.add(m)}obsC(p.x,p.z,.5);return g};
@@ -2099,7 +2100,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/tesis.js?v=4"></script>
 <script src="js/kenar.js?v=3"></script><script src="js/korkuluk.js?v=1"></script><script src="js/sis.js?v=1"></script><script src="js/yolkenari.js?v=2"></script>
 <script src="js/grafik.js"></script>
-<script src="js/direksiyon.js?v=1"></script>
+<script src="js/direksiyon.js?v=2"></script>
 <script src="js/bogaz.js?v=1"></script>
 <script src="js/gemi.js"></script>
 <script src="js/tir.js"></script>
@@ -2113,7 +2114,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/his.js?v=4"></script>
 <script src="js/gorsel.js?v=3"></script><script src="js/telsiz.js?v=1"></script><script src="js/camyagmur.js?v=1"></script><script src="js/gece.js?v=1"></script><script src="js/ses-ek.js?v=1"></script><script src="js/ses-tir.js?v=3"></script><script src="js/ufuk.js?v=1"></script><script src="js/yesil.js?v=1"></script><script src="js/bulut.js?v=1"></script><script src="js/kanatuc.js?v=1"></script>
 <script src="js/otomobil.js?v=7"></script>
-<script src="js/firkete.js?v=1"></script>
+<script src="js/firkete.js?v=2"></script>
 <script src="js/kar-koridoru.js?v=1"></script>
 <script src="js/yogun-sis.js?v=1"></script>
 <script src="js/hava-secim.js?v=1"></script>

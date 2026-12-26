@@ -17,7 +17,7 @@ try:
     pg.goto(f'http://127.0.0.1:{port}/index.html',wait_until='domcontentloaded',timeout=90000);pg.wait_for_timeout(3000)
     try: pg.locator('button:visible',has_text='Türkçe').first.click(timeout=3000)
     except Exception: pass
-    pg.evaluate("()=>{SAVE.dirTip='teker';save()}")
+    pg.evaluate("()=>{delete SAVE.dirTip;save()}")  # seçim yok: dokunmatikte direksiyon gelmeli
     pg.evaluate("()=>{try{startGame('free')}catch(e){window.__h=String(e)}}");pg.wait_for_timeout(6000)
     pg.evaluate("()=>{try{document.querySelectorAll('.coach,#coach').forEach(c=>c.classList.remove('on'))}catch(e){}}")
     for _ in range(8):

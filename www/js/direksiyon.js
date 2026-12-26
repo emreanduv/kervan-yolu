@@ -1,5 +1,5 @@
 /* Kervan Yolu · DOKUNMATİK DİREKSİYON (oyuncu görüşü, Google Play, 18 Aralık 2026: "bi de direksiyon").
-   Ayarlar › Direksiyon: Oklar (varsayılan) / Direksiyon. Direksiyonda sol alttaki iki ok yerine çevrilen bir teker çıkar:
+   Ayarlar › Direksiyon: Direksiyon (dokunmatikte varsayılan) / Oklar. Direksiyonda sol alttaki iki ok yerine çevrilen bir teker çıkar:
    parmakla döndürülür (±135°), bırakınca kendiliğinden ortaya döner. Değer input.dir'e (-1..1, + sola) yazılır;
    vehStep okların yerine bunu kullanır, yani dönüş yumuşaklığı ve hıza bağlı sınır aynen geçerli. Tek yer burası. */
 (function(){
@@ -7,7 +7,8 @@ const TR={satir:'Direksiyon',ok:'Oklar',teker:'Direksiyon',ipucu:'Direksiyonu pa
       EN={satir:'Steering',ok:'Arrows',teker:'Wheel',ipucu:'Turn the wheel with your finger; let go and it centres.'};
 const M=()=>L==='tr'?TR:EN;
 const MAX=135;let aci=0,tut=null,sonA=0,acik=false,donus=0;
-const tip=()=>(typeof SAVE!=='undefined'&&SAVE.dirTip)==='teker'?'teker':'ok';
+/* seçim yapılmamışsa: dokunmatikte direksiyon, bilgisayarda oklar (Emre, 26 Aralık 2026) */
+const tip=()=>{const d=typeof SAVE!=='undefined'&&SAVE.dirTip;return d==='teker'||d==='ok'?d:matchMedia('(pointer:coarse)').matches?'teker':'ok'};
 
 const st=document.createElement('style');st.textContent=
 '#dirW{position:fixed;z-index:12;display:none;left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);width:156px;height:156px;touch-action:none;-webkit-user-select:none;user-select:none}'+

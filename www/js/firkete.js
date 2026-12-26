@@ -23,6 +23,8 @@ function hedefI(){return G.target?roadIdx(G.target):NS-1}
 function ilerleme(i){const t=hedefI(),b=t>NS/2?0:NS-1;const top=Math.abs(t-b)||1;return 1-Math.abs(t-i)/top}
 function kalan(i){return Math.abs(hedefI()-i)*ROADLEN/(NS-1)}
 window.blHiz=()=>{if(kalici&&truck&&truck.v&&icinde(roadIdx(truck.v))<0)return 30/3.6;return typeof BL_VMAX!=='undefined'?BL_VMAX:5};
+/* teslim süresi hesabı için: i noktasında kanadın hız sınırı (km/sa); ters = liman öbür uçta */
+window.kanatSinir=(i,ters)=>{if(icinde(i)>=0)return 18;const g=(ters?NS-1-i:i)/(NS-1);if(FK.length&&g>=.5)return (1-g)*ROADLEN<150?99:30;return typeof VZ!=='undefined'&&VZ&&i>=VZ.v0&&i<=VZ.v1?18:99};
 function adim(){if(typeof G==='undefined'||!G||phase!=='drive'||typeof bladeOn!=='function')return;
  if(!bladeOn()||G.akT!=null){oto=false;bolge=-1;kalici=false;return}
  const v=truck.v,i=roadIdx(v),k=icinde(i),il=ilerleme(i),kl=kalan(i);
