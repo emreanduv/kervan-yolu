@@ -12,7 +12,7 @@ const tip=()=>{const d=typeof SAVE!=='undefined'&&SAVE.dirTip;return d==='teker'
 
 const st=document.createElement('style');st.textContent=
 '#dirW{position:fixed;z-index:12;display:none;left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);width:156px;height:156px;touch-action:none;-webkit-user-select:none;user-select:none}'+
-'#dirW.on{display:block}#dirW svg{width:100%;height:100%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45));will-change:transform}'+
+'@media (max-width:359px){#dirW{width:130px;height:130px}}#dirW.on{display:block}#dirW svg{width:100%;height:100%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45));will-change:transform}'+
 '@media (orientation:landscape) and (max-height:520px){#dirW{width:136px;height:136px}body.dirTeker #adas{bottom:calc(env(safe-area-inset-bottom) + 16px)!important;left:calc(env(safe-area-inset-left) + 156px)!important;flex-direction:row!important}}'+
 'body.dirTeker #adas{bottom:calc(env(safe-area-inset-bottom) + 176px)}';
 document.head.appendChild(st);

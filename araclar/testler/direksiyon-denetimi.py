@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dokunmatik direksiyon denetimi (js/direksiyon.js): telefon ölçüsünde (dik 390x844 ve yatay 844x390)
 Ayarlar'dan Direksiyon seçilir, sürüşte teker görünür, oklar gizlenir; parmakla sağa çevrilince input.dir < 0 ve tır sağa döner,
-bırakınca teker ortalanır (input.dir 0); Oklar'a dönünce oklar geri gelir. Kullanım: python3 araclar/testler/direksiyon-denetimi.py [www]"""
+bırakınca teker ortalanır (input.dir 0); Oklar'a dönünce oklar geri gelir. Kullanım: [BOYLAR=320x568] python3 araclar/testler/direksiyon-denetimi.py [www]"""
 import sys,subprocess,socket,os,math
 from playwright.sync_api import sync_playwright
 kok=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else 'www')
@@ -11,7 +11,7 @@ hata=[]
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required'])
-  for W,H in [(390,844),(844,390)]:
+  for W,H in [tuple(map(int,x.split('x'))) for x in os.environ.get('BOYLAR','390x844,844x390,320x568').split(',')]:
     pg=b.new_page(viewport={'width':W,'height':H},has_touch=True,is_mobile=True,device_scale_factor=2)
     pg.on('pageerror',lambda e:hata.append(str(e)))
     pg.goto(f'http://127.0.0.1:{port}/index.html',wait_until='domcontentloaded',timeout=90000);pg.wait_for_timeout(3000)
@@ -34,6 +34,8 @@ try:
     s0=pg.evaluate("()=>truck.v.steer");pg.evaluate("()=>{input.gas=1}");pg.wait_for_timeout(1200)
     v=pg.evaluate("()=>({dir:input.dir,aci:DIREKSIYON.aci(),steer:truck.v.steer})");print('  sağa çevrildi:',v)
     if not(v['dir'] is not None and v['dir']<-0.5 and v['steer']<-0.01): hata.append(f'{W}x{H}: sağa dönmedi {v}')
+    ust=pg.evaluate("()=>document.getElementById('dirW').getBoundingClientRect().right-document.querySelector('#cr .brk').getBoundingClientRect().left")
+    if ust>0: hata.append(f'{W}x{H}: direksiyon freni {ust:.0f} px örtüyor')
     if os.environ.get('GORUNTU'): pg.screenshot(path=os.path.join(os.environ['GORUNTU'],f'direksiyon-{W}x{H}.png'))
     pg.evaluate("()=>{window.__ev=[];['pointerup','pointercancel','lostpointercapture','pointermove'].forEach(t=>document.getElementById('dirW').addEventListener(t,e=>__ev.push(t+':'+e.pointerId)))}")
     pg.mouse.up();pg.wait_for_timeout(1500);print('  olaylar:',pg.evaluate("()=>__ev.slice(0,8)"));v2=pg.evaluate("()=>({dir:input.dir,aci:DIREKSIYON.aci()})");print('  bırakınca:',v2)
