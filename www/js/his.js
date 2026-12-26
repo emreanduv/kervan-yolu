@@ -42,5 +42,6 @@ function satir(){const pb=document.querySelector('#setp .pbody');if(!pb||documen
  r.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>{SAVE.his=b.dataset.h==='1';try{save()}catch(e){}yaz();if(SAVE.his)titre(.4)}));yaz()}
 function yaz(){const r=document.getElementById('rowHis');if(!r)return;document.getElementById('sHisL').textContent=M().satir;
  r.querySelectorAll('[data-h]').forEach(b=>{b.textContent=b.dataset.h==='1'?M().ac:M().kap;b.classList.toggle('gold',(b.dataset.h==='1')===acik())})}
+/* dil değişip Ayarlar yeniden dolunca düğme yazıları da hemen o dile geçer */const _fsD=fillSettings;fillSettings=function(){_fsD.apply(this,arguments);yaz()};
 setInterval(()=>{satir();yaz()},1500);setTimeout(satir,300);
 })();
