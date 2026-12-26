@@ -1556,6 +1556,8 @@ function collides(v,nx,nz,hepsi){if(!hepsi&&TILED&&window.bariyerVar&&bariyerVar
   const dx=nx-v.x,dz=nz-v.z,ign=[truck.g,trailer.g];
   for(const[g,yuk]of[[truck.g,false],[trailer.g,false],[trailer.g,true]]){if(!g||!g.visible)continue;const b=cevreKutu(g,yuk);if(b.isEmpty())continue;g.updateMatrixWorld();
    for(const[x,y,z]of cevreNoktalari(b,1)){_cvV.set(x,y,z).applyMatrix4(g.matrixWorld);_cvV.x+=dx;_cvV.z+=dz;if(vur(katiVar(_cvV.x,_cvV.y,_cvV.z,ign))||vur(hitObs(_cvV.x,_cvV.z)&&_cvV.y<getH(_cvV.x,_cvV.z)+3.5?true:null))return true}}
+  /* ince direk (levha, 0,2 m): dış çizginin ön noktaları 1,7 m arayla durur, direk aradan geçerdi; tamponda 0,3 m arayla bakılır */
+  {const b=cevreKutu(truck.g,false);if(!b.isEmpty())for(let x=b.min.x;x<=b.max.x+.01;x+=.3){_cvV.set(x,1,b.min.z).applyMatrix4(truck.g.matrixWorld);if(vur(hitObs(_cvV.x+dx,_cvV.z+dz)||null))return true}}
   if(mode==='career'&&G&&G.job.type==='kanat'&&!(G.bl>.05)){const bx=Math.sin(trailer.th),bz=Math.cos(trailer.th);for(const d of[4,10,18,26,34,42,50,56])if(vur(hitObs(nx+bx*d,nz+bz*d)||null))return true}
   return S||false}
  if(v===fork.v){if(vur(hitObs(nx+fx*1.2,nz+fz*1.2)||hitObs(nx-fx*2.1,nz-fz*2.1)||null))return true;
