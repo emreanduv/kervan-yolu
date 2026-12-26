@@ -22,7 +22,10 @@ function sikisma(v,yol){
  const t=cevreKutu(truck.g,false),K=[];if(!t.isEmpty())K.push([v.h,t]);if(trailer.g&&trailer.g.visible){const b=cevreKutu(trailer.g,false);if(!b.isEmpty())K.push([trailer.th,b])}let n=0;
  for(const o of OBS){if(o.serbest||!o.c||!(o.r>0)||o.r>INCE)continue;if(K.some(([h,b])=>derin(o,v.x,v.z,h,b.min.x-.5,b.max.x+.5,b.min.z-1.2,b.max.z+(trailer.ext||0)+1.2)>0)){o.serbest=true;birak.push(o);n++}}
  if(n){birak.x=v.x;birak.z=v.z}yer=null;return n>0}
+/* hareketi kesen yalnız yakındaki ince direk mi */function direkten(v,nx,nz){const D=OBS.filter(o=>!o.serbest&&o.c&&o.r>0&&o.r<=INCE&&(o.x-v.x)**2+(o.z-v.z)**2<400);if(!D.length)return false;for(const o of D)o.serbest=true;try{return!_en(v,nx,nz)}finally{for(const o of D)o.serbest=false}}
 const _en=engel;window.engel=engel=function(v,nx,nz){if(v!==truck.v)return _en(v,nx,nz);geriAl(v);const kapali=()=>_en(v,nx,nz)||direkte(v,nx,nz);if(!kapali())return false;
- const yol=-(Math.sin(v.h)*(nx-v.x)+Math.cos(v.h)*(nz-v.z));return sikisma(v,yol)?kapali():true};
+ const yol=-(Math.sin(v.h)*(nx-v.x)+Math.cos(v.h)*(nz-v.z));if(sikisma(v,yol))return kapali();
+ /* geri çıkış da kapalıysa ne yapacağını söyle (ileri çoğunlukla açıktır; o da kapalıysa ikisi denenince direk bırakılır) */if(yol<0&&G&&!(G.warnT>0)&&direkten(v,nx,nz)){toast(L==='tr'?'Direğe değiyorsun. Önce ileri git, olmazsa yine geri bas.':'You are touching a post. Go forward; if you cannot, press reverse again.','#ffe08a',2.6);G.warnT=2.6}
+ return true};
 window.DIREK={direkte};
 })();

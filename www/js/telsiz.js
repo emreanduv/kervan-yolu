@@ -68,9 +68,11 @@ function adim(){if(++sayac%15)return;
  if(gr!=null){const d=(gr-i)*s*ds;if(d>200&&d<420&&durum.gec!==gr){if(cal('gecit'))durum.gec=gr}if(durum.gec===gr&&d<-35&&!durum.gecGecti){durum.gecGecti=1;cal('acik')}}
  // şantiye yolu ve teslim (yalnız gidiş yönünde)
  if(s>0){const sy=NS-1-64;if(!durum.san&&i>=sy-6&&i<sy+10){durum.san=true;cal('santiye',true)}if(!durum.tes&&(NS-1-i)*ds<95){durum.tes=true;cal('teslim',true)}}
- // viraj: 150–330 m önde, 60 m'de yön değişimi
- const n60=Math.max(2,Math.round(60/ds));let en=0,enI=-1;for(let m=150;m<=330;m+=15){const k=i+s*Math.round(m/ds);if(k<2||k>NS-3-n60)break;const d=Math.abs(dA(aci(k+s*n60,s),aci(k,s)));if(d>en){en=d;enI=k}}
- if(en>.7&&Math.abs(enI-durum.vir)*ds>200){const dar=agir&&en>1.25;if(cal(dar?'darviraj':'viraj'))durum.vir=enI}
+ // viraj: 150–330 m önde. Dönüş 20, 40 ve 60 m'lik kesimlerde ölçülür (yalnız 60 m'nin iki ucuna bakınca keskin dönüşü ters viraj götürüyordu).
+ // Viraj bulununca tamamına (90 m ötesine) bakılır: yoksa başı görünür görünmez sıradan "viraj" deniyor, dar viraj anonsu hiç gelmiyordu.
+ const don=k=>{let d=0;for(const m of[20,40,60]){const q=k+s*Math.max(2,Math.round(m/ds));if(q<2||q>NS-5)break;d=Math.max(d,Math.abs(dA(aci(q,s),aci(k,s))))}return d};
+ let en=0,enI=-1;for(let m=150;m<=(en>.7?420:330);m+=15){const k=i+s*Math.round(m/ds);if(k<2||k>NS-5)break;const d=don(k);if(d>en){en=d;enI=k}}
+ if(en>.7){const dar=agir&&en>1.25,ayni=Math.abs(enI-durum.vir)*ds<=200;/* sıradan "viraj" denmiş yer dar çıkarsa bir kez yükseltilir */if((!ayni||(dar&&!durum.virDar))&&cal(dar?'darviraj':'viraj')){durum.vir=enI;durum.virDar=dar}}
  // yokuş / iniş: önümüzdeki 150 m'nin eğimi
  const k2=i+s*Math.round(150/ds);if(k2>0&&k2<NS-1&&typeof RY!=='undefined'&&RY.length){const e=(RY[k2]-RY[i])/150;if(e>.055)cal('yokus');else if(e<-.055)cal('inis')}
  // karşı araç (ağır yükte, refakat anonsu)

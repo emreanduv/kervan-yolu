@@ -2,6 +2,7 @@
 # Uzun dorse ve levhalar (26 Aralık 2026). U1: kanat ve kule yükünde gövdenin geçtiği hiçbir levha açık kalmaz. U2: yük inince hepsi geri gelir.
 # U4: tır levha direğine gelince durur, direk gövdenin arasından geçmez: ileride yavaş, 30 kare/sn'de 50 ve 79 km/sa, geride 9 km/sa (60 deneme).
 # U5: direğe değmişken gaza basınca tır içine girmez, geri çıkar, iki direk arasında sıkışmaz; uzamış dorsenin arkası da. U6: gövdenin geçtiği korkuluk sökülür, sonra takılır; korkuluk virajın iç yanında yalnız uçurum varsa durur (icte: metre).
+# U7: kabinin yanındaki direk geri çıkışı kesince ne yapılacağı yazılır.
 # U3: dorsenin çarpma kutusu uzama durumundan bağımsız (tır görünmez engele takılmaz). Kullanım: uzun-dorse-denetimi.py [bölge,bölge]
 import os,sys
 from playwright.sync_api import sync_playwright
@@ -25,6 +26,8 @@ kur(ar,[],0);if(it('',.01,200)>.02)o5.push('arka girdi');if(it('',-.05,40)<1.9)o
 kur(ar+46,[],46);if(it('',.01,200)>.02)o5.push('uzun arka girdi');if(it('',-.05,40)<1.9)o5.push('uzun arka çıkamadı');kur(ar+48,[],46);if(it('',.05,80)>2.1)o5.push('uzun arka direği geçti');
 kur(on,[ar],0);if(it('',-.05,40)>.2)o5.push('iki direkte ön girdi');it('',.05,40);if(it('',-.05,40)<1.9)o5.push('iki direk arasında sıkıştı');
 /* bırakılan direk 30 m sonra, yeni bir takılma beklemeden, yeniden engel olur */if(!OBS.some(q=>q.serbest))o5.push('bırakılan direk yok');v.z-=40;it('',-.05,1);if(OBS.some(q=>q.serbest))o5.push('bırakılan direk geri gelmedi');
+/* U7: kabinin yanındaki direk düz geri çıkışı kesiyorsa oyuncuya ne yapacağı söylenir ve dediği işe yarar (önce ileri, olmazsa geri) */
+const yur=(m,n)=>{const z0=v.z;for(let i=0;i<n;i++)if(!engel(v,v.x,v.z+m)){v.z+=m;truck.g.position.z=trailer.g.position.z=v.z;truck.g.updateMatrixWorld();trailer.g.updateMatrixWorld()}return Math.abs(v.z-z0)};let dar=0;for(const yan of[-1,1])for(const lz of[-4,-2,0,2]){kur(0,[],0);OBS.length=0;OBS.push({c:1,x:v.x+yan*((yan>0?b.max.x:-b.min.x)+.1),z:v.z+lz,r:.2});G.warnT=0;$('toast').textContent='';if(yur(.05,40)>1.9)continue;dar++;if(!/Direğe değiyorsun/.test($('toast').textContent))o5.push('kabin yanı '+[yan,lz]+' mesaj yok');if(yur(-.05,40)<1.9&&yur(.05,40)<1.9)o5.push('kabin yanı '+[yan,lz]+' ileri, sonra geri de çıkarmadı')}if(!dar)o5.push('kabin yanı hiç denenmedi');
 OBS.length=0;OBS.push(...K);trailer.ext=e0;o.u5=o5}
 Object.assign(v,E);o.levhadanGecen=gec}return o}"""
 kotu=[]
