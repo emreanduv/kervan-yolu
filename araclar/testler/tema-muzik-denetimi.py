@@ -3,6 +3,7 @@
  T1 Ayarlar'da Tema satırı üç düğmeyle (Sistem/Aydınlık/Koyu), TR ve EN.
  T2 Koyu (varsayılan) sınıf eklemez; Aydınlık 'aydinlik' ekler; Sistem cihazın açık/koyu ayarını izler.
  T3 Aydınlık temada menü paneli açık zeminli, HUD (hız paneli) koyu kalır.
+ T4 Ortak Ayarlar ekranında (G162) Tema satırı üç seçenekle; kaydetmeden uygulanmaz, kaydedince uygulanır.
  M1 Ayarlar'da Müzik ve Ses efektleri satırları (ortak ses-ayar.js, G150).
  M2 Ayarlar › Müzik: Kapalı deyince açılış teması durur; oyuncu FM'e basarsa radyo çalar; müzik açılınca tema geri gelir.
  M4 Dış müzik kendiliğinden sezilmez (ses-kurtarici.js v6 'el'): sesKurtarDisSes(true) açılış temasını durdurmaz.
@@ -29,17 +30,24 @@ async def main():
    if len(r['tema'])!=3 or not all(r['tema']):hata.append(dil+' T1 tema satırı')
    if len(r['dm'])!=2:hata.append(dil+' M1 müzik / ses efektleri satırları')
    if 'aydinlik' in r['varsayilan']:hata.append(dil+' T2 varsayılan koyu değil')
-   await pg.click('#rowTema [data-tm=aydinlik]');a=await pg.evaluate("()=>document.documentElement.className")
-   await pg.click('#rowTema [data-tm=sistem]');sk=await pg.evaluate("()=>document.documentElement.className")
+   t4=await pg.evaluate("""()=>{const k=document.getElementById('ayarKok');const o=[...k.querySelectorAll('[data-ay-k=tema]')].length;
+     k.querySelector('[data-ay-k=tema][data-ay-v=aydinlik]').click();const once=document.documentElement.classList.contains('aydinlik');
+     k.querySelector('[data-ay-a=kaydet]').click();const sonra=document.documentElement.classList.contains('aydinlik');
+     k.querySelector('[data-ay-k=tema][data-ay-v=koyu]').click();k.querySelector('[data-ay-a=kaydet]').click();
+     return [o,once,sonra,document.documentElement.classList.contains('aydinlik')]}""")
+   print(' ortak ekran tema',t4)
+   if t4!=[3,False,True,False]:hata.append(dil+' T4 ortak Ayarlar ekranı tema')
+   await pg.evaluate("()=>document.querySelector('#rowTema [data-tm=aydinlik]').click()");a=await pg.evaluate("()=>document.documentElement.className")
+   await pg.evaluate("()=>document.querySelector('#rowTema [data-tm=sistem]').click()");sk=await pg.evaluate("()=>document.documentElement.className")
    await pg.emulate_media(color_scheme='light');sa=await pg.evaluate("()=>{TEMA.uygula();return document.documentElement.className}")
-   await pg.click('#rowTema [data-tm=koyu]');k=await pg.evaluate("()=>document.documentElement.className")
+   await pg.evaluate("()=>document.querySelector('#rowTema [data-tm=koyu]').click()");k=await pg.evaluate("()=>document.documentElement.className")
    print(' aydinlik',repr(a),'sistem/koyu',repr(sk),'sistem/acik',repr(sa),'koyu',repr(k))
    if 'aydinlik' not in a or 'aydinlik' in sk or 'aydinlik' not in sa or 'aydinlik' in k:hata.append(dil+' T2 tema sınıfı')
-   await pg.click('#rowTema [data-tm=aydinlik]')
+   await pg.evaluate("()=>document.querySelector('#rowTema [data-tm=aydinlik]').click()")
    bg=await pg.evaluate("""()=>{const L=e=>{const m=getComputedStyle(e).backgroundImage.match(/rgba?\\(([^)]*)\\)/)||getComputedStyle(e).backgroundColor.match(/rgba?\\(([^)]*)\\)/);const c=m[1].split(',').map(Number);return (c[0]*.3+c[1]*.59+c[2]*.11)};return [L(document.querySelector('#setp .panel')),L(document.getElementById('speedo'))]}""")
    print(' parlaklık panel/hud',bg)
    if bg[0]<170 or bg[1]>90:hata.append(dil+' T3 panel açık / HUD koyu')
-   await pg.click('#rowTema [data-tm=koyu]')
+   await pg.evaluate("()=>document.querySelector('#rowTema [data-tm=koyu]').click()")
    # müzik
    m3=await pg.evaluate("()=>{MrAnduvFM.acilis();return MrAnduvFM.durum().mod}")
    m4=await pg.evaluate("()=>{sesKurtarDisSes(true);const x=[MrAnduvFM.durum().mod,SesKurtarici.disMuzik()];sesKurtarDisSes(false);return x}")
