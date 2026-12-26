@@ -1268,7 +1268,7 @@ function buildRoadside(){
  const ks=RG().kasaba;return[[40,(bl>0&&ks?[ks+' '+km(40,bl)+' km']:[]).concat([R+' '+km(40,NS-1)+' km'])],[Math.max(60,pk-700),[RG().to[L]+' '+km(pk-700,pk)+' km',R+' '+km(pk-700,NS-1)+' km']]]})():[[40,L==='tr'?'Rüzgâr Sahası 2 km':'Wind Farm 2 km'],[380,REG==='trakya'?'Şarköy · Ganos →':REG==='sivas'?'Sivas →':REG==='ege'?(L==='tr'?'Bergama →':'Bergama →'):(L==='tr'?'Rüzgâr Sahası →':'Wind Farm →')]]){const p=sideAt(i,7.8);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);const tl=[].concat(txt);addBox(.15,3.4+(tl.length-1)*1.3,.15,MAT.steel,0,(3.4+(tl.length-1)*1.3)/2,0,g);tl.forEach((t,k)=>{const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.2),new THREE.MeshBasicMaterial({map:signTex(t),side:THREE.DoubleSide}));pl.position.y=3.6+(tl.length-1-k)*1.3;g.add(pl)})}
 }
 try{document.fonts&&document.fonts.ready.then(()=>{for(const b of world.boards)b.cur=-1})}catch(e){}
-function updBoards(t){const n=PANOLAR.length,tur=Math.floor(t/7);for(const b of world.boards){const k=((b.i*5+tur*3)%n+n)%n;if(k!==b.cur){b.cur=k;drawPano(b.c.getContext('2d'),512,256,PANOLAR[k]);b.tx.needsUpdate=true}}}
+function updBoards(t){const n=PANOLAR.length,tur=Math.floor(t/7);for(const b of world.boards){const k=((b.i*7+tur*3)%n+n)%n;if(k!==b.cur){b.cur=k;drawPano(b.c.getContext('2d'),512,256,PANOLAR[k]);b.tx.needsUpdate=true}}}
 
 // ================= GÜNÜN SAATİ =================
 const TODCFG={
