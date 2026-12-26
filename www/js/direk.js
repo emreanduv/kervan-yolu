@@ -15,12 +15,14 @@ function direkte(v,nx,nz){const dx=nx-v.x,dz=nz-v.z;if(!dx&&!dz)return false;con
   for(const k of K){const y=derin(o,nx,nz,k[1],k[2],k[3],k[4],k[5]);if(y>0&&y>derin(o,v.x,v.z,k[0],k[2],k[3],k[4],k[5])+1e-5)return true}}
  return false}
 /* iki yönde de kapanan yer */let yer=null,birak=[];
-function sikisma(v,yol){if(birak.length&&Math.hypot(v.x-birak.x,v.z-birak.z)>30){for(const o of birak)o.serbest=false;birak=[]}
+/* 30 m uzaklaşınca bırakılan direkler yeniden engel olur; her harekette bakılır */
+function geriAl(v){if(birak.length&&Math.hypot(v.x-birak.x,v.z-birak.z)>30){for(const o of birak)o.serbest=false;birak=[]}}
+function sikisma(v,yol){
  if(!yer||Math.hypot(v.x-yer.x,v.z-yer.z)>1)yer={x:v.x,z:v.z,on:false,geri:false};if(yol>0)yer.on=true;else yer.geri=true;if(!(yer.on&&yer.geri))return false;
  const t=cevreKutu(truck.g,false),K=[];if(!t.isEmpty())K.push([v.h,t]);if(trailer.g&&trailer.g.visible){const b=cevreKutu(trailer.g,false);if(!b.isEmpty())K.push([trailer.th,b])}let n=0;
  for(const o of OBS){if(o.serbest||!o.c||!(o.r>0)||o.r>INCE)continue;if(K.some(([h,b])=>derin(o,v.x,v.z,h,b.min.x-.5,b.max.x+.5,b.min.z-1.2,b.max.z+(trailer.ext||0)+1.2)>0)){o.serbest=true;birak.push(o);n++}}
  if(n){birak.x=v.x;birak.z=v.z}yer=null;return n>0}
-const _en=engel;window.engel=engel=function(v,nx,nz){if(v!==truck.v)return _en(v,nx,nz);const kapali=()=>_en(v,nx,nz)||direkte(v,nx,nz);if(!kapali())return false;
+const _en=engel;window.engel=engel=function(v,nx,nz){if(v!==truck.v)return _en(v,nx,nz);geriAl(v);const kapali=()=>_en(v,nx,nz)||direkte(v,nx,nz);if(!kapali())return false;
  const yol=-(Math.sin(v.h)*(nx-v.x)+Math.cos(v.h)*(nz-v.z));return sikisma(v,yol)?kapali():true};
 window.DIREK={direkte};
 })();

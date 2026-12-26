@@ -24,6 +24,7 @@ const on=b.min.z-.15,ar=B.max.z+.15;kur(on,[],0);if(it('',-.01,200)>.02)o5.push(
 kur(ar,[],0);if(it('',.01,200)>.02)o5.push('arka girdi');if(it('',-.05,40)<1.9)o5.push('arka çıkamadı');
 kur(ar+46,[],46);if(it('',.01,200)>.02)o5.push('uzun arka girdi');if(it('',-.05,40)<1.9)o5.push('uzun arka çıkamadı');kur(ar+48,[],46);if(it('',.05,80)>2.1)o5.push('uzun arka direği geçti');
 kur(on,[ar],0);if(it('',-.05,40)>.2)o5.push('iki direkte ön girdi');it('',.05,40);if(it('',-.05,40)<1.9)o5.push('iki direk arasında sıkıştı');
+/* bırakılan direk 30 m sonra, yeni bir takılma beklemeden, yeniden engel olur */if(!OBS.some(q=>q.serbest))o5.push('bırakılan direk yok');v.z-=40;it('',-.05,1);if(OBS.some(q=>q.serbest))o5.push('bırakılan direk geri gelmedi');
 OBS.length=0;OBS.push(...K);trailer.ext=e0;o.u5=o5}
 Object.assign(v,E);o.levhadanGecen=gec}return o}"""
 kotu=[]
