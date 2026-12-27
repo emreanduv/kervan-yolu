@@ -63,7 +63,7 @@ function silKapat(){if(!silAcik)return false;const v=silDugme('sil-vazgec'),o=do
 const silSatir={get baslik(){return at(silAcik?'emin':'sil')},get aciklama(){return at(silAcik?'eminA':'silA')+(silAcik&&WEB()?' '+at('eminWeb'):'')},
  get dugmeler(){return silAcik?[[at('evet'),()=>{if(performance.now()-silAn<700)return;silKapat();eraseData()},'kirmizi sil-evet'],[at('vazgec'),silKapat,'on sil-vazgec']]:[[T('erase'),silSor,'kirmizi sil-bas']]}};
 document.addEventListener('click',e=>{if(silAcik&&!(e.target.closest&&e.target.closest('.sil-bas,.sil-evet,.sil-vazgec')))silKapat()});
-addEventListener('keydown',e=>{if(!silAcik)return;if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();silKapat()}else if(!/^(Tab|Enter|Space|Shift|Arrow)/.test(e.code))silKapat()},true);
+addEventListener('keydown',e=>{if(!silAcik)return;if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();e.stopImmediatePropagation();silKapat()}else if(!/^(Tab|Enter|Space|Shift|Arrow)/.test(e.code))silKapat()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silKapat()});
 SILME.vazgec=silKapat;
 function kur(){

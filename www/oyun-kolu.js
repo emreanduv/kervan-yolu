@@ -1,4 +1,4 @@
-/* oyun-kolu.js v1.2 — Mr. Anduv! ortak oyun kolu çekirdeği (G111, 29 Kasım 2026).
+/* oyun-kolu.js v1.3.1 — Mr. Anduv! ortak oyun kolu çekirdeği (G111, 29 Kasım 2026).
    Kaynak: emreanduv/kervan-yolu www/oyun-kolu.js; bütün ürünlere BİREBİR kopyalanır.
    Neden: Steam (Steam Deck), masaüstü, Quest ve Bluetooth kollu telefonlarda oyun kolu şart.
    Nasıl: Gamepad API'den okunan kol, oyunun ZATEN bildiği klavye tuşlarına çevrilir (keydown/keyup, e.code).
@@ -12,6 +12,7 @@
        menu: () => oyunMenudeMi,     // isteğe bağlı: true ise kol DOM düğmeleri arasında gezer
        ilk: () => anaDugme,          // isteğe bağlı: menüye girince ilk odaklanacak düğme
        geriMenu: () => {},           // isteğe bağlı: menüde B'ye basınca (yoksa Escape gönderilir)
+       koptu: () => mola(),          // isteğe bağlı: oynarken kol koparsa (yoksa, menu 'oyunda' diyorsa Start'ın tuşu bir kez gönderilir)
        bildir: (yazi) => toast(yazi) // isteğe bağlı: kol bağlanınca kısa yazı
      });
    Varsayılan eşleme (standart kol düzeni, Xbox adlarıyla):
@@ -35,7 +36,7 @@
   }
   var VARS = { a: 'Space', b: 'Escape', x: 'KeyE', y: 'KeyQ', lb: 'KeyQ', rb: 'KeyE', lt: 'ArrowDown', rt: 'ArrowUp', geri: 'KeyC', baslat: 'KeyP' };
   var DUG = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, geri: 8, baslat: 9 };
-  var O = {}, esle = {}, basili = {}, onceki = {}, calisiyor = false, bagliIdi = false, tekrarT = {};
+  var O = {}, esle = {}, basili = {}, onceki = {}, calisiyor = false, bagliIdi = false, kolNo = -1, kullandi = false, kopukMola = false, ilkKare = false, yaziT = 0, tekrarT = {};
   var hedefEl = function () { return document.activeElement && document.activeElement !== document.body ? document.activeElement : document; };
 
   function gonder(tur, code) {
@@ -150,10 +151,32 @@
     for (var i = 0; i < l.length; i++) if (l[i] && l[i].connected && l[i].buttons && l[i].buttons.length) return l[i];
     return null;
   }
+  /* v1.3: oynanan kol koptuysa (pil bitti, uyudu, çekildi) kısa yazı çıkar, oyundaysa mola açılır; menüde yalnız yazı.
+     Son girdi klavye, fare ya da dokunmaysa oyuncu kolla oynamıyordur: hiçbir şey olmaz. Kol dönünce oyun kendiliğinden sürmez.
+     v1.3.1: eşitleme sorusu (esitle.js, #esitle-soru) açıkken kolu o okur, çekirdeğe kol yok görünür: kopma sayılmaz. */
+  function koptu() {
+    hepsiniBirak(); onceki = {}; ilkKare = true; if (!kullandi || document.getElementById('esitle-soru')) return; kullandi = false;
+    var oyunda = false; try { oyunda = O.menu ? !O.menu() : !!O.koptu; } catch (e) {}
+    if (oyunda) kopukMola = true;
+    if (O.koptu) { try { O.koptu(); } catch (e) {} }
+    else if (oyunda) { gonder('keydown', esle.baslat); gonder('keyup', esle.baslat); }
+    kopukYazi(true);
+  }
+  // Yazıyı çekirdek kendi çizer: molanın üstünde de okunur, basılamaz, ürünün bildirimine karışmaz
+  function kopukYazi(ac) {
+    clearTimeout(yaziT); var e = document.getElementById('kol-koptu'); if (e) e.remove(); if (!ac) return;
+    e = document.createElement('div'); e.id = 'kol-koptu'; e.setAttribute('role', 'status'); e.textContent = dilTr() ? 'Oyun kolunun bağlantısı koptu' : 'Controller disconnected';
+    e.style.cssText = 'position:fixed;z-index:2147483647;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);box-sizing:border-box;padding:10px 16px;border-radius:10px;border:1px solid #fff;background:#111;color:#fff;font:600 16px/1.35 system-ui,sans-serif;text-align:center;pointer-events:none';
+    (document.body || document.documentElement).appendChild(e); yaziT = setTimeout(function () { kopukYazi(false); }, 5000);
+  }
+  function baskaGirdi(e) { if (e.isTrusted) kullandi = false; }
   function adim() {
     requestAnimationFrame(adim);
     var g = oku();
-    if (!g) { if (bagliIdi) { bagliIdi = false; hepsiniBirak(); onceki = {}; } return; }
+    if (!g) { if (bagliIdi) { bagliIdi = false; koptu(); } return; }
+    if (bagliIdi && g.index !== kolNo) { var eski = navigator.getGamepads()[kolNo]; kolNo = g.index; if (!eski || !eski.connected) { koptu(); return; } }   // oynanan kol gitti, başka kol duruyor
+    if (!bagliIdi) kopukYazi(false);
+    kolNo = g.index;
     if (!bagliIdi) { bagliIdi = true; if (O.bildir) try { O.bildir(dilTr() ? 'Oyun kolu bağlandı' : 'Controller connected'); } catch (e) {} }
     var b = function (i) { var x = g.buttons[i]; return !!(x && (x.pressed || x.value > 0.5)); };
     var ax = g.axes[0] || 0, ay = g.axes[1] || 0;
@@ -161,6 +184,8 @@
       sol: b(14) || ax < -0.45, sag: b(15) || ax > 0.45, yuk: b(12) || ay < -0.45, asa: b(13) || ay > 0.45
     };
     for (var k in DUG) s[k] = b(DUG[k]);
+    for (var k3 in s) if (s[k3]) { kullandi = true; if (!ilkKare && !onceki[k3]) kopukMola = false; }
+    if (ilkKare) { ilkKare = false; if (kopukMola) { onceki = s; return; } }   // kopunca açılan molada kolu uyandıran basış "Devam"a basmış sayılmaz
     var menude = false; try { menude = !!(O.menu && O.menu()); } catch (e) {}
     var simdi = performance.now();
     if (menude) {
@@ -204,6 +229,7 @@
       (document.head || document.documentElement).appendChild(st);
     }
     addEventListener('blur', hepsiniBirak);
+    if (!calisiyor) ['keydown', 'pointerdown'].forEach(function (t) { addEventListener(t, baskaGirdi, true); });
     if (!calisiyor && navigator.getGamepads) { calisiyor = true; requestAnimationFrame(adim); }
   }
   window.OyunKolu = { kur: kur, bagli: function () { return !!oku(); }, surum: 1 };

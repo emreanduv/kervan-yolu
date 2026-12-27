@@ -7,9 +7,10 @@ Ortam: google-github-actions/auth'un kurduğu anahtarsız kimlik (Workload Ident
 - Yenilikler metni App Store notlarından gelir (store/appstore-metadata/<dil>/release_notes.txt):
   ilk satır "1.3.x:" başlığı atılır, Play sınırı 500 karakter.
 - Bir sürüm incelemedeyse ona dokunulmaz: commit ERROR_IF_IN_REVIEW ile yapılır; Google
-  "inceleme sürüyor" derse yükleme iptal edilir, uyarı yazılır, çıkış kodu 0 (iş akışı kırılmaz).
+  "inceleme sürüyor" derse yükleme iptal edilir ve iş kırmızı biter: Play'e yeni sürüm gitmemiştir.
   Onay gelince iş akışı elle (workflow_dispatch) yeniden çalıştırılır ya da bir sonraki derleme gider.
-- Aynı ya da daha küçük sürüm kodu zaten kanaldaysa yüklenmez.
+- Aynı kod kanalda zaten yayındaysa yüklenmez, iş yeşil biter. Kod daha küçükse ya da aynı kod yalnız taslaktaysa kırmızı biter
+  (ortak betikle aynı kural: emreanduv-tamga-yolu ortak/play).
 """
 import json, os, sys, pathlib
 import requests
@@ -69,11 +70,13 @@ def main():
 
     # Kanaldaki en büyük sürüm kodu
     iz = s.get(f"{E}/tracks/{kanal}")
-    eski = 0
+    eski, yayinda = 0, set()
     if iz.status_code == 200:
         for rel in iz.json().get("releases", []):
             for k in rel.get("versionCodes", []):
                 eski = max(eski, int(k))
+                if rel.get("status") in ("completed", "inProgress"):
+                    yayinda.add(int(k))
 
     if deneme:
         print(f"Bağlantı denemesi: giriş tamam, '{kanal}' kanalında en büyük sürüm kodu {eski}.")
@@ -88,9 +91,13 @@ def main():
     kod = int(kontrol(r, "AAB yüklenemedi")["versionCode"])
     print(f"Yüklenen paket: sürüm {surum}, kod {kod} (kanalda en büyük kod: {eski})")
     if kod <= eski:
-        uyar(f"Kanal '{kanal}' zaten kod {eski} taşıyor; {kod} gönderilmedi.")
         s.delete(E)
-        return
+        if kod == eski and kod in yayinda:
+            uyar(f"Kod {kod} '{kanal}' kanalında zaten yayında; yeniden gönderilmedi.")
+            return
+        neden = f"kanaldaki en büyük kod {eski}, bu paket daha eski" if kod < eski else "aynı kod kanalda ama yayında değil (taslak ya da durdurulmuş)"
+        print(f"::error::Kod {kod} '{kanal}' kanalına gönderilmedi: {neden}.")
+        sys.exit(1)
 
     surum_kaydi = {"name": f"{surum} ({kod})", "versionCodes": [str(kod)], "status": "completed"}
     n = notlar()
@@ -101,13 +108,11 @@ def main():
 
     r = s.post(f"{E}:commit", params={"changesInReviewBehavior": "ERROR_IF_IN_REVIEW"})
     if r.status_code >= 300:
-        metin = r.text.lower()
-        if "review" in metin or "inceleme" in metin:
-            uyar("Google Play'de bir sürüm incelemede; ona dokunulmadı, bu sürüm gönderilmedi. "
-                 "Onay gelince 'Google Play'e yükle' iş akışını elle çalıştır (aynı derleme gider).")
-            s.delete(E)
-            return
         print(f"::error::Gönderilemedi: {r.status_code} {r.text[:800]}")
+        if "already have changes in review" in r.text or "CHANGES_ALREADY_IN_REVIEW" in r.text:
+            print("::error::Google Play'de bir sürüm zaten incelemede; ona dokunulmadı. "
+                  "Onay gelince 'Google Play'e yükle' iş akışını elle çalıştır (aynı derleme gider).")
+        s.delete(E)
         sys.exit(1)
     print(f"Google Play '{kanal}' kanalına incelemeye gönderildi: {surum} ({kod})")
     with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a") as ozet:
