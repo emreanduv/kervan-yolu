@@ -23,13 +23,17 @@ with sync_playwright() as p:
         g.evaluate("([m,n])=>{startGame(m,n);0}",[m,n]);g.wait_for_timeout(sn)
         for _ in range(3):g.evaluate("()=>{const d=document.getElementById('docs');if(d.classList.contains('on'))document.getElementById('docsOk').click()}");g.wait_for_timeout(300)
     for dokun,bek in[(True,'teker'),(False,'ok')]:
+        oto='Otomatik (Direksiyon)' if dokun else 'Otomatik (Oklar)'  # Otomatik neyi seçtiğini söyler
         g=ac(390,844,dokun,False) if dokun else ac(1280,800,dokun,False)
         g.evaluate("()=>{SAVE.dirTip='%s';save();openSettings();0}"%('ok' if dokun else 'teker'));g.wait_for_timeout(500)
-        s=g.evaluate("()=>[...document.querySelectorAll('#rowDir [data-dt]')].map(b=>b.textContent)");bak('K1 üç seçenek',s==['Oklar','Direksiyon','Otomatik'],s)
-        sat=g.locator('#ayarKok .ay-sat',has_text='Direksiyon').first;sat.get_by_text('Otomatik',exact=True).first.click();g.wait_for_timeout(200)
+        s=g.evaluate("()=>[...document.querySelectorAll('#rowDir [data-dt]')].map(b=>b.textContent)");bak('K1 üç seçenek',s==['Oklar','Direksiyon',oto],s)
+        sat=g.locator('#ayarKok .ay-sat',has_text='Direksiyon').first;sat.get_by_text(oto,exact=True).first.click();g.wait_for_timeout(200)
         tas=g.evaluate("()=>[...document.querySelectorAll('#ayarKok .ay-sat')].some(e=>e.scrollWidth>e.clientWidth+1)")
         g.get_by_text('Değişiklikleri kaydet').first.click();g.wait_for_timeout(400)
         bak('K1 Otomatik kaydedildi',g.evaluate("()=>JSON.stringify(SAVE).includes('\"dirTip\":\"oto\"')&&document.querySelector('#rowDir .gold').dataset.dt==='oto'") and not tas)
+        # İngilizcede de seçtiğini yazar, taşmaz; Tema satırı fillSettings ile (300 ms'lik kurulum saati beklenmeden) hazır ve doğru dilde
+        r=g.evaluate("()=>{document.getElementById('rowTema').remove();pickLang('en');openSettings();const T=q=>[...document.querySelectorAll(q)].map(b=>b.textContent);const o=[T('#rowDir [data-dt]')[2],T('#rowTema [data-tm]'),[...document.querySelectorAll('#ayarKok .ay-sat')].some(e=>e.scrollWidth>e.clientWidth+1),/Theme/.test(document.getElementById('ayarKok').innerText)];pickLang('tr');openSettings();const c=document.querySelector('#rowTema [data-tm]').textContent;document.getElementById('sClose').click();return o.concat(c)}")
+        bak('K1 İngilizce Otomatik ve Tema satırı',r==['Auto (Wheel)' if dokun else 'Auto (Arrows)',['System','Light','Dark'],False,True,'Sistem'],r)
         bas(g);bak('K1 Otomatik '+('dokunmatikte direksiyon' if dokun else 'bilgisayarda oklar'),g.evaluate("()=>document.body.classList.contains('dirTeker')?'teker':'ok'")==bek);g.context.close()
     g=ac(844,390,True);bas(g,sn=6000)
     g.evaluate("""()=>{0}""");a=g.evaluate(DUR);g.wait_for_timeout(700);c=g.evaluate(DUR);g.evaluate("()=>document.getElementById('hPause').click()");g.wait_for_timeout(200)
