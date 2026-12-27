@@ -10,10 +10,11 @@ const KUCUK = (kur) => `<!doctype html><html lang="tr"><meta charset="utf-8"><bo
 const NORMAL = "{menu:()=>durum!=='oyun'}";
 (async () => {
   const yol = '/opt/pw-browsers/chromium', b = await chromium.launch(fs.existsSync(yol) ? { executablePath: yol } : {});
-  const ac = async (html, { dil = 'tr', boy = [844, 390], kol = 1 } = {}) => {
+  const ac = async (html, { dil = 'tr', boy = [844, 390], kol = 1, bulut = false } = {}) => {
     const c = await b.newContext({ viewport: { width: boy[0], height: boy[1] }, locale: dil === 'tr' ? 'tr-TR' : 'en-GB', hasTouch: true }), s = await c.newPage(); s.setDefaultTimeout(60000); s.on('pageerror', (e) => h(false, 'sayfa hatası ' + e.message));
     await c.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host !== 'localhost') return /^(data|blob):$/.test(u.protocol) ? r.continue() : r.abort(); if (html && u.pathname === '/index.html') return r.fulfill({ body: html, contentType: 'text/html' }); const f = u.pathname === '/oyun-kolu.js' ? KOLU : u.pathname === '/index.html' && process.env.SAYFA ? process.env.SAYFA : path.join(WWW, decodeURIComponent(u.pathname)); fs.existsSync(f) ? r.fulfill({ path: f, contentType: TUR[f.split('.').pop()] || 'application/octet-stream' }) : r.fulfill({ status: 404 }); });
-    await s.addInitScript(([dil, kol]) => { try { localStorage.setItem('mranduv.dil', dil); } catch (e) {} window.__k = (i) => ({ connected: true, id: 'deneme', index: i, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }); window.__l = Array.from({ length: kol }, (_, i) => __k(i)); navigator.getGamepads = () => __l; }, [dil, kol]);
+    await s.addInitScript(([dil, kol, bulut]) => { try { localStorage.setItem('mranduv.dil', dil); } catch (e) {} window.__k = (i) => ({ connected: true, id: 'deneme', index: i, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }); window.__l = Array.from({ length: kol }, (_, i) => __k(i)); Navigator.prototype.getGamepads = () => __l;
+      if (bulut) { const f = {}; window.__bulut = { d: {}, degisti: () => (f.degisti || []).forEach((x) => x()) }; window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', isPluginAvailable: () => false, Plugins: { Esitle: { oku: async () => ({ icloud: true, degerler: { ...__bulut.d } }), yaz: async (o) => { Object.assign(__bulut.d, o.degerler); }, addListener: (a, x) => { (f[a] = f[a] || []).push(x); } } } }; } }, [dil, kol, bulut]);
     await s.goto('http://localhost/index.html'); await s.waitForTimeout(html ? 200 : 2500);
     s.kare = (n) => s.evaluate((n) => new Promise((ok) => { const f = (k) => k ? requestAnimationFrame(() => f(k - 1)) : ok(); f(n); }), n);
     s.tut = (t, v, i = 0) => s.evaluate(([n, v, i]) => { __l[i].buttons[n] = { pressed: !!v, value: +v }; }, [D[t], v, i]);
@@ -58,5 +59,12 @@ const NORMAL = "{menu:()=>durum!=='oyun'}";
     h(sv && z === 'paused>paused' && await acik('#setp.on') && !await acik('#ayarKok .sil-vazgec') && await kayit() === k0, `${o}silme sorusunda Start yalnız vazgeçer, silmez, oyuna geçmez (${z})`);
     await s.kapat();
   }
+  // gerçek eşitleme penceresi (esitle.js, taklit iCloud): sürerken açılır, kolla cevaplanır, kopma sayılmaz; sonraki gerçek kopma molayı açar
+  s = await ac('', { bulut: true }); await s.evaluate(() => { SAVE.lang = 'tr'; save(); toMenu(); __bulut.d.kervanyolu_v1 = JSON.stringify({ t: Date.now(), v: localStorage.getItem('kervanyolu_v1'), c: { baska: 1 } }); __bulut.degisti(); }); await s.waitForTimeout(800);
+  await s.evaluate(() => { state = 'play'; show(null); }); await s.kare(3); await s.bas('sag'); await s.keyboard.press('ArrowRight'); await s.evaluate(() => { SAVE.km = (SAVE.km || 0) + 5; save(); const v = JSON.parse(localStorage.getItem('kervanyolu_v1')); v.km += 900; __bulut.d.kervanyolu_v1 = JSON.stringify({ t: Date.now() + 1000, v: JSON.stringify(v), c: { baska: 2 } }); }); await s.bas('sag'); await s.evaluate(() => __bulut.degisti());
+  const soru = await s.waitForSelector('#esitle-soru', { timeout: 20000 }).then(() => true, () => false); await s.waitForTimeout(700); h(soru && await s.durum() === 'paused' && !await s.yazi(), `gerçek eşitleme sorusu açıldı, oyun molada, "koptu" yazısı yok (${await s.durum()}, "${await s.yazi()}")`); if (process.env.KARE) await s.screenshot({ path: path.join(process.env.KARE, 'kopus-esitle.png') });
+  if (soru) { await s.tut('yuk', 1); await s.waitForTimeout(250); await s.tut('yuk', 0); await s.waitForTimeout(250); await s.tut('a', 1); await s.waitForTimeout(400); await s.tut('a', 0); await s.waitForTimeout(600); }
+  h(!await s.evaluate(() => !!document.getElementById('esitle-soru')) && await s.durum() === 'paused' && !await s.yazi(), `soru kolla cevaplandı, A oyuna taşmadı, molada kaldı (${await s.durum()})`);
+  await s.bas('start'); const sd = await s.durum(); await s.bas('sag'); await s.git(); h(sd === 'play' && await s.durum() === 'paused' && await s.yazi() === YAZI.tr, `sorudan sonra Start sürdürür (${sd}), gerçek kopma molayı açar (${await s.durum()})`); await s.kapat();
   await b.close(); console.log('kol-kopus-denetimi hata=' + hata); process.exit(hata ? 1 : 0);
 })().catch((e) => { console.log('HATA   ' + e.message.split('\n')[0]); process.exit(1); });

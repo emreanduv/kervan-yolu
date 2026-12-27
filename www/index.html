@@ -1,7 +1,11 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head><script>/* kayıtlı dil öbür betiklerden önce sayfaya yazılır (değişince pickLang yazar) */try{if(JSON.parse(localStorage.getItem('kervanyolu_v1')).lang==='en')document.documentElement.lang='en'}catch(e){}</script><script src="ses-kurtarici.js?v=6"></script><script src="ses-ayar.js"></script><script src="grafik-ayar.js"></script><script>/* Ses efektleri kapalı mı (Ayarlar › Ses ya da Ses efektleri; G150). Müzik Mr. Anduv! FM, konuşma telsizdir. */window.EFK=function(){try{return !!SAVE.muted||!!(window.SesAyar&&!SesAyar.efekt())}catch(e){return false}};</script><script src="web-kilit.js"></script><script src="titresim.js"></script><script src="oyun-kolu.js?v=3"></script><script src="muzik/mranduv-fm.js?v=4"></script>
-<meta charset="utf-8"><script src="esitle.js"></script><script src="js/silme.js?v=1"></script>
+<meta charset="utf-8"><script src="esitle.js?v=2"></script>
+<script>/* Kayıt eşitleme penceresi (G84): oyunun dili ve ilerleme satırı. Açılamayan kayıt en düşük sayılır, öne seçilmez. */
+window.ESITLE_DIL=()=>JSON.parse(localStorage.getItem('kervanyolu_v1')).lang;
+window.ESITLE_OZET=(k,d)=>{const e=d==='en';let s;try{s=JSON.parse(k['kervanyolu_v1'])}catch(h){}if(!s||typeof s!=='object')return{metin:k['kervanyolu_v1']?(e?'Unreadable save':'Açılamayan kayıt'):'',puan:-1};
+const n=Object.keys(s.done||{}).length,m=+s.km||0;return{metin:n+(e?' jobs · ':' sefer · ')+Math.round(m)+' km',puan:n*1e6+m}};</script><script src="js/silme.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Kervan Yolu</title>
 
