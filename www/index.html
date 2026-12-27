@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head><script src="ses-kurtarici.js?v=6"></script><script src="ses-ayar.js"></script><script src="grafik-ayar.js"></script><script>/* Ses efektleri kapalı mı (Ayarlar › Ses ya da Ses efektleri; G150). Müzik Mr. Anduv! FM, konuşma telsizdir. */window.EFK=function(){try{return !!SAVE.muted||!!(window.SesAyar&&!SesAyar.efekt())}catch(e){return false}};</script><script src="web-kilit.js"></script><script src="titresim.js"></script><script src="oyun-kolu.js"></script><script src="muzik/mranduv-fm.js?v=4"></script>
-<meta charset="utf-8"><script src="esitle.js"></script>
+<head><script>/* kayıtlı dil öbür betiklerden önce sayfaya yazılır (değişince pickLang yazar) */try{if(JSON.parse(localStorage.getItem('kervanyolu_v1')).lang==='en')document.documentElement.lang='en'}catch(e){}</script><script src="ses-kurtarici.js?v=6"></script><script src="ses-ayar.js"></script><script src="grafik-ayar.js"></script><script>/* Ses efektleri kapalı mı (Ayarlar › Ses ya da Ses efektleri; G150). Müzik Mr. Anduv! FM, konuşma telsizdir. */window.EFK=function(){try{return !!SAVE.muted||!!(window.SesAyar&&!SesAyar.efekt())}catch(e){return false}};</script><script src="web-kilit.js"></script><script src="titresim.js"></script><script src="oyun-kolu.js?v=2"></script><script src="muzik/mranduv-fm.js?v=4"></script>
+<meta charset="utf-8"><script src="esitle.js"></script><script src="js/silme.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Kervan Yolu</title>
 
@@ -146,7 +146,7 @@ body.fotom #speedo,body.fotom #cl,body.fotom #cr,body.fotom #bcam,body.fotom #hS
   <div class="logo">KERVAN<span class="lsp">&nbsp;</span><br>YOLU</div>
   <div class="sub" id="mSub"></div>
   <div class="panel" style="margin-top:14px">
-    <div class="tabs"><div class="tab on" data-tab="free" id="tFree"></div><div class="tab" data-tab="career" id="tCar"></div></div>
+    <div class="tabs"><div class="tab on" data-tab="free" id="tFree" role="button" tabindex="0"></div><div class="tab" data-tab="career" id="tCar" role="button" tabindex="0"></div></div>
     <div class="pbody" id="mBody"></div>
     <div class="alt">
       <button class="btn sm" id="bHelp" aria-label="?">?</button>
@@ -218,7 +218,7 @@ body.fotom #speedo,body.fotom #cl,body.fotom #cr,body.fotom #bcam,body.fotom #hS
 <script src="js/agac.js?v=2"></script>
 <script>
 "use strict";
-const VERSION='1.3.40';   // ios.yml ve android.yml'deki sürüm adıyla aynı tutulur
+const VERSION='1.3.41';   // derleme iş akışları sürüm adını buradan okur (araclar/surum.sh)
 // ================= METİNLER =================
 const STR={
 tr:{lGece:"Taşıma izni",lRefakat:"Güvenlik refakati",rf_polis:"Trafik polisi",rf_jandarma:"Jandarma trafik",docsSart:"İZİN ŞARTLARI",docsGece:"Yalnız gece taşınır (22:00–06:00), gece ücreti navlunda.",docsRef:"Önde {k} refakat eder, köy girişlerinde trafiği durdurur.",docsHiz:"Hız: yerleşimde 30, dışında 50 km/sa.",tz_pol_polis:"Trafik polisi: Konvoy hazır, önden yolu açıyoruz. Bizi takip edin.",tz_pol_jandarma:"Jandarma: Konvoy hazır, önden yolu açıyoruz. Bizi takip edin.",tz_koyPol:"Refakat: Köy girişini kapattık, karşı yön bekliyor. 20 ile geçin.",t_yakitHint:"Akaryakıt tesisi {m} m ileride: sağdaki cebe gir, turuncu YAKIT halkasında dur, YAKIT AL'a bas.",tz_karsi2:"Eskort 1: Karşıdan araç geliyor, sağında kal.",k_ordino:"Liman çıkış belgesi (ordino) ve irsaliye",docsTxtF:"Limandan çıkan her yükün belgeleri kapıda kontrol edilir: çıkış belgesi ve irsaliye; ağır ve gabari dışı yükte özel izinler, ithal yükte gümrük beyannamesi. Serbest modda bedel yok, belgeleri teslim et.",docsOkF:"BELGELERİ TESLİM ET",t_gumrukF:"İthal yük: önce gümrük muayenesi, sonra belgeler ve çıkış kapısı.",tz_acik:"Eskort 1: Önümüz açık, aynı tempoda devam.",tz_karsi:"Eskort 1: Karşıdan araç geliyor, bankete aldım, dörtlüsü yanıyor. Sağında kal, gelebilirsin.",tz_karsiV:"Eskort 1: Karşıdan gelen aracı virajdan önce durdurdum, kanat ucu karşı şeridi süpürecek. Viraj senin, geniş al.",tz_kopru:"Eskort 2: Arka temiz, şerit bizde.",tz_viraj1:"Eskort 1: Önde keskin viraj, karşı şerit kapalı, gelebilirsin.",tz_viraj2:"Eskort 1: Viraj temiz, sağa yanaş, yavaş gel.",tz_viraj3:"Eskort 1: Kanat ucu bariyere yakın, kaldırma payın var, ağır gel.",tz_koy:"Eskort 1: Köy girişi, yayalar var. 20 ile geçiyoruz.",tz_arka:"Eskort 2: Arkada trafik birikti, uygun yerde sağa çekip geçirelim.",tz_son:"Eskort 1: Saha girişi göründü. Eline sağlık usta.",fb_yol:"{r} hattında {to} yönü açık, ağır vasıta trafiği normal.",fb_ruzgar:"Bölgede rüzgâr {w} m/s; uzun yük taşıyanlar dikkatli olsun.",fb_buz:"Yaylada buzlanma uyarısı: zincirsiz yokuşa girmeyin.",fb_gece:"Gece sürüşünde eskort ışıklarınızı açık tutun, iyi yolculuklar.",fb_konvoy:"Özel yük konvoyu yolda; sürücülerden sabır rica ediyoruz.",fb_mola:"4,5 saatte bir mola: takograf dostunuzdur.",yakitL:"Yakıt",a_yakit:"YAKIT AL",a_kantar:"TARTIL",k_yakit:"Motorin",t_yakitAl:"Pompa çalışıyor…",t_yakitOk:"{l} L motorin alındı: {tl}",t_yakitAz:"Yakıt sahaya yetmez ({l} L). {m} m ileride dinlenme tesisinde yakıt al.",t_yakitRez:"Yedek depoya düştün!",t_yakitBitti:"Yakıt bitti! Kenara çek, yakıt servisi geliyor.",t_yakitServis:"Yol yardım 60 L motorin getirdi: {tl}",t_kantarHint:"{m} m ileride kantar: sağdaki cebe gir, ağır yük tartılmadan geçilmez.",t_kantar:"Kantar fişi: toplam {t} t (yük {y} t, çekici ve dorse {d} t).",t_aks:"Aks yükleri: ön aks {o} t, diğer her aks hattı {a} t ({n} dorse hattı, lastik başı {l} t). İzin belgesine uygun.",t_aksIzin:"Aks hattı yükü özel izinle taşınıyor.",t_kantarCeza:"Kantara girmeden geçtin: 5.000 ₺ ceza.",t_kantarKacti:"Kantarı atladın.",foto:"Fotoğraf modu",fCek:"Çek",fSaat:"Saat",fYuk:"Yakın",fKapat:"Kapat",fIpucu:"Sürükle: döndür · iki parmak / tekerlek: yaklaş",fKaydet:"Fotoğrafı kaydet ya da paylaş",fSure:"Kervan Yolu ile çektim",sub:"Uzun yolun ustası ol",free:"Serbest Sürüş",career:"Seferler",
@@ -235,8 +235,8 @@ lift:"KALDIR",rescue:"ARACI YOLA ÇIKAR",t_rescued:"Araç yola çıkarıldı",re
 load:"Yük",time:"Süre",dist:"Hedef",pts:"Puan",
 cr1:"SCADA PANOSU",cr2:"KESİCİ",cr3:"YEDEK PARÇA",cr4:"ACİL YEDEK PARÇA",
 t_lift:"Kasa forkliftte",t_drop:"Kasa dorsede",t_strap:"Yük bağlandı",t_off:"Yol dışı! Yük sarsılıyor",t_hard:"Viraj çok hızlı, yük kayıyor! {v} altına yavaşla",t_brake:"Sert fren, yük öne kayıyor! Freni erken ve yumuşak bas",t_water:"Su! Geri dön",t_clean:"Temiz",t_dmg:"Hasar tespit edildi",t_arr:"Hedefe az kaldı",t_crash:"Çarpışma! Yük sarsıldı",t_scrape:"Kanat şeve sürtüyor!",t_strapFirst:"Önce yükü spanzetle bağla",t_cabRot:"Ön kamera: kabin içi için telefonu yan çevir",
-rTitle:"Sefer Raporu",r_freight:"Navlun bedeli",r_dmg:"Hasar kesintisi",r_ins:"Sigorta tazminatı",r_late:"Gecikme cezası",r_bonus:"Kusursuz teslim primi (hasarsız, cezasız)",r_net:"Net kazanç",r_time:"Teslim süresi",r_cond:"Yük durumu",
-r_note_ok:"Drone raporu temiz. Bir sonraki sefer seni bekliyor.",r_note_dmg:"Drone kayıtları hasarı belgeledi. Kesinti navlundan düşüldü; muafiyeti aşan kısmın bir bölümünü sigorta karşıladı.",r_note_dmgMuaf:"Drone kayıtları hasarı belgeledi. Kesinti navlundan düşüldü; tutar sigorta muafiyetinin altında kaldığı için sigorta ödeme yapmadı.",
+rTitle:"Sefer Raporu",r_freight:"Navlun bedeli",r_dmg:"Hasar kesintisi",r_ins:"Sigorta tazminatı",r_late:"Gecikme cezası",r_bonus:"Kusursuz teslim primi (hasarsız, cezasız, zamanında)",r_net:"Net kazanç",r_time:"Teslim süresi",r_cond:"Yük durumu",
+r_note_late:"Yük hasarsız geldi ama geç kaldı. Gecikme cezası navlundan düşüldü.",r_note_ok:"Drone raporu temiz. Bir sonraki sefer seni bekliyor.",r_note_dmg:"Drone kayıtları hasarı belgeledi. Kesinti navlundan düşüldü; muafiyeti aşan kısmın bir bölümünü sigorta karşıladı.",r_note_dmgMuaf:"Drone kayıtları hasarı belgeledi. Kesinti navlundan düşüldü; tutar sigorta muafiyetinin altında kaldığı için sigorta ödeme yapmadı.",
 next:"Sonraki Sefer",again:"Tekrar Dene",menu:"Ana Menü",shareRes:"Paylaş",
 fm:"Mr. Anduv! FM",fmVol:"Mr. Anduv! FM (radyo)",fmNow:"Çalıyor",pause:"Mola",resume:"Devam",retry:"Yeniden Başla",help:"Nasıl Oynanır",settings:"Ayarlar",
 language:"Dil",sound:"Ses",on:"Açık",off:"Kapalı",open:"Aç",rateL:"Oyunu beğendin mi?",rate:"Puan ver",feedL:"Görüşünü yaz",feed:"Bize yaz",eraseL:"Verilerimi sil",erase:"Sil",eraseSure:"Emin misin? Tekrar dokun",erased:"Veriler silindi",version:"Sürüm",
@@ -259,8 +259,8 @@ lift:"LIFT",rescue:"BACK TO ROAD",t_rescued:"Truck put back on the road",rescueP
 load:"Cargo",time:"Time",dist:"Target",pts:"Points",
 cr1:"SCADA PANEL",cr2:"SWITCHGEAR",cr3:"SPARE PARTS",cr4:"URGENT SPARE PART",
 t_lift:"Crate on the forks",t_drop:"Crate on the trailer",t_strap:"Cargo secured",t_off:"Off road! Cargo shaking",t_hard:"Too fast for this bend, cargo is shifting! Slow below {v}",t_brake:"Hard braking, cargo slides forward! Brake earlier and gently",t_water:"Water! Turn back",t_clean:"Clean",t_dmg:"Damage found",t_arr:"Almost there",t_crash:"Collision! Cargo jolted",t_scrape:"Blade scraping the slope!",t_strapFirst:"Strap down the cargo first",t_cabRot:"Front cam: rotate phone for cab view",
-rTitle:"Job Report",r_freight:"Freight fee",r_dmg:"Damage deduction",r_ins:"Insurance payout",r_late:"Late penalty",r_bonus:"Clean delivery bonus (no damage, no fines)",r_net:"Net earnings",r_time:"Delivery time",r_cond:"Cargo condition",
-r_note_ok:"Drone report is clean. The next job is waiting.",r_note_dmg:"The drone footage documented the damage. The deduction came off the freight; insurance covered part of the amount above the deductible.",r_note_dmgMuaf:"The drone footage documented the damage. The deduction came off the freight; the amount stayed below the insurance deductible, so insurance paid nothing.",
+rTitle:"Job Report",r_freight:"Freight fee",r_dmg:"Damage deduction",r_ins:"Insurance payout",r_late:"Late penalty",r_bonus:"Clean delivery bonus (no damage, no fines, on time)",r_net:"Net earnings",r_time:"Delivery time",r_cond:"Cargo condition",
+r_note_late:"The load arrived undamaged but late. The late penalty came off the freight.",r_note_ok:"Drone report is clean. The next job is waiting.",r_note_dmg:"The drone footage documented the damage. The deduction came off the freight; insurance covered part of the amount above the deductible.",r_note_dmgMuaf:"The drone footage documented the damage. The deduction came off the freight; the amount stayed below the insurance deductible, so insurance paid nothing.",
 next:"Next Job",again:"Try Again",menu:"Main Menu",shareRes:"Share",
 fm:"Mr. Anduv! FM",fmVol:"Mr. Anduv! FM (radio)",fmNow:"Now playing",pause:"Paused",resume:"Resume",retry:"Restart",help:"How to Play",settings:"Settings",
 language:"Language",sound:"Sound",on:"On",off:"Off",open:"Open",rateL:"Enjoying the game?",rate:"Rate",feedL:"Send feedback",feed:"Write to us",eraseL:"Delete my data",erase:"Delete",eraseSure:"Sure? Tap again",erased:"Data deleted",version:"Version",
@@ -405,7 +405,7 @@ const OEM_COL={DONREKS:'#1d3e7a',EMERKAN:'#1e7a3c',TASVEK:'#1f5fa8','MENSİ GASA
 const INV={marmara:['Jisanerya','Fenak Enerji'],ege:['Darlem Enerji','Lurzo Enerji'],sivas:['Yonkal Enerji','Ginbil Enerji'],trakya:['Sanbor Enerji','Simek Enerji']};
 const RES={marmara:{tr:'Balıkesir RES',en:'Balıkesir Wind Farm'},ege:{tr:'Bergama RES',en:'Bergama Wind Farm'},sivas:{tr:'Sivas RES',en:'Sivas Wind Farm'},trakya:{tr:'Ganos RES',en:'Ganos Wind Farm'}};
 let REG='marmara',BUILT_REG=null,RPTS=REGIONS.marmara.rp;const RG=()=>REGIONS[REG];
-const ROADLENS={};const HOBS=[];let VZ=null,CZ=null;
+/* yol boyları (m): bölge ilk kez kurulmadan da menü teslim süresini gösterir; kurulunca gerçek boy yazılır (araclar/testler/sure-denetimi.py) */const ROADLENS={marmara:14708,ege:26779,sivas:29409,trakya:40098,canakkale:16583,hatay:23713,karadeniz:28320,kapadokya:37682,bolu:32974};const HOBS=[];let VZ=null,CZ=null;
 /* iki ayaklı seferde otoyol bağlantısı (gişe) RS[AKT.a..AKT.b]: oynanmaz, aktarma ekranıyla geçilir; tesis, cep, geçit, engel, kamera buraya konmaz */
 let AKT=null;function otoyolda(i,m){return !!(AKT&&i>AKT.a-(m||0)&&i<AKT.b+(m||0))}
 let NS=700;let RS=[],RY,ROADLEN=0,SITE,SITE_Y;
@@ -833,15 +833,17 @@ function sinyalStep(dt,now){if(_hornT>0)_hornT-=dt;if(!truck||!truck.sig)return;
 function cizirti(){if(!AC||EFK())return;try{const n=AC.createBufferSource(),b=AC.createBuffer(1,Math.floor(AC.sampleRate*.22),AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);n.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;f.Q.value=.8;const g=AC.createGain();g.gain.value=.12;n.connect(f);f.connect(g);g.connect(AC.destination);n.start()}catch(e){}}
 function telsiz(s){cizirti();toast('📻 '+s,'#c9f2ff',3.4)}
 let BENDS=[];function bendsKur(){const c=[];for(let i=40;i<NS-25;i++){const a=Math.atan2(RS[i].x-RS[i-20].x,RS[i].z-RS[i-20].z),b=Math.atan2(RS[i+20].x-RS[i].x,RS[i+20].z-RS[i].z);let d=Math.abs(b-a);if(d>Math.PI)d=2*Math.PI-d;if(d>.32)c.push([d,i])}c.sort((x,y)=>y[0]-x[0]);BENDS=[];for(const[d,i]of c){if(BENDS.length>=5)break;if(BENDS.every(j=>Math.abs(j-i)>70))BENDS.push(i)}BENDS.sort((x,y)=>x-y)}
+/* yazılı telsiz: sıradaki satırlardan son 4 dakikada söylenmemiş ilki; hepsi yeni söylendiyse susar */
+function telsizDe(bek,...ks){const s=G.tlzS=G.tlzS||{},k=ks.find(k=>!(G.t-s[k]<240));if(!k)return false;s[k]=G.tlzG=G.t;G.tlzT=bek;telsiz(T(k));return true}
 function telsizLogic(dt){if(!G||phase!=='drive'||!(ESC&&ESC.g.visible))return;if(G.pst!=='yolda'&&G.pst!=='serbest')return;if(BENDS._rs!==RS){bendsKur();BENDS._rs=RS}G.tlz=G.tlz||{};G.tlzT=(G.tlzT||0)-dt;if(G.tlzT>0)return;const i=roadIdx(truck.v),k=G.job&&G.job.type==='kanat';
- for(const b of BENDS){if(G.tlz[b])continue;if(b-i>8&&b-i<30){G.tlz[b]=1;G.tlzT=9;telsiz([T('tz_viraj1'),T('tz_viraj2'),k?T('tz_viraj3'):T('tz_viraj1')][b%3]);return}}
- if(POL&&POL.g.visible&&!G.tlz.pol){G.tlz.pol=1;G.tlzT=8;telsiz(T('tz_pol_'+POL.kind));return}
- if(VZ&&VZ.v0&&!G.tlz.koy&&VZ.v0-i>6&&VZ.v0-i<30){G.tlz.koy=1;G.tlzT=9;telsiz(T(POL&&POL.g.visible?'tz_koyPol':'tz_koy'));return}
- if(ESC2&&ESC2.g.visible&&!G.tlz.arka&&i>NS*.35&&TRAF.filter(c=>c.on&&!(c.crashT>0)&&(c.i-i)*(G.trSgn||1)<-2&&(c.i-i)*(G.trSgn||1)>-60).length>=2){G.tlz.arka=1;G.tlzT=9;telsiz(T('tz_arka'));return}
- if(!G.tlz.son&&NS-1-i<40){G.tlz.son=1;G.tlzT=9;telsiz(T('tz_son'));return}
+ for(const b of BENDS){if(G.tlz[b])continue;if(b-i>8&&b-i<30){G.tlz[b]=1;const V=['tz_viraj1','tz_viraj2',k?'tz_viraj3':'tz_viraj1'];if(telsizDe(9,V[b%3],...V))return}}
+ if(POL&&POL.g.visible&&!G.tlz.pol){G.tlz.pol=1;if(telsizDe(8,'tz_pol_'+POL.kind))return}
+ if(VZ&&VZ.v0&&!G.tlz.koy&&VZ.v0-i>6&&VZ.v0-i<30){G.tlz.koy=1;if(telsizDe(9,POL&&POL.g.visible?'tz_koyPol':'tz_koy'))return}
+ if(ESC2&&ESC2.g.visible&&!G.tlz.arka&&i>NS*.35&&TRAF.filter(c=>c.on&&!(c.crashT>0)&&(c.i-i)*(G.trSgn||1)<-2&&(c.i-i)*(G.trSgn||1)>-60).length>=2){G.tlz.arka=1;if(telsizDe(9,'tz_arka'))return}
+ if(!G.tlz.son&&NS-1-i<40){G.tlz.son=1;if(telsizDe(9,'tz_son'))return}
  const ds=ROADLEN/(NS-1),sg=G.trSgn||1;const onc=TRAF.filter(c=>c.on&&!c.cift&&!c.ayni&&!(c.crashT>0)).map(c=>({c,a:(c.i-i)*sg*ds})).filter(o=>o.a>25&&o.a<230).sort((x,y)=>x.a-y.a)[0];
- if(onc&&!onc.c.tlz){onc.c.tlz=1;G.tlzT=7;G.tlzG=0;telsiz(T(HEAVY.includes(G.job.type)?(onc.c.vir===1&&G.job.type==='kanat'?'tz_karsiV':'tz_karsi'):'tz_karsi2'));return}
- G.tlzG=(G.tlzG||0)+dt+9.5;if(G.tlzG>75&&Math.abs(truck.v.speed)>4){G.tlzG=0;G.tlzT=9;const busy=TRAF.some(c=>c.on&&Math.abs((c.i-i)*ds)<320);telsiz(T(busy?'tz_kopru':['tz_acik','tz_kopru'][Math.floor(Math.random()*2)]))}}
+ if(onc&&!onc.c.tlz){onc.c.tlz=1;if(telsizDe(7,HEAVY.includes(G.job.type)?(onc.c.vir===1&&G.job.type==='kanat'?'tz_karsiV':'tz_karsi'):'tz_karsi2'))return}
+ /* 75 sn sessizlikten sonra ve yalnız durum değişince: önü açık ya da araç var */if(G.tlzG==null)G.tlzG=G.t;if(G.t-G.tlzG>75&&Math.abs(truck.v.speed)>4){const d=TRAF.some(c=>c.on&&Math.abs((c.i-i)*ds)<320)?'tz_kopru':'tz_acik';if(d!==G.tlzD&&telsizDe(9,d))G.tlzD=d}}
 // Mr. Anduv! FM yol ve hava bülteni: radyo açıkken sürüşte ~3,5 dakikada bir, bölgeye ve havaya göre
 function bultenLogic(dt){if(!G||phase!=='drive'||state!=='play')return;if(!window.MrAnduvFM||!MrAnduvFM.durum||!MrAnduvFM.durum().acik)return;G.bltT=(G.bltT==null?95:G.bltT)-dt;if(G.bltT>0)return;G.bltT=210;
  const R=RG(),w=Math.round(G.wind||0),tod=CUR_TOD;const pool=[T('fb_yol').replace('{r}',R.name[L]).replace('{to}',R.to[L])];if(w>=8)pool.push(T('fb_ruzgar').replace('{w}',w));if(REG==='sivas')pool.push(T('fb_buz'));if(tod==='gece')pool.push(T('fb_gece'));if(G.job&&HEAVY.includes(G.job.type))pool.push(T('fb_konvoy'));pool.push(T('fb_mola'));
@@ -1866,11 +1868,11 @@ function tapScene(cx,cy){if(phase!=='drone')return;ndc.set(cx/innerWidth*2-1,-(c
 // ---- rapor
 function showReport(){phase='report';state='over';showHud(false);$('toast').style.opacity=0;$('obj').style.visibility='';clearTimeout(toast._t);const job=G.job,F=job.fee;const nd=G.nbad;
  const dmgCut=nd?F*(.06*nd+G.dmg/100*.35):0;const ded=Math.round(F*.12/50)*50;const ins=dmgCut>ded?Math.round((dmgCut-ded)*.6):0;
- const late=Math.max(0,G.deliverT-G.deadline);const lateCut=Math.min(F*.3,Math.ceil(late/10)*F*.02);const bonus=nd===0&&!G.tickets?F*.1:0;const fines=G.fines||0;const ck=(G.costs||[]).filter(c=>G.lifter||!['k_lifterGelir','k_vinc','k_lifter'].includes(c[0]))/* Emre, 13 Aralık 2026: "gene bedavaya taşıttın": sefere alınan motorinin hepsi değil, yolda yakılan kısmı (+ yol yardımı ücreti) yazılır; depoda kalan bir sonraki seferin */.concat(G.fuelBas!=null?(()=>{const lt=Math.max(0,G.fuelBas+((G.fuelTL||0)-(G.fuelSrv||0))/DIZEL_TL-(G.fuel||0)),tl=Math.round((lt*DIZEL_TL+(G.fuelSrv||0))/50)*50;return tl?[['k_yakit',-tl]]:[]})():G.fuelTL?[['k_yakit',-Math.round(G.fuelTL/50)*50]]:[]).concat(G.ext||[]);const csum=ck.reduce((a,c)=>a+c[1],0);const net=Math.round(F-dmgCut+ins-lateCut+bonus-fines+csum);/* zarar da olduğu gibi yazılır (0'a yuvarlanıp gizlenmez) */
+ const late=Math.max(0,G.deliverT-G.deadline);const lateCut=Math.min(F*.3,Math.ceil(late/10)*F*.02);const bonus=nd===0&&!G.tickets&&!late?F*.1:0;const fines=G.fines||0;const ck=(G.costs||[]).filter(c=>G.lifter||!['k_lifterGelir','k_vinc','k_lifter'].includes(c[0]))/* Emre, 13 Aralık 2026: "gene bedavaya taşıttın": sefere alınan motorinin hepsi değil, yolda yakılan kısmı (+ yol yardımı ücreti) yazılır; depoda kalan bir sonraki seferin */.concat(G.fuelBas!=null?(()=>{const lt=Math.max(0,G.fuelBas+((G.fuelTL||0)-(G.fuelSrv||0))/DIZEL_TL-(G.fuel||0)),tl=Math.round((lt*DIZEL_TL+(G.fuelSrv||0))/50)*50;return tl?[['k_yakit',-tl]]:[]})():G.fuelTL?[['k_yakit',-Math.round(G.fuelTL/50)*50]]:[]).concat(G.ext||[]);const csum=ck.reduce((a,c)=>a+c[1],0);const net=Math.round(F-dmgCut+ins-lateCut+bonus-fines+csum);/* zarar da olduğu gibi yazılır (0'a yuvarlanıp gizlenmez) */
  $('rTitle').textContent=T('rTitle');$('rSefer').textContent=T('seferN').replace('{n}',job.n);
  const rows=[[T('r_time'),mmss(G.deliverT)+' / '+mmss(G.deadline),late>0?'neg':''],[T('r_cond'),Math.round(100-G.dmg)+'%',G.dmg>4?'neg':'pos'],[T('r_freight'),fmt(F),''],...ck.map(c=>[T(c[0]),(c[1]>0?'+':'−')+fmt(Math.abs(c[1])),c[1]>0?'pos':'neg']),[T('r_dmg'),dmgCut?'−'+fmt(dmgCut):'0 ₺',dmgCut?'neg':''],[T('r_ins'),ins?'+'+fmt(ins):'—',ins?'pos':''],[T('r_late'),lateCut?'−'+fmt(lateCut):'0 ₺',lateCut?'neg':''],[T('r_fine'),fines?'−'+fmt(fines)+' ('+G.tickets+')':'0 ₺',fines?'neg':''],[T('r_bonus'),bonus?'+'+fmt(bonus):'—',bonus?'pos':''],[T('r_net'),(net<0?'−':'')+fmt(Math.abs(net)),net<0?'neg':'pos']];
  $('rRows').innerHTML=rows.map(r=>`<div class="kv"><span>${r[0]}</span><b class="${r[2]}">${r[1]}</b></div>`).join('');
- const bek=Math.max(F*.3,F+csum);/* beklenen net: navlun − sefer giderleri */const st=net>bek*1.05?3:net>bek*.8?2:1;$('rStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);/* not satırdaki sigorta tutarıyla çelişmez: sigorta ödemediyse 'karşıladı' denmez */$('rNote').textContent=nd?T(ins?'r_note_dmg':'r_note_dmgMuaf'):T('r_note_ok');
+ const bek=Math.max(F*.3,F+csum);/* beklenen net: navlun − sefer giderleri */const st=net>bek*1.05?3:net>bek*.8?2:1;$('rStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);/* not satırdaki sigorta tutarıyla çelişmez: sigorta ödemediyse 'karşıladı' denmez */$('rNote').textContent=nd?T(ins?'r_note_dmg':'r_note_dmgMuaf'):T(late?'r_note_late':'r_note_ok');
  SAVE.done[job.n]=Math.max(SAVE.done[job.n]||0,st);SAVE.money+=net;SAVE.km+=G.dist/1000;SAVE.best=Math.max(SAVE.best,net);save();G.lastStars=st;
  $('rNext').textContent=T('next');$('rAgain').textContent=T('again');$('rMenu').textContent=T('menu');$('oShare').textContent=T('shareRes');$('rNext').hidden=job.n>=BOLUM_N;
  show('over');maybeAskRate(st===3);blip(523,784,.3)}
@@ -1894,6 +1896,7 @@ function renderMenu(){const tab=SAVE.tab;$('mSub').textContent=T('sub');$('tFree
   $('mBody').innerHTML=`<div class="jobcard"><h3>${T('seferN').replace('{n}',n)} · ${REGIONS[j.reg].name[L]}${lock?' · &#x2605;&#xFE0E; '+T('fullT'):''}</h3><div class="kv"><span>${T('lCargo')}</span><b>${T('j_'+j.type)}</b></div><div class="kv"><span>${T('lRoute')}</span><b>${j.type==='donus'?REGIONS[j.reg].to[L]+' → '+REGIONS[j.reg].from[L]:REGIONS[j.reg].from[L]+' → '+REGIONS[j.reg].to[L]}</b></div><div class="kv"><span>${T('lOem')}</span><b>${j.oem}</b></div><div class="kv"><span>${T('lSite')}</span><b>${j.inv} · ${RES[j.reg][L]}</b></div><div class="kv"><span>${T('lTime')}</span><b>${T(j.tod)}</b></div>${j.windHold?`<div class="kv"><span>${T('lWeather')}</span><b class="neg">${T('lWindHold').replace('{w}',j.windHold)}</b></div>`:''}<div class="kv"><span>${T('lFee')}</span><b>${fmt(j.fee)}</b></div>${(()=>{const c=jobCosts(j);if(!c.length)return'';const g=c.filter(x=>x[1]>0).reduce((a,x)=>a+x[1],0),m=c.filter(x=>x[1]<0).reduce((a,x)=>a-x[1],0);return `<div class="kv"><span>${T('lDocs')}</span><b class="neg">−${fmt(m)}</b></div>`+(j.night?`<div class="kv"><span>${T('lGece')}</span><b>22:00–06:00</b></div>`:'')+(j.refakat?`<div class="kv"><span>${T('lRefakat')}</span><b>${T('rf_'+j.refakat)}</b></div>`:'')+(g?`<div class="kv"><span>${T('k_lifterGelir')}</span><b class="pos">+${fmt(g)}</b></div>`:'')})()}<div class="kv"><span>${T('lLimit')}</span><b>${ROADLENS[j.reg]?mmss(sureSiniri(j.type,j.reg)):'—'}</b></div><div class="small" style="text-align:left">${T('j_'+j.type+'S')}</div></div>${hist?`<div style="margin-top:10px;font-family:'Barlow Condensed';letter-spacing:.1em;color:var(--mut);font-size:13px">${T('lastJobs').toUpperCase()}</div><div class="hist">${hist}</div>`:''}<div style="margin-top:10px">${stats}</div>`;
   $('goBtn').textContent=T('startJob')}}
 document.querySelectorAll('.tab').forEach(e=>e.addEventListener('click',()=>{SAVE.tab=e.dataset.tab;save();renderMenu()}));
+/* sekmeler kolla (role=button) ve klavyeyle de seçilir */document.querySelector('#menu .tabs').addEventListener('keydown',e=>{if((e.code==='Enter'||e.code==='Space')&&e.target.classList.contains('tab')){e.preventDefault();e.target.click()}});
 function pickLang(l){L=l;SAVE.lang=l;save();document.documentElement.lang=l}
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{pickLang(b.dataset.lang);initAudio();state='menu';renderMenu();show('menu');window.MrAnduvFM&&MrAnduvFM.acilis()}));
 let built=false;
@@ -1922,15 +1925,15 @@ addEventListener('wheel',e=>{if(FOTO.on){FOTO.d=clamp(FOTO.d+e.deltaY*.03,8,90);
 $('pRetry').onclick=()=>{show(null);if(mode==='career')resetGame('career',G.job.n);else resetGame('free')};
 $('pMenu').onclick=toMenu;$('pRescue').onclick=()=>{state='play';show(null);rescue()};$('pHelp').onclick=()=>openHelp('pause');$('pSet').onclick=()=>openSettings('pause');
 $('bcam').onclick=()=>{camMode=(camMode+1)%2;if(camMode===0)snapCam();if(camMode===1&&innerWidth<innerHeight&&!window._rotHint){window._rotHint=1;toast(T('t_cabRot'),'#ffe08a',2.6)}};
-function setMute(m){SAVE.muted=m;save();window.MrAnduvFM&&MrAnduvFM.sustur(m);$('hSnd').innerHTML=m?'&#x2715;&#xFE0E;':'&#x266B;&#xFE0E;'}
+function setMute(m){/* açılışta aynı değer yeniden yazılmaz (bulut eşitlemesinde boşuna yeni kayıt) */if(!!SAVE.muted!==!!m){SAVE.muted=m;save()}window.MrAnduvFM&&MrAnduvFM.sustur(m);$('hSnd').innerHTML=m?'&#x2715;&#xFE0E;':'&#x266B;&#xFE0E;'}
 $('hSnd').onclick=()=>setMute(!SAVE.muted);$('mSnd').onclick=()=>{setMute(!SAVE.muted);renderMenu()};
 document.querySelectorAll('.cb').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();input[k]=1;b.classList.add('down');if(AC&&AC.state==='suspended')AC.resume();try{b.setPointerCapture(e.pointerId)}catch(_){}};const off=()=>{input[k]=0;b.classList.remove('down')};
  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
 const KM={'ArrowLeft':'left','KeyA':'left','ArrowRight':'right','KeyD':'right','ArrowUp':'gas','KeyW':'gas','ArrowDown':'brake','KeyS':'brake'};
-addEventListener('keydown',e=>{if(KM[e.code]){input[KM[e.code]]=1;if(state==='play')e.preventDefault()}if((e.code==='Space'||e.code==='KeyE')&&actFn&&state==='play'){e.preventDefault();actFn()}if(e.code==='KeyC'&&state==='play')$('bcam').click();if(e.code==='KeyH'&&state==='play')korna();if(e.code==='KeyZ'&&state==='play')dortlu();if(e.code==='KeyF'&&(state==='play'||state==='paused')&&!FOTO.on){fotoAc();return}if(FOTO.on){if(e.code==='Escape'||e.code==='KeyF'){fotoKapat();return}if(e.code==='Space'||e.code==='Enter'){e.preventDefault();fotoCek();return}if(e.code==='KeyT'){$('fSaat').click()}return}if(e.code==='Escape'||e.code==='KeyP'){if(state==='play')pauseGame();else if(state==='paused'){state='play';show(null)}}});
+addEventListener('keydown',e=>{if(KM[e.code]){input[KM[e.code]]=1;if(state==='play')e.preventDefault()}if((e.code==='Space'||e.code==='KeyE')&&actFn&&state==='play'){e.preventDefault();actFn()}if(e.code==='KeyC'&&state==='play')$('bcam').click();if(e.code==='KeyH'&&state==='play')korna();if(e.code==='KeyZ'&&state==='play')dortlu();if(e.code==='KeyF'&&(state==='play'||state==='paused')&&!FOTO.on){fotoAc();return}if(FOTO.on){if(e.code==='Escape'||e.code==='KeyF'){fotoKapat();return}if(e.code==='Space'||e.code==='Enter'){e.preventDefault();fotoCek();return}if(e.code==='KeyT'){$('fSaat').click()}return}if(e.code==='Escape'||e.code==='KeyP'){if(state==='play')pauseGame();else if(!panelGeri()&&state==='paused'&&$('pause').classList.contains('on')){state='play';show(null)}}});
 addEventListener('keyup',e=>{if(KM[e.code])input[KM[e.code]]=0});
 /* Oyun kolu (G111, Steam/masaüstü/Quest): kol, yukarıdaki klavye tuşlarına çevrilir. RT gaz, LT fren, sol çubuk direksiyon, A iş, B korna, X kamera, Y dörtlü, LB/RB radyo, Start mola */
-if(window.OyunKolu)OyunKolu.kur({esle:{a:'Space',b:'KeyH',x:'KeyC',y:'KeyZ',lb:'KeyN',rb:'KeyR',lt:'ArrowDown',rt:'ArrowUp',geri:'KeyC',baslat:'KeyP'},menu:()=>state!=='play'||$('docs').classList.contains('on'),geriMenu:()=>{if(state==='paused'){state='play';show(null);return true}return false},dil:()=>SAVE&&SAVE.lang||'tr',bildir:y=>{try{toast(y,'#8ff0a4',2)}catch(e){}}});addEventListener('blur',()=>{input.gas=input.brake=input.left=input.right=0});
+if(window.OyunKolu)OyunKolu.kur({esle:{a:'Space',b:'KeyH',x:'KeyC',y:'KeyZ',lb:'KeyN',rb:'KeyR',lt:'ArrowDown',rt:'ArrowUp',geri:'KeyC',baslat:'KeyP'},menu:()=>state!=='play'||$('docs').classList.contains('on'),ilk:()=>{const a=document.activeElement;return document.querySelector('.mra-ay-perde [data-s="e"]')||document.querySelector('#ayarKok .sil-vazgec')||(a&&a.matches('#ayarKok .sil-bas')?a:null)},geriMenu:()=>{if(panelGeri(1))return true;if(state==='paused'&&$('pause').classList.contains('on')){state='play';show(null);return true}return false},dil:()=>SAVE&&SAVE.lang||'tr',bildir:y=>{try{toast(y,'#8ff0a4',2)}catch(e){}}});addEventListener('blur',()=>{input.gas=input.brake=input.left=input.right=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 let px=0,py=0,pd=0;canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;pd=0});
 addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-px,dy=e.clientY-py;pd+=Math.abs(dx)+Math.abs(e.clientY-py);px=e.clientX;py=e.clientY;if(FOTO.on){FOTO.y-=dx*.008;FOTO.p=clamp(FOTO.p+dy*.006,.04,1.35)}else if(phase==='drone')G.orb+=dx*.008;else camYaw=clamp(camYaw-dx*.006,-Math.PI,Math.PI)});
@@ -1944,8 +1947,9 @@ const IAP=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugi
 const WEBKILIT=()=>!!(window.WebKilit&&WebKilit.var());
 const PAID=()=>{if(window.KY_MAGAZA)return false;if(WEBKILIT())return true;try{const p=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform();return p==='ios'||p==='android'}catch(e){return false}};
 const needFull=n=>PAID()&&!SAVE.full&&n>freeLimit();
-let fullFor=null;
-function openFull(n){if(WEBKILIT()){WebKilit.ac({n:freeLimit(),dil:SAVE.lang,ios:APPSTORE_ID,sonra:()=>toMenu()});return}fullFor=n||null;$('fH').textContent=T('fullT');$('fText').textContent=T('fullText').replace('{n}',freeLimit());$('fList').innerHTML=T('fullList').map(x=>`<li>${x}</li>`).join('');
+let fullFor=null,fullGeri='';/* fullGeri 'setp': Ayarlar'dan açıldı, kapanınca oraya döner (moladaki sefer bırakılmaz) */
+function fullKapat(){if(fullGeri!=='setp'){toMenu();return}showHud(state==='paused');openSettings(backTo)}
+function openFull(n,geri){fullGeri=geri||'';if(WEBKILIT()){WebKilit.ac({n:freeLimit(),dil:SAVE.lang,ios:APPSTORE_ID,sonra:()=>fullKapat()});return}fullFor=n||null;$('fH').textContent=T('fullT');$('fText').textContent=T('fullText').replace('{n}',freeLimit());$('fList').innerHTML=T('fullList').map(x=>`<li>${x}</li>`).join('');
  $('fBuy').textContent=T('fullBuy');$('fRestore').textContent=T('restore');$('fLater').textContent=T('notNow');$('fMsg').textContent='';$('fPrice').textContent='';showHud(false);show('fullp');loadPrice()}
 async function loadPrice(){const Pp=IAP();if(!Pp)return;try{const r=await Pp.getProducts({productIdentifiers:[PRODUCT],productType:'inapp'});const pr=r&&r.products&&r.products[0];if(pr)$('fPrice').textContent=pr.priceString||''}catch(e){}}
 async function buyFull(){const Pp=IAP();if(!Pp){$('fMsg').textContent=T('noStore');return false}
@@ -1953,10 +1957,10 @@ async function buyFull(){const Pp=IAP();if(!Pp){$('fMsg').textContent=T('noStore
 async function restorePurchases(loud){const Pp=IAP();if(!Pp){if(loud)toast(T('noStore'));return}
  try{try{await Pp.restorePurchases()}catch(e){}const r=await Pp.getPurchases({productType:'inapp'});const ok=(r&&r.purchases||[]).some(p=>p.productIdentifier===PRODUCT&&(p.purchaseState===undefined||p.purchaseState==='PURCHASED'||p.purchaseState==='1'));
   if(ok)grantFull();else if(loud)toast(T('noPurchase'))}catch(e){if(loud)toast(T('noPurchase'))}}
-function grantFull(){if(!SAVE.full){SAVE.full=1;save();toast(T('fullOk'),'#8ff0a4',2.2);blip(523,1046,.4)}drawFullChip();if($('fullp').classList.contains('on')){if(fullFor)startGame('career',fullFor);else toMenu()}}
+function grantFull(){if(!SAVE.full){SAVE.full=1;save();toast(T('fullOk'),'#8ff0a4',2.2);blip(523,1046,.4)}drawFullChip();if($('fullp').classList.contains('on')){if(fullFor)startGame('career',fullFor);else fullKapat()}}
 function drawFullChip(){const s=PAID()&&!WEBKILIT()&&!SAVE.full;$('bFull').hidden=!s;$('bFull').innerHTML='&#x2605;&#xFE0E; '+T('fullT');const r=$('setFullRow');if(r)r.hidden=!s}
-$('fBuy').onclick=()=>buyFull();$('fRestore').onclick=()=>restorePurchases(true);$('fLater').onclick=()=>toMenu();$('bFull').onclick=()=>openFull(null);
-$('setBuy').onclick=()=>openFull(null);$('setRestore').onclick=()=>restorePurchases(true);
+$('fBuy').onclick=()=>buyFull();$('fRestore').onclick=()=>restorePurchases(true);$('fLater').onclick=()=>fullKapat();$('bFull').onclick=()=>openFull(null);
+$('setBuy').onclick=()=>openFull(null,'setp');$('setRestore').onclick=()=>restorePurchases(true);
 setTimeout(()=>{if(!SAVE.full&&IAP())restorePurchases(false)},2500);
 
 // ================= REHBER, AYARLAR, PUAN, PAYLAŞ, GÖRÜŞ =================
@@ -1995,11 +1999,16 @@ async function rateNow(){SAVE.rated=1;save();const R=window.Capacitor&&window.Ca
 function maybeAskRate(meaningful){const b=$('rateBox');b.style.display='none';if(!meaningful||!RATEOK()||SAVE.rated||SAVE.rateAsks>=2)return;SAVE.rateAsks++;save();
  $('rbQ').textContent=T('rateQ');$('rbYes').textContent=T('rateYes');$('rbFeed').textContent=T('rateFeed');$('rbLater').textContent=T('later');b.style.display='block'}
 $('rbYes').onclick=()=>{$('rateBox').style.display='none';rateNow()};$('rbFeed').onclick=()=>{$('rateBox').style.display='none';SAVE.rated=1;save();feedback()};$('rbLater').onclick=()=>{$('rateBox').style.display='none'};
-let eraseArm=0;
-function eraseData(){if(!eraseArm){eraseArm=1;$('setErase').textContent=T('eraseSure');setTimeout(()=>{eraseArm=0;$('setErase').textContent=T('erase')},4000);return}
- try{localStorage.removeItem(SKEY)}catch(e){}const l=L;SAVE=freshSave();SAVE.lang=l;save();eraseArm=0;toast(T('erased'));fillSettings()}
-$('setErase').onclick=eraseData;$('setRate').onclick=rateNow;$('setFeed').onclick=feedback;$('sShare').onclick=()=>shareGame(0);
-let backTo='menu';
+/* Onaylanmış silme (soru: js/ayar-ekrani.js). Tam Sürüm ve dil kalır; sayfa kilitlenip yeniden açılır (js/silme.js) */
+function eraseData(){const f=SAVE.full;SAVE=freshSave();SAVE.lang=L;SAVE.full=f;SILME.sil(SAVE);toast(T('erased'))}
+/* yalnız eski (gizli) satır için iki dokunuş */let eraseArm=0;
+$('setErase').onclick=()=>{if(eraseArm){eraseArm=0;eraseData();return}eraseArm=1;$('setErase').textContent=T('eraseSure');setTimeout(()=>{eraseArm=0;$('setErase').textContent=T('erase')},4000)};$('setRate').onclick=rateNow;$('setFeed').onclick=feedback;$('sShare').onclick=()=>shareGame(0);
+/* backTo: Ayarlar'ın, helpTo: Nasıl Oynanır'ın döneceği ekran (ayrı tutulur: mola › Ayarlar › Nasıl Oynanır › ✕ › ✕ molaya döner) */
+let backTo='menu',helpTo='menu';
+/* Geri (Esc, P, kolda B, Android geri): açık paneli ✕ gibi bir adım kapatır; kaydedilmemiş ayar varsa ✕ gibi sorar. Üstte soru ya da başka pencere varsa o kapanır
+   (pencereler Escape'i kendisi dinler; dis: tuş klavyeden gelmediyse Escape biz göndeririz). Panel yoksa false döner */
+function panelGeri(dis){if(SILME.vazgec())return true;const k={help:'hClose',setp:'sClose',fullp:'fLater'},p=Object.keys(k).find(x=>$(x).classList.contains('on'));if(!p)return false;
+ if($(p).contains(document.elementFromPoint(innerWidth/2,innerHeight/2)))$(k[p]).click();else if(dis)(document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true,cancelable:true}));return true}
 function openSettings(from){backTo=from||'menu';fillSettings();show('setp')}
 function fillSettings(){$('sH').textContent=T('settings');$('sLangL').textContent=T('language');$('sSndL').textContent=T('sound');$('sSnd').textContent=SAVE.muted?T('off'):T('on');fmSet();
  $('sHelpL').textContent=T('help');$('sHelp').textContent=T('open');$('sRateL').textContent=T('rateL');$('setRate').textContent=T('rate');$('sFeedL').textContent=T('feedL');$('setFeed').textContent=T('feed');
@@ -2008,13 +2017,13 @@ function fillSettings(){$('sH').textContent=T('settings');$('sLangL').textConten
 $('bSet').onclick=()=>openSettings('menu');$('sClose').onclick=()=>{show(backTo);if(backTo==='menu')renderMenu()};
 $('sSnd').onclick=()=>{setMute(!SAVE.muted);fillSettings()};$('sHelp').onclick=()=>openHelp('setp');
 document.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{pickLang(b.dataset.sl);fillSettings()});
-function openHelp(from){backTo=from||'menu';$('hH').textContent=T('help');
+function openHelp(from){helpTo=from||'menu';$('hH').textContent=T('help');
  let h=HELP[L].map(([a,b])=>`<div class="tip"><b>${a}</b><br>${b}</div>`).join('');
  h+=`<div class="tip"><b>${T('keys')}</b>`+KEYS[L].map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:2px 0"><span style="color:#cfe0cf">${k}</span><span>${v}</span></div>`).join('')+`</div>`;
 h+=L==='en'?`<div class="tip"><b>Licences and sources</b><br>Map and road data: © OpenStreetMap contributors (ODbL), routes via OSRM. Elevation: Copernicus DEM; horizon mountains: AWS Terrain Tiles (Mapzen; SRTM, GMTED, ETOPO1). Fonts: Barlow Condensed, Rubik (SIL OFL). 3D engine: three.js (MIT). Asphalt, ground, concrete, plaster textures and tree models: Poly Haven (CC0). Engine, bird and gull sounds: OpenGameArt CC0 (GGBotNet, isaiah658, Rango Mango). Air brake, gear lever, road noise and turn signal relay: Freesound (CC0: rabbydaw, craigsmith, callmethefoo, artemditkovsky; CC BY 4.0: "Bus, Air Brake, A.wav" by InspectorJ, www.jshaw.co.uk). Radio calls: the developer's own voice (ElevenLabs voice clone). Music: Mr. Anduv! FM, the developer's own songs. Other drawings and models are our own.</div>`:`<div class="tip"><b>Lisanslar ve kaynaklar</b><br>Harita ve yol verisi: © OpenStreetMap katkıcıları (ODbL), rotalar OSRM ile. Yükseklik: Copernicus DEM; ufuk dağları: AWS Terrain Tiles (Mapzen; SRTM, GMTED, ETOPO1). Yazı tipleri: Barlow Condensed, Rubik (SIL OFL). 3B motor: three.js (MIT). Asfalt, zemin, beton, sıva dokuları ve ağaç modelleri: Poly Haven (CC0). Motor, kuş ve martı sesleri: OpenGameArt CC0 (GGBotNet, isaiah658, Rango Mango). Hava freni, vites kolu, yol uğultusu ve sinyal rölesi: Freesound (CC0: rabbydaw, craigsmith, callmethefoo, artemditkovsky; CC BY 4.0: InspectorJ'nin "Bus, Air Brake, A.wav" kaydı, www.jshaw.co.uk). Telsiz anonsları: yapımcının kendi sesi (ElevenLabs ses klonu). Müzik: Mr. Anduv! FM, yapımcının kendi şarkıları. Diğer çizim ve modeller bizim.</div>`;
  h+=`<div class="setrow"><span class="sig">Bir Mr. Anduv! yapımıdır.</span><button class="btn sm" id="hReset">${T('resetTips')}</button></div>`;$('hBody').innerHTML=h;
  $('hReset').onclick=()=>{SAVE.tips={};save();toast(T('tipsReset'))};show('help')}
-$('bHelp').onclick=()=>openHelp('menu');$('hClose').onclick=()=>{if(backTo==='setp')openSettings('menu');else{show(backTo);if(backTo==='menu')renderMenu()}};
+$('bHelp').onclick=()=>openHelp('menu');$('hClose').onclick=()=>{if(helpTo==='setp')openSettings(backTo);else{show(helpTo);if(helpTo==='menu')renderMenu()}};
 
 // ---- ses
 let AC=null,eng=null;
@@ -2090,7 +2099,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/bolgeler.js?v=5"></script>
 <script src="js/genis.js?v=5"></script>
 <script src="js/araclar.js?v=10"></script>
-<script src="js/firma.js"></script><script src="js/garaj.js?v=2"></script>
+<script src="js/firma.js?v=2"></script><script src="js/garaj.js?v=2"></script>
 <script src="js/etut.js?v=4"></script>
 <script src="js/santiye.js?v=4"></script>
 <script src="js/saha.js"></script>
@@ -2104,9 +2113,9 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/duvar.js?v=2"></script>
 <script src="js/yasam.js?v=4"></script>
 <script src="js/tesis.js?v=4"></script>
-<script src="js/kenar.js?v=4"></script><script src="js/supurme.js?v=2"></script><script src="js/uzun-dorse.js?v=2"></script>
-<script src="js/korkuluk.js?v=3"></script><script src="js/sis.js?v=1"></script><script src="js/yolkenari.js?v=4"></script>
-<script src="js/grafik.js"></script>
+<script src="js/kenar.js?v=4"></script><script src="js/supurme.js?v=3"></script><script src="js/uzun-dorse.js?v=2"></script>
+<script src="js/korkuluk.js?v=4"></script><script src="js/sis.js?v=1"></script><script src="js/yolkenari.js?v=4"></script>
+<script src="js/grafik.js?v=2"></script>
 <script src="js/direksiyon.js?v=3"></script>
 <script src="js/bogaz.js?v=1"></script>
 <script src="js/gemi.js"></script>
@@ -2115,23 +2124,23 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/tir-model.js?v=1"></script><script src="js/dorse-model.js?v=1"></script>
 <script src="js/yol.js"></script>
 <script src="js/hava.js"></script><script src="js/islak-yansima.js?v=1"></script>
-<script src="js/kisa.js?v=2"></script>
-<script src="js/tema.js?v=2"></script>
+<script src="js/kisa.js?v=3"></script>
+<script src="js/tema.js?v=3"></script>
 <script src="js/dis-muzik.js?v=2"></script>
-<script src="js/his.js?v=4"></script>
-<script src="js/gorsel.js?v=3"></script><script src="js/telsiz.js?v=1"></script><script src="js/camyagmur.js?v=1"></script><script src="js/gece.js?v=1"></script><script src="js/ses-ek.js?v=1"></script><script src="js/ses-tir.js?v=3"></script><script src="js/ufuk.js?v=1"></script><script src="js/yesil.js?v=1"></script><script src="js/bulut.js?v=1"></script><script src="js/kanatuc.js?v=1"></script>
-<script src="js/otomobil.js?v=7"></script><script src="js/direk.js?v=2"></script>
+<script src="js/his.js?v=5"></script>
+<script src="js/gorsel.js?v=3"></script><script src="js/telsiz.js?v=3"></script><script src="js/camyagmur.js?v=1"></script><script src="js/gece.js?v=1"></script><script src="js/ses-ek.js?v=1"></script><script src="js/ses-tir.js?v=3"></script><script src="js/ufuk.js?v=1"></script><script src="js/yesil.js?v=1"></script><script src="js/bulut.js?v=1"></script><script src="js/kanatuc.js?v=1"></script>
+<script src="js/otomobil.js?v=7"></script><script src="js/direk.js?v=3"></script>
 <script src="js/firkete.js?v=2"></script>
 <script src="js/kar-koridoru.js?v=1"></script>
 <script src="js/yogun-sis.js?v=1"></script>
 <script src="js/hava-secim.js?v=1"></script>
 <script src="js/kati.js?v=4"></script>
 <script src="js/menu-guvence.js?v=1"></script>
-<script src="js/bildirim.js"></script>
+<script src="js/bildirim.js?v=2"></script>
 <script src="js/vitrin.js"></script>
 <script src="js/ortam.js?v=2"></script>
 <script src="vitrin.js"></script>
 <script>if (window.Vitrin) /* Vitrin (P06): Diğer oyunlarımız */ Vitrin.kur({ urun: 'kervanyolu', dil: () => { try { return SAVE.lang === 'en' ? 'en' : 'tr'; } catch (e) { return 'tr'; } }, ayarSatiri: '#sShare', renk: { zemin: '#16201b', yazi: '#e8efe6', vurgu: '#f2b632' } });</script>
-<script src="yazi-boyutu.js"></script><script>if(window.YaziBoyutu)YaziBoyutu.kur({hazir:true});</script><script src="ayarlar.js"></script><script src="js/ayar-ekrani.js?v=1"></script>
+<script src="yazi-boyutu.js"></script><script>if(window.YaziBoyutu)YaziBoyutu.kur({hazir:true});</script><script src="ayarlar.js"></script><script src="js/ayar-ekrani.js?v=3"></script>
 </body>
 </html>
