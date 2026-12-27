@@ -6,7 +6,7 @@ Başarı: tır yolun %90'ını geçer ya da yalnız bilerek konmuş etüt engeli
 import sys
 from playwright.sync_api import sync_playwright
 BOL=(sys.argv[1] if len(sys.argv)>1 else 'trakya,karadeniz,marmara').split(',')
-JS="""()=>{G.pst='yolda';G.gateOk=true;G.docs=true;G.gumruk=true;G.strapped=true;phase='drive';const j=60;truck.v.x=RS[j].x;truck.v.z=RS[j].z;truck.v.h=Math.atan2(-(RS[j+1].x-RS[j].x),-(RS[j+1].z-RS[j].z));truck.v.speed=0;trailer.th=truck.v.h;placeVehicles(0);snapCam();ADAS.serit=true;ADAS.sabit=50/3.6;input.gas=0;input.brake=0;
+JS="""()=>{G.pst='yolda';if(G.th){G.th=null;G.thCam=false}trailer.cargo.position.set(0,0,0);katiSifirla();katiSifirla2();/* gemiden inen yük: vinç sahnesi atlanınca yük dorsenin 10-14 m yanında asılı kalıyor, çarpma kutusu orada ölçülüp yol kenarı direğine değiyordu */G.gateOk=true;G.docs=true;G.gumruk=true;G.strapped=true;phase='drive';const j=60;truck.v.x=RS[j].x;truck.v.z=RS[j].z;truck.v.h=Math.atan2(-(RS[j+1].x-RS[j].x),-(RS[j+1].z-RS[j].z));truck.v.speed=0;trailer.th=truck.v.h;placeVehicles(0);snapCam();ADAS.serit=true;ADAS.sabit=50/3.6;input.gas=0;input.brake=0;
  const dt=1/30;let dur=0;for(let k=0;k<30*60*45;k++){if(roadIdx(truck.v)>NS*.9)return ['ok',roadIdx(truck.v),NS];
   windStep(dt);trafficStep(dt);vehStep(truck.v,dt,input,JT[G.job.type].acc);driveLogic(dt);if(typeof trafficRules==='function')trafficRules(dt);placeVehicles(dt);
   const _ae=document.getElementById('act');if(actFn&&_ae&&_ae.offsetParent&&!(G.chT>0)&&truck.v.speed<.5&&k%60===0){actFn();if(!ADAS.sabit)ADAS.sabit=50/3.6}if(!ADAS.sabit)ADAS.sabit=50/3.6;
