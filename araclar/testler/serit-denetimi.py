@@ -21,9 +21,9 @@ with sync_playwright() as p:
   pg.goto('file://'+__import__('os').path.abspath('www/index.html'));pg.wait_for_timeout(1200);pg.evaluate("pickLang('tr')");pg.evaluate("startGame('free')");pg.wait_for_timeout(3000)
   for reg in BOL:
     n=next(n for n in range(4,600) if pg.evaluate(f"(()=>{{const j=sefer({n});return j.reg==='{reg}'&&['nasel','kule'].includes(j.type)}})()"))
-    pg.evaluate(f"startGame('career',{n})")
+    pg.evaluate(f"window.__oncekiG=G;startGame('career',{n})")   # önceki oyun hâlâ sürüştedir: yeni G gelmeden aşağıdaki koşul onda tutuyordu
     # yük dorseye inmeden sürülmez: 5 sn beklenince yük hâlâ vinçteydi (dorsenin 14 m solunda), tır onu yanında taşıyıp yol kenarına çarptırıyordu; oyunda tır yük inene dek kıpırdamaz
-    pg.wait_for_function("built&&G&&state==='play'&&phase==='drive'&&G.pst!=='tahliye'",timeout=300000)
+    pg.wait_for_function("built&&G&&G!==window.__oncekiG&&state==='play'&&phase==='drive'&&G.pst!=='tahliye'",timeout=300000)
     yan=pg.evaluate("(()=>{const b=cevreKutu(trailer.g,true);return b.isEmpty()?0:Math.max(-b.min.x,b.max.x)})()")
     if yan>4:hata.append(f'{reg}: yük dorsenin üstünde değil ({yan:.1f} m)')
     ortu=pg.evaluate("(()=>{const s=new Set();for(const c of TRAF)c.g.traverse(o=>s.add(o));return TRAF.every(c=>c.g.userData.dinamik)})()")
