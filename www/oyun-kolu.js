@@ -36,7 +36,7 @@
   }
   var VARS = { a: 'Space', b: 'Escape', x: 'KeyE', y: 'KeyQ', lb: 'KeyQ', rb: 'KeyE', lt: 'ArrowDown', rt: 'ArrowUp', geri: 'KeyC', baslat: 'KeyP' };
   var DUG = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, geri: 8, baslat: 9 };
-  var O = {}, esle = {}, basili = {}, onceki = {}, calisiyor = false, bagliIdi = false, kolNo = -1, kullandi = false, dondu = false, yaziT = 0, tekrarT = {};
+  var O = {}, esle = {}, basili = {}, onceki = {}, calisiyor = false, bagliIdi = false, kolNo = -1, kullandi = false, kopukMola = false, ilkKare = false, yaziT = 0, tekrarT = {};
   var hedefEl = function () { return document.activeElement && document.activeElement !== document.body ? document.activeElement : document; };
 
   function gonder(tur, code) {
@@ -154,9 +154,11 @@
   /* v1.3: oynanan kol koptuysa (pil bitti, uyudu, çekildi) kısa yazı çıkar, oyundaysa mola açılır; menüde yalnız yazı.
      Son girdi klavye, fare ya da dokunmaysa oyuncu kolla oynamıyordur: hiçbir şey olmaz. Kol dönünce oyun kendiliğinden sürmez. */
   function koptu() {
-    hepsiniBirak(); onceki = {}; dondu = true; if (!kullandi) return; kullandi = false;
+    hepsiniBirak(); onceki = {}; ilkKare = true; if (!kullandi) return; kullandi = false;
+    var oyunda = false; try { oyunda = O.menu ? !O.menu() : !!O.koptu; } catch (e) {}
+    if (oyunda) kopukMola = true;
     if (O.koptu) { try { O.koptu(); } catch (e) {} }
-    else { var m = true; try { m = !O.menu || !!O.menu(); } catch (e) {} if (!m) { gonder('keydown', esle.baslat); gonder('keyup', esle.baslat); } }
+    else if (oyunda) { gonder('keydown', esle.baslat); gonder('keyup', esle.baslat); }
     kopukYazi(true);
   }
   // Yazıyı çekirdek kendi çizer: molanın üstünde de okunur, basılamaz, ürünün bildirimine karışmaz
@@ -181,8 +183,8 @@
       sol: b(14) || ax < -0.45, sag: b(15) || ax > 0.45, yuk: b(12) || ay < -0.45, asa: b(13) || ay > 0.45
     };
     for (var k in DUG) s[k] = b(DUG[k]);
-    for (var k3 in s) if (s[k3]) kullandi = true;
-    if (dondu) { dondu = false; onceki = s; return; }   // kolu uyandıran basış "Devam"a basmış sayılmaz
+    for (var k3 in s) if (s[k3]) { kullandi = true; if (!ilkKare && !onceki[k3]) kopukMola = false; }
+    if (ilkKare) { ilkKare = false; if (kopukMola) { onceki = s; return; } }   // kopunca açılan molada kolu uyandıran basış "Devam"a basmış sayılmaz
     var menude = false; try { menude = !!(O.menu && O.menu()); } catch (e) {}
     var simdi = performance.now();
     if (menude) {
