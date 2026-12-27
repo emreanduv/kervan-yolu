@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """1.3.41 küçük işler. K1 menü sekmeleri (Serbest / Kariyer / Firma) kolla ve klavyeyle seçilir. K2 kolda B Tam Sürüm ekranını kapatır: menüden açılınca menüye, moladaki Ayarlar'dan açılınca Ayarlar'a döner, sefer sürer.
-K3 yazılı telsiz çıkalı 3 sn olmadan viraj anonsu onun yerine geçmez; sonra söylenir. Kullanım: python3 araclar/testler/kucuk-isler-denetimi.py [www]"""
+K3 yazılı telsiz çıkalı 3 sn olmadan viraj anonsu onun yerine geçmez; sonra söylenir. K4 sayfa dili (html lang) açılışta kayıtlı dildir, dil değişince değişir. Kullanım: python3 araclar/testler/kucuk-isler-denetimi.py [www]"""
 import sys,subprocess,socket,os
 from playwright.sync_api import sync_playwright
 kok=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else 'www')
@@ -43,6 +43,13 @@ try:
     if ek()!='yok:play':pg.evaluate("startGame('free')");pg.wait_for_timeout(1500)
   # K3 (WebKilit yok: mağaza sürümünün Tam Sürüm ekranı)
   r=pg.evaluate("""()=>{state='menu';window.__telsizTest=1;window.__telsizKayit=[];window.__telsizSaat=1e6;SAVE.telsiz=true;SAVE.muted=false;telsiz('yazılı');const o=[];for(const t of[0,1,2.9,3.1]){window.__telsizSaat=1e6+t;o.push(TELSIZ.cal('darviraj',false,true))}return o}""")
-  bak('K3 viraj anonsu yazılı telsizi 3 sn bekler',r==[False,False,False,True],r);b.close()
+  bak('K3 viraj anonsu yazılı telsizi 3 sn bekler',r==[False,False,False,True],r)
+  # K4: ilk betikten önce okunur; açılışta kayda yazılmaz
+  c=b.new_context();q=c.new_page();q.goto(f'http://127.0.0.1:{port}/index.html',wait_until='domcontentloaded');q.wait_for_function("document.readyState==='complete'&&typeof pickLang==='function'")
+  r=[q.evaluate("document.documentElement.lang")];q.evaluate("pickLang('en')");r.append(q.evaluate("document.documentElement.lang"))
+  q.add_init_script("new MutationObserver((l,o)=>{const s=document.querySelector('script[src]');if(s){window.ILK=document.documentElement.lang;o.disconnect()}}).observe(document,{childList:true,subtree:true})")
+  for d in('en','tr'):
+   q.evaluate("d=>pickLang(d)",d);q.reload(wait_until='domcontentloaded');q.wait_for_function("document.readyState==='complete'&&typeof pickLang==='function'");r+=q.evaluate("[window.ILK,document.documentElement.lang]")
+  bak('K4 sayfa dili kayıtlı dil',r==['tr','en','en','en','tr','tr'],r);b.close()
 finally:srv.terminate()
 print('SONUÇ','KALDI' if hata else 'GEÇTİ',hata);sys.exit(1 if hata else 0)

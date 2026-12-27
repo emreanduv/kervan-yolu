@@ -14,7 +14,7 @@ function yukle(ad){const k=dil()+'_'+ad;if(BUF[k])return BUF[k];BUF[k]=fetch('se
 function zaman(){return window.__telsizSaat!=null?window.__telsizSaat:performance.now()/1000}
 let yaziT=-1e9;/* index.html telsiz(): yazılı telsiz ne zaman çıktı */if(typeof telsiz==='function'){const _tz=telsiz;window.telsiz=telsiz=function(){yaziT=zaman();return _tz.apply(this,arguments)}}
 function cal(ad,zorla,vir){if(!acik()||(!window.__telsizTest&&(typeof AC==='undefined'||!AC)))return false;const t=zaman();if(calan)return false;
-if(vir){if(t<sonT||t-yaziT<3)return false}else{ // viraj uyarısı telsiz arasını ve kendi bekleme süresini beklemez; yalnız süren anonsun bitmesini ve yazılı telsizin 3 sn okunmasını bekler (sonra yeniden denenir)
+if(vir){if(t<sonT||t>=yaziT&&t-yaziT<3)return false}else{ // viraj uyarısı telsiz arasını ve kendi bekleme süresini beklemez; yalnız süren anonsun bitmesini ve yazılı telsizin 3 sn okunmasını bekler (sonra yeniden denenir)
 if(!zorla&&t-sonT<20)return false;if(!zorla&&G&&G.tlzT>0)return false;// eski yazılı telsiz (index.html telsizLogic) az önce konuştuysa üst üste binmez
 if(t-(son[ad]||-1e9)<BEK[ad])return false}
  son[ad]=t;sonT=t;
