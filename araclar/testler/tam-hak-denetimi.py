@@ -30,7 +30,7 @@ def bulut(n, hak, t=None): return {K: J({"t": t or SIMDI - GUN, "v": kayit(n, ha
 
 
 KABUK = """(()=>{const Y=%s,L=localStorage;if(!L.getItem('_ekildi')){for(const k in Y)L.setItem(k,Y[k]);L.setItem('_ekildi','1');window.__bekle=%s}
-window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios',isPluginAvailable:()=>false,Plugins:{Esitle:{addListener(){},yaz:o=>__yaz(JSON.stringify(o.degerler)),
+window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios',isPluginAvailable:()=>false,Plugins:{Esitle:{addListener:(a,f)=>(window.__din=window.__din||[]).push(f),yaz:o=>__yaz(JSON.stringify(o.degerler)),
  oku:async()=>{while(window.__bekle)await new Promise(r=>setTimeout(r,30));await new Promise(r=>setTimeout(r,250));return{icloud:true,degerler:JSON.parse(await __oku())}}}}}})()"""
 
 
@@ -102,6 +102,20 @@ def main():
             d = bulut(5, True); c = Cihaz(b, port, d, yerel(5, False), True); c.sil(); c.ev("()=>{window.__bekle=false}"); c.p.wait_for_timeout(5000); c.ac(); c.p.wait_for_timeout(2500)
             r = {"ilerleme silindi": c.km() == 0, "bu cihazda": c.hak(), "iCloud'da": bulutta(d)}; c.kapa(); return r
         dene('iCloud cevap vermeden "Verilerimi sil", hak yalnız orada', erken)
+        def an(once):     # iCloud ilk açılışta boş görünür (çevrimdışı); haklı eski kayıt "degisti" ile sonradan iner
+            def f():
+                d = {}; c = Cihaz(b, port, d, yerel(5, False)); c.dokun(); c.ev("()=>{eraseData()}")
+                c.p.wait_for_timeout(once); r = {}
+                if once < 1500: r["kilitliyken geldi"] = c.ev("()=>SILME.kilitli()")
+                d.update(bulut(5, True)); c.ev("()=>(window.__din||[]).forEach(f=>f({anahtarlar:['kervanyolu_v1']}))"); c.p.wait_for_timeout(5000)
+                r["hemen"] = c.hak(); c.ac(); c.p.wait_for_timeout(65000 if once < 1500 else 3000); r.update({"ilerleme silindi": c.km() == 0, "bu cihazda": c.hak(), "iCloud'da": bulutta(d)}); c.kapa(); return r
+            return f
+        dene("çevrimdışı silinir, hak yalnız iCloud'da, sonra iner", an(6000))
+        dene("silme kilidi sürerken iCloud'dan iner", an(300))
+        def cevapta():
+            d = bulut(5, True); c = Cihaz(b, port, d, yerel(5, False), True); c.dokun(); c.ev("()=>{window.__bekle=false;eraseData()}"); c.p.wait_for_timeout(6000); c.ac(); c.p.wait_for_timeout(3000)
+            r = {"ilerleme silindi": c.km() == 0, "bu cihazda": c.hak(), "iCloud'da": bulutta(d)}; c.kapa(); return r
+        dene("iCloud'un ilk cevabı gelirken silinir", cevapta)
         def oteki():
             d = bulut(5, True); c = Cihaz(b, port, d, yerel(5, True)); c.p.wait_for_timeout(2500); d[K] = J({"t": SIMDI + 60000, "v": None}); c.don(); c.ac(); c.p.wait_for_timeout(1500)
             r = {"bu cihazda": c.hak(), "iCloud'da": bulutta(d)}; c.kapa(); return r
