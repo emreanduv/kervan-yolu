@@ -69,7 +69,7 @@ try:
   h=json.loads(r['ham'] or '{}');bak('S3 Tam Sürüm hiç kaybolmaz',r['ara']==0 and h.get('full')==1,r);bak('S4 silmeden sonra yazılmaz',h.get('money')==0 and r['yazi'] is None,r)
   bak('S4 sayfa yeniden açılır',yeniden(pg,lambda:None));pg.wait_for_timeout(1500)
   bak('S5 ikinci sekme yeniden açılır',iki.evaluate("!window._eski"));k=kayit(pg)
-  bak('S5 eski kayıt geri gelmez',k.get('money')==0 and not k.get('done') and k.get('full')==1 and k.get('lang')=='tr',k)
+  bak('S5 eski kayıt geri gelmez',not k.get('money') and not k.get('km') and not k.get('done') and k.get('full')==1 and k.get('lang')=='tr',k)
   o=pg.evaluate("l=>l.map(k=>localStorage.getItem(k))",list(ORTAK));bak('S3 ortak ayarlar silinir',o==[None]*4,o)
   # öbür sekmenin geç yerleşen eski yazışı açılışta atılır; silmeden sonraki gerçek ilerleme kalır
   pg.evaluate("SAVE.money=1234;save()");yeniden(pg,lambda:pg.reload());bak('S5 silmeden sonraki ilerleme kalır',kayit(pg).get('money')==1234,kayit(pg))
