@@ -146,7 +146,7 @@ body.fotom #speedo,body.fotom #cl,body.fotom #cr,body.fotom #bcam,body.fotom #hS
   <div class="logo">KERVAN<span class="lsp">&nbsp;</span><br>YOLU</div>
   <div class="sub" id="mSub"></div>
   <div class="panel" style="margin-top:14px">
-    <div class="tabs"><div class="tab on" data-tab="free" id="tFree"></div><div class="tab" data-tab="career" id="tCar"></div></div>
+    <div class="tabs"><div class="tab on" data-tab="free" id="tFree" role="button" tabindex="0"></div><div class="tab" data-tab="career" id="tCar" role="button" tabindex="0"></div></div>
     <div class="pbody" id="mBody"></div>
     <div class="alt">
       <button class="btn sm" id="bHelp" aria-label="?">?</button>
@@ -1894,6 +1894,7 @@ function renderMenu(){const tab=SAVE.tab;$('mSub').textContent=T('sub');$('tFree
   $('mBody').innerHTML=`<div class="jobcard"><h3>${T('seferN').replace('{n}',n)} · ${REGIONS[j.reg].name[L]}${lock?' · &#x2605;&#xFE0E; '+T('fullT'):''}</h3><div class="kv"><span>${T('lCargo')}</span><b>${T('j_'+j.type)}</b></div><div class="kv"><span>${T('lRoute')}</span><b>${j.type==='donus'?REGIONS[j.reg].to[L]+' → '+REGIONS[j.reg].from[L]:REGIONS[j.reg].from[L]+' → '+REGIONS[j.reg].to[L]}</b></div><div class="kv"><span>${T('lOem')}</span><b>${j.oem}</b></div><div class="kv"><span>${T('lSite')}</span><b>${j.inv} · ${RES[j.reg][L]}</b></div><div class="kv"><span>${T('lTime')}</span><b>${T(j.tod)}</b></div>${j.windHold?`<div class="kv"><span>${T('lWeather')}</span><b class="neg">${T('lWindHold').replace('{w}',j.windHold)}</b></div>`:''}<div class="kv"><span>${T('lFee')}</span><b>${fmt(j.fee)}</b></div>${(()=>{const c=jobCosts(j);if(!c.length)return'';const g=c.filter(x=>x[1]>0).reduce((a,x)=>a+x[1],0),m=c.filter(x=>x[1]<0).reduce((a,x)=>a-x[1],0);return `<div class="kv"><span>${T('lDocs')}</span><b class="neg">−${fmt(m)}</b></div>`+(j.night?`<div class="kv"><span>${T('lGece')}</span><b>22:00–06:00</b></div>`:'')+(j.refakat?`<div class="kv"><span>${T('lRefakat')}</span><b>${T('rf_'+j.refakat)}</b></div>`:'')+(g?`<div class="kv"><span>${T('k_lifterGelir')}</span><b class="pos">+${fmt(g)}</b></div>`:'')})()}<div class="kv"><span>${T('lLimit')}</span><b>${ROADLENS[j.reg]?mmss(sureSiniri(j.type,j.reg)):'—'}</b></div><div class="small" style="text-align:left">${T('j_'+j.type+'S')}</div></div>${hist?`<div style="margin-top:10px;font-family:'Barlow Condensed';letter-spacing:.1em;color:var(--mut);font-size:13px">${T('lastJobs').toUpperCase()}</div><div class="hist">${hist}</div>`:''}<div style="margin-top:10px">${stats}</div>`;
   $('goBtn').textContent=T('startJob')}}
 document.querySelectorAll('.tab').forEach(e=>e.addEventListener('click',()=>{SAVE.tab=e.dataset.tab;save();renderMenu()}));
+/* sekmeler kolla (role=button) ve klavyeyle de seçilir */document.querySelector('#menu .tabs').addEventListener('keydown',e=>{if((e.code==='Enter'||e.code==='Space')&&e.target.classList.contains('tab')){e.preventDefault();e.target.click()}});
 function pickLang(l){L=l;SAVE.lang=l;save();document.documentElement.lang=l}
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{pickLang(b.dataset.lang);initAudio();state='menu';renderMenu();show('menu');window.MrAnduvFM&&MrAnduvFM.acilis()}));
 let built=false;
@@ -1944,8 +1945,9 @@ const IAP=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugi
 const WEBKILIT=()=>!!(window.WebKilit&&WebKilit.var());
 const PAID=()=>{if(window.KY_MAGAZA)return false;if(WEBKILIT())return true;try{const p=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform();return p==='ios'||p==='android'}catch(e){return false}};
 const needFull=n=>PAID()&&!SAVE.full&&n>freeLimit();
-let fullFor=null;
-function openFull(n){if(WEBKILIT()){WebKilit.ac({n:freeLimit(),dil:SAVE.lang,ios:APPSTORE_ID,sonra:()=>toMenu()});return}fullFor=n||null;$('fH').textContent=T('fullT');$('fText').textContent=T('fullText').replace('{n}',freeLimit());$('fList').innerHTML=T('fullList').map(x=>`<li>${x}</li>`).join('');
+let fullFor=null,fullGeri='';/* fullGeri 'setp': Ayarlar'dan açıldı, kapanınca oraya döner (moladaki sefer bırakılmaz) */
+function fullKapat(){if(fullGeri!=='setp'){toMenu();return}showHud(state==='paused');openSettings(backTo)}
+function openFull(n,geri){fullGeri=geri||'';if(WEBKILIT()){WebKilit.ac({n:freeLimit(),dil:SAVE.lang,ios:APPSTORE_ID,sonra:()=>fullKapat()});return}fullFor=n||null;$('fH').textContent=T('fullT');$('fText').textContent=T('fullText').replace('{n}',freeLimit());$('fList').innerHTML=T('fullList').map(x=>`<li>${x}</li>`).join('');
  $('fBuy').textContent=T('fullBuy');$('fRestore').textContent=T('restore');$('fLater').textContent=T('notNow');$('fMsg').textContent='';$('fPrice').textContent='';showHud(false);show('fullp');loadPrice()}
 async function loadPrice(){const Pp=IAP();if(!Pp)return;try{const r=await Pp.getProducts({productIdentifiers:[PRODUCT],productType:'inapp'});const pr=r&&r.products&&r.products[0];if(pr)$('fPrice').textContent=pr.priceString||''}catch(e){}}
 async function buyFull(){const Pp=IAP();if(!Pp){$('fMsg').textContent=T('noStore');return false}
@@ -1953,10 +1955,10 @@ async function buyFull(){const Pp=IAP();if(!Pp){$('fMsg').textContent=T('noStore
 async function restorePurchases(loud){const Pp=IAP();if(!Pp){if(loud)toast(T('noStore'));return}
  try{try{await Pp.restorePurchases()}catch(e){}const r=await Pp.getPurchases({productType:'inapp'});const ok=(r&&r.purchases||[]).some(p=>p.productIdentifier===PRODUCT&&(p.purchaseState===undefined||p.purchaseState==='PURCHASED'||p.purchaseState==='1'));
   if(ok)grantFull();else if(loud)toast(T('noPurchase'))}catch(e){if(loud)toast(T('noPurchase'))}}
-function grantFull(){if(!SAVE.full){SAVE.full=1;save();toast(T('fullOk'),'#8ff0a4',2.2);blip(523,1046,.4)}drawFullChip();if($('fullp').classList.contains('on')){if(fullFor)startGame('career',fullFor);else toMenu()}}
+function grantFull(){if(!SAVE.full){SAVE.full=1;save();toast(T('fullOk'),'#8ff0a4',2.2);blip(523,1046,.4)}drawFullChip();if($('fullp').classList.contains('on')){if(fullFor)startGame('career',fullFor);else fullKapat()}}
 function drawFullChip(){const s=PAID()&&!WEBKILIT()&&!SAVE.full;$('bFull').hidden=!s;$('bFull').innerHTML='&#x2605;&#xFE0E; '+T('fullT');const r=$('setFullRow');if(r)r.hidden=!s}
-$('fBuy').onclick=()=>buyFull();$('fRestore').onclick=()=>restorePurchases(true);$('fLater').onclick=()=>toMenu();$('bFull').onclick=()=>openFull(null);
-$('setBuy').onclick=()=>openFull(null);$('setRestore').onclick=()=>restorePurchases(true);
+$('fBuy').onclick=()=>buyFull();$('fRestore').onclick=()=>restorePurchases(true);$('fLater').onclick=()=>fullKapat();$('bFull').onclick=()=>openFull(null);
+$('setBuy').onclick=()=>openFull(null,'setp');$('setRestore').onclick=()=>restorePurchases(true);
 setTimeout(()=>{if(!SAVE.full&&IAP())restorePurchases(false)},2500);
 
 // ================= REHBER, AYARLAR, PUAN, PAYLAŞ, GÖRÜŞ =================
@@ -2003,9 +2005,8 @@ $('setErase').onclick=()=>{if(eraseArm){eraseArm=0;eraseData();return}eraseArm=1
 let backTo='menu',helpTo='menu';
 /* Geri (Esc, P, kolda B, Android geri): açık paneli ✕ gibi bir adım kapatır; kaydedilmemiş ayar varsa ✕ gibi sorar. Üstte soru ya da başka pencere varsa o kapanır
    (pencereler Escape'i kendisi dinler; dis: tuş klavyeden gelmediyse Escape biz göndeririz). Panel yoksa false döner */
-function panelGeri(dis){if(SILME.vazgec())return true;const k=$('help').classList.contains('on')?'hClose':$('setp').classList.contains('on')?'sClose':'';if(!k)return false;
- const b=$(k),r=b.getBoundingClientRect(),u=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
- if(b.contains(u))b.click();else if(dis)(document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true,cancelable:true}));return true}
+function panelGeri(dis){if(SILME.vazgec())return true;const k={help:'hClose',setp:'sClose',fullp:'fLater'},p=Object.keys(k).find(x=>$(x).classList.contains('on'));if(!p)return false;
+ if($(p).contains(document.elementFromPoint(innerWidth/2,innerHeight/2)))$(k[p]).click();else if(dis)(document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true,cancelable:true}));return true}
 function openSettings(from){backTo=from||'menu';fillSettings();show('setp')}
 function fillSettings(){$('sH').textContent=T('settings');$('sLangL').textContent=T('language');$('sSndL').textContent=T('sound');$('sSnd').textContent=SAVE.muted?T('off'):T('on');fmSet();
  $('sHelpL').textContent=T('help');$('sHelp').textContent=T('open');$('sRateL').textContent=T('rateL');$('setRate').textContent=T('rate');$('sFeedL').textContent=T('feedL');$('setFeed').textContent=T('feed');
@@ -2096,7 +2097,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/bolgeler.js?v=5"></script>
 <script src="js/genis.js?v=5"></script>
 <script src="js/araclar.js?v=10"></script>
-<script src="js/firma.js"></script><script src="js/garaj.js?v=2"></script>
+<script src="js/firma.js?v=2"></script><script src="js/garaj.js?v=2"></script>
 <script src="js/etut.js?v=4"></script>
 <script src="js/santiye.js?v=4"></script>
 <script src="js/saha.js"></script>
@@ -2125,7 +2126,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/tema.js?v=3"></script>
 <script src="js/dis-muzik.js?v=2"></script>
 <script src="js/his.js?v=5"></script>
-<script src="js/gorsel.js?v=3"></script><script src="js/telsiz.js?v=2"></script><script src="js/camyagmur.js?v=1"></script><script src="js/gece.js?v=1"></script><script src="js/ses-ek.js?v=1"></script><script src="js/ses-tir.js?v=3"></script><script src="js/ufuk.js?v=1"></script><script src="js/yesil.js?v=1"></script><script src="js/bulut.js?v=1"></script><script src="js/kanatuc.js?v=1"></script>
+<script src="js/gorsel.js?v=3"></script><script src="js/telsiz.js?v=3"></script><script src="js/camyagmur.js?v=1"></script><script src="js/gece.js?v=1"></script><script src="js/ses-ek.js?v=1"></script><script src="js/ses-tir.js?v=3"></script><script src="js/ufuk.js?v=1"></script><script src="js/yesil.js?v=1"></script><script src="js/bulut.js?v=1"></script><script src="js/kanatuc.js?v=1"></script>
 <script src="js/otomobil.js?v=7"></script><script src="js/direk.js?v=3"></script>
 <script src="js/firkete.js?v=2"></script>
 <script src="js/kar-koridoru.js?v=1"></script>

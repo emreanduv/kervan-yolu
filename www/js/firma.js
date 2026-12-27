@@ -83,7 +83,7 @@ function finale(){const p=F().proje;if(!p)return;show(null);showHud(false);phase
  const end=()=>{ov.remove();window.camTarget=FCT;toMenu()};ov.onclick=end;setTimeout(()=>{if(document.body.contains(ov))end()},14000)}
 
 // ---------- menü: Firma sekmesi ----------
-const tabs=document.querySelector('#menu .tabs');const tf=document.createElement('div');tf.className='tab';tf.dataset.tab='firma';tf.id='tFirma';tabs.appendChild(tf);
+const tabs=document.querySelector('#menu .tabs');const tf=document.createElement('div');tf.className='tab';tf.dataset.tab='firma';tf.id='tFirma';tf.setAttribute('role','button');tf.tabIndex=0;tabs.appendChild(tf);
 tf.addEventListener('click',()=>{SAVE.tab='firma';save();renderMenu()});
 let SUB='ekip';
 const _rm=renderMenu;
