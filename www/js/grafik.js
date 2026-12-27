@@ -30,6 +30,7 @@ function yaz(){const r=document.getElementById('rowGrafik');if(!r)return;documen
 if(GA)GA.kur({dil:()=>(typeof L!=='undefined'&&L==='en')?'en':'tr',kendiliginden:false});
 addEventListener('mranduv-grafik',()=>{try{uygula()}catch(e){}yaz()});   // elle seçim ya da Otomatik'in takılınca inmesi
 const _t=setInterval(()=>{if(document.querySelector('#setp .pbody')&&typeof SAVE!=='undefined'){clearInterval(_t);tasi();satir();uygula()}},300);
+/* dil değişip Ayarlar yeniden dolunca düğme yazıları da hemen o dile geçer */const _fsD=fillSettings;fillSettings=function(){_fsD.apply(this,arguments);yaz()};
 addEventListener('click',()=>setTimeout(yaz,0),true);
 window.GRAFIK={uygula,seviye};
 })();
