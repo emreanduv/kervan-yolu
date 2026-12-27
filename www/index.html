@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head><script>/* kayıtlı dil öbür betiklerden önce sayfaya yazılır (değişince pickLang yazar) */try{if(JSON.parse(localStorage.getItem('kervanyolu_v1')).lang==='en')document.documentElement.lang='en'}catch(e){}</script><script src="ses-kurtarici.js?v=6"></script><script src="ses-ayar.js"></script><script src="grafik-ayar.js"></script><script>/* Ses efektleri kapalı mı (Ayarlar › Ses ya da Ses efektleri; G150). Müzik Mr. Anduv! FM, konuşma telsizdir. */window.EFK=function(){try{return !!SAVE.muted||!!(window.SesAyar&&!SesAyar.efekt())}catch(e){return false}};</script><script src="web-kilit.js"></script><script src="titresim.js"></script><script src="oyun-kolu.js?v=3"></script><script src="muzik/mranduv-fm.js?v=4"></script>
-<meta charset="utf-8"><script src="esitle.js?v=2"></script>
+<meta charset="utf-8"><script src="js/tam-hak.js?v=1"></script><script src="esitle.js?v=2"></script>
 <script>/* Kayıt eşitleme penceresi (G84): oyunun dili ve ilerleme satırı. Açılamayan kayıt en düşük sayılır, öne seçilmez. */
 window.ESITLE_DIL=()=>JSON.parse(localStorage.getItem('kervanyolu_v1')).lang;
 window.ESITLE_OZET=(k,d)=>{const e=d==='en';let s;try{s=JSON.parse(k['kervanyolu_v1'])}catch(h){}if(!s||typeof s!=='object')return{metin:k['kervanyolu_v1']?(e?'Unreadable save':'Açılamayan kayıt'):'',puan:-1};
@@ -282,7 +282,7 @@ const SKEY='kervanyolu_v1';
 function freshSave(){return{lang:null,money:0,km:0,best:0,done:{},full:0,tips:{},rateAsks:0,rated:0,muted:false,tab:'free',tod:'aksam',reg:'marmara'}}
 let SAVE=freshSave();try{let ham=localStorage.getItem(SKEY);/* eski kayıtlardaki şirket adları yeni (daha bariz bozulmuş) adlara çevrilir */if(ham){const ESK={'SIMENZ GAMAZA':'MENSİ GASAMA','JE VERNAVA':'NOVAREJ','NURDAKS':'DONREKS','EMERKAN':'EMERKAN','KESXAS':'TASVEK','GALDWIND':'VINDGOL','Borasan EnBaW':'Sanbor Enerji','Sinerjika':'Jisanerya','Enarjisa':'Jisanerya','Akfan Enerji':'Fenak Enerji','Alemdar Enerji':'Darlem Enerji','Zarlu Enerji':'Lurzo Enerji','Kalyan Enerji':'Yonkal Enerji','Bilgen Enerji':'Ginbil Enerji','Eksin Enerji':'Simek Enerji','İçdeş Enerji':'Daşiç Enerji','Sanka Enerji':'Konsa Enerji','Göriş Enerji':'Rişgü Enerji','Fena Enerji':'Nafi Enerji','Ordan Enerji':'Danor Enerji','Esengöç Enerji':'Göçesen Enerji'};for(const k in ESK)ham=ham.split(k).join(ESK[k])}const s=JSON.parse(ham);if(s)SAVE=Object.assign(freshSave(),s)}catch(e){}
 /* önizleme: ?bolge=hatay ile serbest sürüş o bölgede açılır */try{const q=new URLSearchParams(location.search).get("bolge");if(q&&/^[a-z]+$/.test(q))SAVE.reg=q}catch(e){}
-function save(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE))}catch(e){}}
+function save(){if(SAVE.full)TAMHAK.koy();else if(TAMHAK.var())SAVE.full=1;try{localStorage.setItem(SKEY,JSON.stringify(SAVE))}catch(e){}}
 
 // ================= YARDIMCILAR =================
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,x)=>a+(b-a)*x;
@@ -1973,6 +1973,10 @@ async function restorePurchases(loud){const Pp=IAP();if(!Pp){if(loud)toast(T('no
  try{try{await Pp.restorePurchases()}catch(e){}const r=await Pp.getPurchases({productType:'inapp'});const ok=(r&&r.purchases||[]).some(p=>p.productIdentifier===PRODUCT&&(p.purchaseState===undefined||p.purchaseState==='PURCHASED'||p.purchaseState==='1'));
   if(ok)grantFull();else if(loud)toast(T('noPurchase'))}catch(e){if(loud)toast(T('noPurchase'))}}
 function grantFull(){if(!SAVE.full){SAVE.full=1;save();toast(T('fullOk'),'#8ff0a4',2.2);blip(523,1046,.4)}drawFullChip();if($('fullp').classList.contains('on')){if(fullFor)startGame('career',fullFor);else fullKapat()}}
+/* hak iCloud'dan ya da öteki kayıttan geldi (js/tam-hak.js): yeniden açmadan açılır; soru kapanınca kayda da işlenir ki eski sürümlü cihaz da görsün */
+TAMHAK.geldi=()=>{SAVE.full=1;drawFullChip();if($('fullp').classList.contains('on')){if(fullFor)startGame('career',fullFor);else fullKapat()}};
+if(TAMHAK.var())SAVE.full=1;
+addEventListener('mranduv-esitle-soru',e=>{if(!e.detail.acik)setTimeout(()=>{if(SAVE.full&&!SILME.kilitli())save()},1200)});
 function drawFullChip(){const s=PAID()&&!WEBKILIT()&&!SAVE.full;$('bFull').hidden=!s;$('bFull').innerHTML='&#x2605;&#xFE0E; '+T('fullT');const r=$('setFullRow');if(r)r.hidden=!s}
 $('fBuy').onclick=()=>buyFull();$('fRestore').onclick=()=>restorePurchases(true);$('fLater').onclick=()=>fullKapat();$('bFull').onclick=()=>openFull(null);
 $('setBuy').onclick=()=>openFull(null,'setp');$('setRestore').onclick=()=>restorePurchases(true);
