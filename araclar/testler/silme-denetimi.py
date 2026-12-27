@@ -26,7 +26,7 @@ def ac(ctx,ilk=None,once=''):
  if ilk is not None:
   pg.goto(f'http://127.0.0.1:{port}/bos.html');pg.evaluate("o=>{for(const k in o.y)localStorage.setItem(k,o.y[k]);if(o.b)sessionStorage.setItem('_bulut',JSON.stringify(o.b))}",ilk)
  if once:pg.add_init_script(once)
- pg.goto(f'http://127.0.0.1:{port}/index.html',wait_until='domcontentloaded');pg.wait_for_function("window.AYAR_EKRANI&&document.readyState==='complete'");return pg
+ pg.goto(f'http://127.0.0.1:{port}/index.html',wait_until='domcontentloaded');pg.wait_for_function("window.AYAR_EKRANI&&document.readyState==='complete'&&document.getElementById('rowTema')&&document.getElementById('rowKisa')");return pg
 def kayit(pg):return json.loads(pg.evaluate("localStorage.getItem('kervanyolu_v1')") or 'null') or {}
 SIL="#ayarKok [data-ay-e].kirmizi";GOR="()=>/Emin misin/.test(document.getElementById('ayarKok').innerText)"
 def yeniden(pg,is_,ms=60000):

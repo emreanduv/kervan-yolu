@@ -584,6 +584,11 @@ function drawSiteSign(inv,oem){const w=world.siteSign;if(!w)return;const g=w.c.g
  g.fillStyle='#f2b632';g.fillRect(0,360,1024,152);g.fillStyle='#1d1a16';g.font='700 44px "Barlow Condensed",sans-serif';g.fillText(L==='tr'?'Baret, yelek ve iş ayakkabısı zorunludur':'Hard hat, vest and safety boots required',512,420);g.font='600 36px "Barlow Condensed",sans-serif';g.fillText(L==='tr'?'Sahada en çok 20 km/sa · Önce iş güvenliği':'Max 20 km/h on site · Safety first',512,478);w.tx.needsUpdate=true}
 // bölge değişince dünya baştan kurulur (araçlar, parçacıklar ve ışık kalır)
 let WOBJ=[];
+/* Bölge değişince eski bölgenin ekran kartında kalan dokuları ve geometrileri bırakılır (27 Aralık 2026: her değişimde 30–70 doku birikiyordu).
+   Sahneye bakılır: değişimden önce kullanılıp sonra hiçbir nesnede kalmayan bırakılır; paylaşılan (asfalt, zemin, araç) kalır. Sonradan yine kullanılırsa three.js kendisi yeniden yükler. */
+function gpuKaynak(){const K=new Set(),ek=t=>{if(t&&t.isTexture)K.add(t)};scene.traverse(o=>{if(o.geometry)K.add(o.geometry);if(o.isInstancedMesh)K.add(o);
+ for(const m of[].concat(o.material||[],o.customDepthMaterial||[])){for(const k in m)ek(m[k]);if(m.uniforms)for(const k in m.uniforms)ek(m.uniforms[k]&&m.uniforms[k].value)}});return K}
+function bolgeKur(r){const eski=gpuKaynak();buildRegion(r);const yeni=gpuKaynak();for(const k of eski)if(!yeni.has(k))k.dispose()}
 function buildRegion(r){if(WOBJ.length){for(const o of WOBJ){scene.remove(o);o.traverse&&o.traverse(m=>{if(m.geometry)m.geometry.dispose()})}}
  OBS.length=0;HOBS.length=0;VZ=null;CZ=null;world.snow=null;world.socks=[];world.turbines=[];world.rotors=[];world.lights=[];world.boards=[];world.clouds=[];world.flag=null;
  REG=r;RPTS=REGIONS[r].rp;seed=1923;const before=new Set(scene.children);buildWorld();WOBJ=scene.children.filter(o=>!before.has(o));BUILT_REG=r;signBacks(WOBJ)}
@@ -1497,6 +1502,10 @@ function resetGame(m,n){katiSifirla();katiSifirla2();if(trailer){trailer.ext=0;t
  truck.chains.forEach(c=>c.visible=false);camYaw=0;placeVehicles(0);snapCam();state='play';hudLabels();
 }
 function setObj(s){$('obj').innerHTML=s}
+/* Görev çubuğu ya da uyarı uzayıp mini haritanın üstüne iniyorsa harita onun altına kayar (dik telefon; 27 Aralık 2026) */
+function miniYer(){const m=$('mini');if(!m)return;const e=$('toast'),o=$('obj');m.style.top='';const r=m.getBoundingClientRect();if(!r.width)return;let alt=0;
+ for(const x of[o,e]){if(!x||x===e&&!(+x.style.opacity>0))continue;const q=x.getBoundingClientRect();if(q.width&&q.left<r.right&&q.right>r.left&&q.bottom>r.top-4&&q.top<r.top)alt=Math.max(alt,q.bottom)}if(alt)m.style.top=alt+6+'px'}
+if(window.ResizeObserver)new ResizeObserver(miniYer).observe($('obj'));addEventListener('resize',miniYer);
 /* Uyarı yeri (Emre, 1.1.8: uyarılar ekranın ortasında yolu kapatıyordu): görev çubuğunun altında; mini harita ile hız panelinin arasında yer
    varsa (yan ekran) oraya, yoksa (dik ekran) iki panelin altına. Yazı en çok iki satır: sığmazsa yazı boyu 20 px'ten 14 px'e kadar küçülür. */
 function toastYer(e){e=e||$('toast');const vw=innerWidth,R=(id)=>{const x=$(id);if(!x)return null;const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(x).display!=='none'&&getComputedStyle(x).visibility!=='hidden'?r:null};
@@ -1506,7 +1515,7 @@ function toastYer(e){e=e||$('toast');const vw=innerWidth,R=(id)=>{const x=$(id);
  /* rehber kartı aynı yere düşerse uyarı süresince kartı bekletir (üst üste binmez; uyarı geçince kart geri gelir) */{const c=$('coach');if(c){c.style.visibility='';const co=R('coach');if(co&&co.left<left+w&&co.right>left&&co.bottom>top&&co.top<top+50)c.style.visibility='hidden'}}
  /* kart: yazıyı sarar, bölgenin ortasında; üst kenar uyarının renginde */e.style.top=top+'px';e.style.left=(left+w/2)+'px';e.style.width='max-content';e.style.maxWidth=w+'px';let f=20;e.style.fontSize=f+'px';if(ustte){e.style.width=w+'px';e.style.minHeight=ob.height+'px';e.style.display='flex';e.style.alignItems='center';e.style.justifyContent='center'}else{e.style.minHeight='';e.style.display=''}const sat=ustte?3:2;while(f>(ustte?13:14)&&e.scrollHeight>f*1.12*sat+15){f--;e.style.fontSize=f+'px'}}
 window.toastYer=toastYer;addEventListener('resize',()=>{const e=$('toast');if(e&&+e.style.opacity>0)toastYer(e)});
-function toast(s,col='#fff',dur=1.6){if(window.MrAnduvFM){MrAnduvFM.kis(true);clearTimeout(toast._d);toast._d=setTimeout(()=>MrAnduvFM.kis(false),dur*1000+300)}const e=$('toast');e.textContent=s;e.style.color=col;toastYer(e);e.style.opacity=1;clearTimeout(toast._t);toast._t=setTimeout(()=>{e.style.opacity=0;const c=$('coach');if(c)c.style.visibility='';const o=$('obj');if(o)o.style.visibility=''},dur*1000)}
+function toast(s,col='#fff',dur=1.6){if(window.MrAnduvFM){MrAnduvFM.kis(true);clearTimeout(toast._d);toast._d=setTimeout(()=>MrAnduvFM.kis(false),dur*1000+300)}const e=$('toast');e.textContent=s;e.style.color=col;toastYer(e);e.style.opacity=1;miniYer();clearTimeout(toast._t);toast._t=setTimeout(()=>{e.style.opacity=0;const c=$('coach');if(c)c.style.visibility='';const o=$('obj');if(o)o.style.visibility='';miniYer()},dur*1000)}
 
 // ---- fizik
 function vehStep(v,dt,inp,load){const p=v.p;let acc=0;const af=load||1;
@@ -1898,7 +1907,7 @@ function pickLang(l){L=l;SAVE.lang=l;save();document.documentElement.lang=l}
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{pickLang(b.dataset.lang);initAudio();state='menu';renderMenu();show('menu');window.MrAnduvFM&&MrAnduvFM.acilis()}));
 let built=false;
 function startGame(m,n){$('loadTxt').textContent=T('loading');$('load').classList.add('on');show(null);
- setTimeout(()=>{const want=m==='career'?sefer(n).reg:(REGIONS[SAVE.reg]?SAVE.reg:'marmara');if(!built){buildRegion(want);initParticles();setupVehicles();built=true}else if(BUILT_REG!==want)buildRegion(want);resetGame(m,n);$('load').classList.remove('on');showHud(true);hudLabels();window.MrAnduvFM&&MrAnduvFM.oyunBasladi()},60)}
+ setTimeout(()=>{const want=m==='career'?sefer(n).reg:(REGIONS[SAVE.reg]?SAVE.reg:'marmara');if(!built){bolgeKur(want);initParticles();setupVehicles();built=true}else if(BUILT_REG!==want)bolgeKur(want);resetGame(m,n);$('load').classList.remove('on');showHud(true);hudLabels();window.MrAnduvFM&&MrAnduvFM.oyunBasladi()},60)}
 $('goBtn').onclick=()=>{if(SAVE.tab==='free'){startGame('free')}else{const n=nextSefer();if(needFull(n)){openFull(n);return}startGame('career',n)}};
 function toMenu(){window.MrAnduvFM&&(MrAnduvFM.oyunBitti(),MrAnduvFM.acilis());phase='menu';state='menu';showHud(false);if(arrow)arrow.visible=false;renderMenu();show('menu')}
 const _fray=new THREE.Raycaster();const FOTO={on:false,y:0,p:.28,d:26,c:new THREE.Vector3(),last:null,blob:null};
@@ -2053,7 +2062,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   if(phase==='drive'&&truck.v.off&&Math.abs(truck.v.speed)>3&&Math.random()<.7){if(trailer.g.visible)_v.set(0,.6,13).applyMatrix4(trailer.g.matrixWorld);else{truck.g.updateMatrixWorld();_v.set(0,.4,1.2).applyMatrix4(truck.g.matrixWorld)}emit(_v.x+(Math.random()-.5)*2,_v.y,_v.z,(Math.random()-.5),1,(Math.random()-.5),1.6,1.6,'#b99b72',.45)}
   coachTick(dt)}
  if(G&&(run||phase==='drone')&&phase!=='tahliye')placeVehicles(run?dt:0);else if(G&&phase==='tahliye')placeVehicles(0);
- for(const r of world.rotors)r.r.rotation.z+=dt*r.s;
+ if(state!=='paused')for(const r of world.rotors)r.r.rotation.z+=dt*r.s;
  const blink=Math.sin(now*.004)>.6;for(const l of world.lights)l.visible=blink;
  if(pickRing&&pickRing.visible){const s2=1+Math.sin(now*.005)*.05;pickRing.scale.set(s2,s2,1);pickBeam.userData.nab=1+Math.sin(now*.004)*.35}
  if(ring&&ring.visible){const s=1+Math.sin(now*.004)*.04;ring.scale.set(s,s,1);ringBeam.userData.nab=1+Math.sin(now*.003)*.35}
@@ -2092,7 +2101,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/araclar.js?v=10"></script>
 <script src="js/firma.js"></script><script src="js/garaj.js?v=2"></script>
 <script src="js/etut.js?v=4"></script>
-<script src="js/santiye.js?v=4"></script>
+<script src="js/santiye.js?v=5"></script>
 <script src="js/saha.js"></script>
 <script src="js/cep.js"></script>
 <script src="js/bina-model.js?v=4"></script>
@@ -2107,7 +2116,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/kenar.js?v=4"></script><script src="js/supurme.js?v=3"></script><script src="js/uzun-dorse.js?v=2"></script>
 <script src="js/korkuluk.js?v=4"></script><script src="js/sis.js?v=1"></script><script src="js/yolkenari.js?v=4"></script>
 <script src="js/grafik.js"></script>
-<script src="js/direksiyon.js?v=3"></script>
+<script src="js/direksiyon.js?v=4"></script>
 <script src="js/bogaz.js?v=1"></script>
 <script src="js/gemi.js"></script>
 <script src="js/tir.js"></script>
@@ -2120,7 +2129,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/dis-muzik.js?v=2"></script>
 <script src="js/his.js?v=4"></script>
 <script src="js/gorsel.js?v=3"></script><script src="js/telsiz.js?v=2"></script><script src="js/camyagmur.js?v=1"></script><script src="js/gece.js?v=1"></script><script src="js/ses-ek.js?v=1"></script><script src="js/ses-tir.js?v=3"></script><script src="js/ufuk.js?v=1"></script><script src="js/yesil.js?v=1"></script><script src="js/bulut.js?v=1"></script><script src="js/kanatuc.js?v=1"></script>
-<script src="js/otomobil.js?v=7"></script><script src="js/direk.js?v=3"></script>
+<script src="js/otomobil.js?v=7"></script><script src="js/direk.js?v=4"></script>
 <script src="js/firkete.js?v=2"></script>
 <script src="js/kar-koridoru.js?v=1"></script>
 <script src="js/yogun-sis.js?v=1"></script>
@@ -2132,6 +2141,6 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/ortam.js?v=2"></script>
 <script src="vitrin.js"></script>
 <script>if (window.Vitrin) /* Vitrin (P06): Diğer oyunlarımız */ Vitrin.kur({ urun: 'kervanyolu', dil: () => { try { return SAVE.lang === 'en' ? 'en' : 'tr'; } catch (e) { return 'tr'; } }, ayarSatiri: '#sShare', renk: { zemin: '#16201b', yazi: '#e8efe6', vurgu: '#f2b632' } });</script>
-<script src="yazi-boyutu.js"></script><script>if(window.YaziBoyutu)YaziBoyutu.kur({hazir:true});</script><script src="ayarlar.js"></script><script src="js/ayar-ekrani.js?v=3"></script>
+<script src="yazi-boyutu.js"></script><script>if(window.YaziBoyutu)YaziBoyutu.kur({hazir:true});</script><script src="ayarlar.js"></script><script src="js/ayar-ekrani.js?v=4"></script>
 </body>
 </html>
