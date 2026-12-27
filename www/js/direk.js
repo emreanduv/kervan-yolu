@@ -25,7 +25,8 @@ function sikisma(v,yol){
 /* hareketi kesen yalnız yakındaki ince direk mi */function direkten(v,nx,nz){const D=OBS.filter(o=>!o.serbest&&o.c&&o.r>0&&o.r<=INCE&&(o.x-v.x)**2+(o.z-v.z)**2<400);if(!D.length)return false;for(const o of D)o.serbest=true;try{return!_en(v,nx,nz)}finally{for(const o of D)o.serbest=false}}
 const _en=engel;window.engel=engel=function(v,nx,nz){if(v!==truck.v)return _en(v,nx,nz);geriAl(v);const kapali=()=>_en(v,nx,nz)||direkte(v,nx,nz);if(!kapali())return false;
  const yol=-(Math.sin(v.h)*(nx-v.x)+Math.cos(v.h)*(nz-v.z));if(sikisma(v,yol))return kapali();
- /* geri çıkış da kapalıysa ne yapacağını söyle (ileri çoğunlukla açıktır; o da kapalıysa ikisi denenince direk bırakılır) */if(yol<0&&G&&!(G.warnT>0)&&direkten(v,nx,nz)){toast(L==='tr'?'Direğe değiyorsun. Önce ileri git, olmazsa yine geri bas.':'You are touching a post. Go forward; if you cannot, press reverse again.','#ffe08a',2.6);G.warnT=2.6}
+ /* geri çıkış da kapalıysa ne yapacağını söyle (ileri çoğunlukla açıktır; o da kapalıysa ikisi denenince direk bırakılır) */if(G&&!(G.warnT>0)&&direkten(v,nx,nz)){toast(yol<0?(L==='tr'?'Direğe değiyorsun. Önce ileri git, olmazsa yine geri bas.':'You are touching a post. Go forward; if you cannot, press reverse again.')
+  /* ileride: şerit yardımı aynı direğe yeniden sürüyordu, oyuncu yalnız "Çarpışma" görüyordu (PR #80 denetimi, 27 Aralık 2026) */:(L==='tr'?'Direğe çarptın. Geri git, sonra elle dön.':'You hit a post. Reverse, then steer around it by hand.'),'#ffe08a',2.6);G.warnT=2.6}
  return true};
 window.DIREK={direkte};
 })();
