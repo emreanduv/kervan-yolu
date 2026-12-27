@@ -88,6 +88,7 @@ function satir(){const pb=document.querySelector('#setp .pbody');if(!pb||documen
  r.querySelectorAll('[data-kb]').forEach(b=>b.addEventListener('click',()=>{kisaMi();SAVE.seferBoy=b.dataset.kb;save();yaz()}));yaz()}
 function yaz(){const r=document.getElementById('rowKisa');if(!r)return;kisaMi();document.getElementById('sKisaL').textContent=M().satir;r.querySelectorAll('[data-kb]').forEach(b=>{b.textContent=M()[b.dataset.kb];b.classList.toggle('gold',SAVE.seferBoy===b.dataset.kb)})}
 const _t=setInterval(()=>{if(document.querySelector('#setp .pbody')&&typeof SAVE!=='undefined'){clearInterval(_t);satir()}},300);
+/* dil değişip Ayarlar yeniden dolunca düğme yazıları da hemen o dile geçer */const _fsD=fillSettings;fillSettings=function(){_fsD.apply(this,arguments);yaz()};
 addEventListener('click',()=>setTimeout(yaz,0),true);
 window.KISA={pencere,kisaMi,ac,gec};
 })();

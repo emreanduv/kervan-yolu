@@ -8,12 +8,12 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(android.os.Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        // Geri tuşu: "Verilerimi sil" sorusu açıksa yalnız onu kapatır (js/silme.js SILME.vazgec), değilse eskisi gibi
+        // Geri tuşu: açık panel (Ayarlar, Nasıl Oynanır) ya da soru varsa yalnız bir adım geri gider (index.html panelGeri), yoksa eskisi gibi
         getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
                 if (getBridge() == null || getBridge().getWebView() == null) { olagan(); return; }
-                getBridge().getWebView().evaluateJavascript("!!(window.SILME&&SILME.vazgec())", v -> { if (!"true".equals(v)) olagan(); });
+                getBridge().getWebView().evaluateJavascript("typeof panelGeri==='function'&&panelGeri(1)", v -> { if (!"true".equals(v)) olagan(); });
             }
             private void olagan() {
                 setEnabled(false);
