@@ -1,4 +1,4 @@
-/* oyun-kolu.js v1.3 — Mr. Anduv! ortak oyun kolu çekirdeği (G111, 29 Kasım 2026).
+/* oyun-kolu.js v1.3.1 — Mr. Anduv! ortak oyun kolu çekirdeği (G111, 29 Kasım 2026).
    Kaynak: emreanduv/kervan-yolu www/oyun-kolu.js; bütün ürünlere BİREBİR kopyalanır.
    Neden: Steam (Steam Deck), masaüstü, Quest ve Bluetooth kollu telefonlarda oyun kolu şart.
    Nasıl: Gamepad API'den okunan kol, oyunun ZATEN bildiği klavye tuşlarına çevrilir (keydown/keyup, e.code).
@@ -152,9 +152,10 @@
     return null;
   }
   /* v1.3: oynanan kol koptuysa (pil bitti, uyudu, çekildi) kısa yazı çıkar, oyundaysa mola açılır; menüde yalnız yazı.
-     Son girdi klavye, fare ya da dokunmaysa oyuncu kolla oynamıyordur: hiçbir şey olmaz. Kol dönünce oyun kendiliğinden sürmez. */
+     Son girdi klavye, fare ya da dokunmaysa oyuncu kolla oynamıyordur: hiçbir şey olmaz. Kol dönünce oyun kendiliğinden sürmez.
+     v1.3.1: eşitleme sorusu (esitle.js, #esitle-soru) açıkken kolu o okur, çekirdeğe kol yok görünür: kopma sayılmaz. */
   function koptu() {
-    hepsiniBirak(); onceki = {}; ilkKare = true; if (!kullandi) return; kullandi = false;
+    hepsiniBirak(); onceki = {}; ilkKare = true; if (!kullandi || document.getElementById('esitle-soru')) return; kullandi = false;
     var oyunda = false; try { oyunda = O.menu ? !O.menu() : !!O.koptu; } catch (e) {}
     if (oyunda) kopukMola = true;
     if (O.koptu) { try { O.koptu(); } catch (e) {} }
