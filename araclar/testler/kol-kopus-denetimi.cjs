@@ -1,7 +1,7 @@
-// Oynarken oyun kolu koparsa mola açılıyor mu (oyun-kolu.js v1.3). Taklit kol; gerçek kolla deneme değildir. Bir tarayıcı.
-// Kullanım: node araclar/testler/kol-kopus-denetimi.cjs   (KOLU=başka oyun-kolu.js: bozma denemesi; KARE=görüntü klasörü)
+// Oynarken oyun kolu koparsa mola açılıyor mu (oyun-kolu.js v1.3); Kervan'da Start molayı açıp kapatıyor mu. Taklit kol; gerçek kolla deneme değildir. Bir tarayıcı.
+// Kullanım: node araclar/testler/kol-kopus-denetimi.cjs   (KOLU=başka oyun-kolu.js, SAYFA=başka index.html: bozma denemesi; KARE=görüntü klasörü)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const WWW = path.join(__dirname, '..', '..', 'www'), KOLU = process.env.KOLU || path.join(WWW, 'oyun-kolu.js'), D = { a: 0, yuk: 12, asa: 13, sol: 14, sag: 15 };
+const WWW = path.join(__dirname, '..', '..', 'www'), KOLU = process.env.KOLU || path.join(WWW, 'oyun-kolu.js'), D = { a: 0, b: 1, start: 9, yuk: 12, asa: 13, sol: 14, sag: 15 };
 const TUR = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml' };
 let hata = 0; const h = (ok, m) => { console.log((ok ? 'tamam  ' : 'HATA   ') + m); if (!ok) hata++; };
 const YAZI = { tr: 'Oyun kolunun bağlantısı koptu', en: 'Controller disconnected' };
@@ -12,7 +12,7 @@ const NORMAL = "{menu:()=>durum!=='oyun'}";
   const yol = '/opt/pw-browsers/chromium', b = await chromium.launch(fs.existsSync(yol) ? { executablePath: yol } : {});
   const ac = async (html, { dil = 'tr', boy = [844, 390], kol = 1 } = {}) => {
     const c = await b.newContext({ viewport: { width: boy[0], height: boy[1] }, locale: dil === 'tr' ? 'tr-TR' : 'en-GB', hasTouch: true }), s = await c.newPage(); s.setDefaultTimeout(60000); s.on('pageerror', (e) => h(false, 'sayfa hatası ' + e.message));
-    await c.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host !== 'localhost') return /^(data|blob):$/.test(u.protocol) ? r.continue() : r.abort(); if (html && u.pathname === '/index.html') return r.fulfill({ body: html, contentType: 'text/html' }); const f = u.pathname === '/oyun-kolu.js' ? KOLU : path.join(WWW, decodeURIComponent(u.pathname)); fs.existsSync(f) ? r.fulfill({ path: f, contentType: TUR[f.split('.').pop()] || 'application/octet-stream' }) : r.fulfill({ status: 404 }); });
+    await c.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host !== 'localhost') return /^(data|blob):$/.test(u.protocol) ? r.continue() : r.abort(); if (html && u.pathname === '/index.html') return r.fulfill({ body: html, contentType: 'text/html' }); const f = u.pathname === '/oyun-kolu.js' ? KOLU : u.pathname === '/index.html' && process.env.SAYFA ? process.env.SAYFA : path.join(WWW, decodeURIComponent(u.pathname)); fs.existsSync(f) ? r.fulfill({ path: f, contentType: TUR[f.split('.').pop()] || 'application/octet-stream' }) : r.fulfill({ status: 404 }); });
     await s.addInitScript(([dil, kol]) => { try { localStorage.setItem('mranduv.dil', dil); } catch (e) {} window.__k = (i) => ({ connected: true, id: 'deneme', index: i, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }); window.__l = Array.from({ length: kol }, (_, i) => __k(i)); navigator.getGamepads = () => __l; }, [dil, kol]);
     await s.goto('http://localhost/index.html'); await s.waitForTimeout(html ? 200 : 2500);
     s.kare = (n) => s.evaluate((n) => new Promise((ok) => { const f = (k) => k ? requestAnimationFrame(() => f(k - 1)) : ok(); f(n); }), n);
@@ -40,7 +40,20 @@ const NORMAL = "{menu:()=>durum!=='oyun'}";
     const y = await s.evaluate(() => { const e = document.getElementById('kol-koptu'); if (!e) return null; const r = e.getBoundingClientRect(), k = [...document.querySelectorAll('#pause button')].filter((x) => { const q = x.getBoundingClientRect(); return q.width && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top; }).map((x) => x.id); return { t: e.textContent, sigar: r.left >= 0 && r.right <= innerWidth && r.top >= 0, k }; });
     h(await s.durum() === 'paused' && await s.evaluate(() => $('pause').classList.contains('on') && !input.right && !input.gas), o + 'sürerken koptu, mola açıldı, tuşlar bırakıldı: ' + await s.durum()); h(!!y && y.t === YAZI[dil] && y.sigar && !y.k.length, `${o}yazı ekrana sığar, düğme örtmez: ${JSON.stringify(y)}`);
     if (process.env.KARE) await s.screenshot({ path: path.join(process.env.KARE, `kopus-${boy.join('x')}-${dil}.png`) });
-    await s.gel(); h(await s.durum() === 'paused', o + 'kol döndü, molada kaldı'); for (let i = 0; i < 12 && await s.evaluate(() => (document.querySelector(".kol-odak") || {}).id) !== "pRes"; i++) await s.bas(i < 8 ? "yuk" : "sol"); await s.bas("a"); h(await s.durum() === "play", o + "kolla Devam et: " + await s.durum()); await s.kapat();
+    await s.gel(); h(await s.durum() === 'paused', o + 'kol döndü, molada kaldı'); for (let i = 0; i < 12 && await s.evaluate(() => (document.querySelector(".kol-odak") || {}).id) !== "pRes"; i++) await s.bas(i < 8 ? "yuk" : "sol"); await s.bas("a"); h(await s.durum() === "play", o + "kolla Devam et: " + await s.durum()); 
+    // Start molayı açar ve kapatır; basılı tutulunca bir kez çalışır; A ve B oyuna taşmaz
+    const uzun = async (t) => { await s.tut(t, 1); await s.kare(25); const d = await s.durum(); await s.tut(t, 0); await s.kare(4); return d + '>' + await s.durum(); }, acik = (q) => s.evaluate((q) => !!document.querySelector(q), q);
+    let a = await uzun('start'), z = await uzun('start'); h(a === 'paused>paused' && z === 'play>play', `${o}basılı tutulan Start molayı bir kez açar (${a}), bir kez kapatır (${z})`);
+    h(await s.evaluate(() => !document.querySelector('.kol-odak') && document.activeElement === document.body), o + 'oyuna dönünce seçili düğme kalmaz');
+    await s.evaluate(() => { window.__t = []; addEventListener('keydown', (e) => { if (e._oyunKolu) __t.push(e.code); }, true); }); await s.bas('start'); await s.evaluate(() => { __t.length = 0; }); z = await uzun('b'); h(z === 'play>play' && !await s.evaluate(() => __t.length), `${o}B molayı kapatır, korna çalmaz (${z})`);
+    // ayarlar moladan açıldıysa Start sırayla geri gider: soruları geçmez, hiçbir şeyi kaydetmez ve silmez
+    await s.bas('start'); await s.evaluate(() => openSettings('pause')); await s.kare(3); z = await uzun('start'); h(z === 'paused>paused' && await acik('#pause.on'), `${o}ayarlarda Start molaya döner, oyuna geçmez (${z})`);
+    await s.evaluate(() => openSettings('pause')); await s.kare(3); const kayit = () => s.evaluate(() => JSON.stringify({ ...localStorage })), k0 = await kayit();
+    await s.evaluate(() => [...document.querySelectorAll('#ayarKok [data-ay-k]')].find((x) => x.getAttribute('aria-pressed') !== 'true' && !/pri|on|sec/.test(x.className) && x.getClientRects().length).click()); await s.kare(3); z = await uzun('start');
+    h(z === 'paused>paused' && await acik('.mra-ay-perde') && await acik('#setp.on'), `${o}kaydedilmemiş ayar varken Start soruyu sorar (${z})`); z = await uzun('start'); h(z === 'paused>paused' && await acik('.mra-ay-perde') && await kayit() === k0, `${o}soru açıkken Start soruyu geçmez, kaydetmez (${z})`);
+    await s.evaluate(() => document.querySelector('.mra-ay-perde [data-s="h"]').click()); await s.kare(3); await s.evaluate(() => { openSettings('pause'); document.querySelector('#ayarKok .sil-bas').click(); }); await s.kare(3); const sv = await acik('#ayarKok .sil-vazgec'); z = await uzun('start');
+    h(sv && z === 'paused>paused' && await acik('#setp.on') && !await acik('#ayarKok .sil-vazgec') && await kayit() === k0, `${o}silme sorusunda Start yalnız vazgeçer, silmez, oyuna geçmez (${z})`);
+    await s.kapat();
   }
   await b.close(); console.log('kol-kopus-denetimi hata=' + hata); process.exit(hata ? 1 : 0);
 })().catch((e) => { console.log('HATA   ' + e.message.split('\n')[0]); process.exit(1); });
