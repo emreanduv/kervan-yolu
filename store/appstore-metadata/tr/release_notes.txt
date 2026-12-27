@@ -1,7 +1,9 @@
-1.3.40:
-• Dokunmatikte yuvarlak direksiyon artık varsayılan; istersen Ayarlar'dan oklara dönersin.
+1.3.41:
+• Dokunmatikte yuvarlak direksiyon varsayılan; Ayarlar'dan oklara dönebilirsin.
 • Teslim süreleri hız sınırına uyan sürücüye yetiyor.
-• Virajda dorse yol kenarındaki dikme ve korkulukların içinden geçmiyor.
-• Ağaçlar daha doğal.
-• Yazılar açık ve koyu temada daha okunur; Ayarlar'a Yazı boyutu eklendi.
-• Serbest Sürüş'te havayı sen seçebilirsin: açık, yağmurlu, karlı ya da sisli.
+• Virajda dorse dikme ve korkulukların içinden geçmiyor.
+• Ağır yükte telsiz dar virajı her zaman önceden söylüyor.
+• Yazılar daha okunur; Ayarlar'da Yazı boyutu var.
+• Serbest Sürüş'te havayı sen seçersin.
+• Oyun kolu menülerde ve listelerde daha iyi çalışıyor.
+• Moladan açılan Ayarlar yine molaya döner; Verilerimi sil önce sorar.
