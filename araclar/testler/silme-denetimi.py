@@ -27,6 +27,8 @@ def ac(ctx,ilk=None,once=''):
   pg.goto(f'http://127.0.0.1:{port}/bos.html');pg.evaluate("o=>{for(const k in o.y)localStorage.setItem(k,o.y[k]);if(o.b)sessionStorage.setItem('_bulut',JSON.stringify(o.b))}",ilk)
  if once:pg.add_init_script(once)
  pg.goto(f'http://127.0.0.1:{port}/index.html',wait_until='domcontentloaded');pg.wait_for_function("window.AYAR_EKRANI&&document.readyState==='complete'&&document.getElementById('rowTema')&&document.getElementById('rowKisa')");return pg
+# silinmiş kayıt: para, yol ve sefer yok; Tam Sürüm ve dil durur (yalnız para bakılırsa yarım geri gelen kayıt kaçar)
+def temiz(k):return not k.get('money') and not k.get('km') and not k.get('done') and k.get('full')==1 and k.get('lang')=='tr'
 def kayit(pg):return json.loads(pg.evaluate("localStorage.getItem('kervanyolu_v1')") or 'null') or {}
 SIL="#ayarKok [data-ay-e].kirmizi";GOR="()=>/Emin misin/.test(document.getElementById('ayarKok').innerText)"
 def yeniden(pg,is_,ms=60000):
@@ -69,11 +71,14 @@ try:
   h=json.loads(r['ham'] or '{}');bak('S3 Tam Sürüm hiç kaybolmaz',r['ara']==0 and h.get('full')==1,r);bak('S4 silmeden sonra yazılmaz',h.get('money')==0 and r['yazi'] is None,r)
   bak('S4 sayfa yeniden açılır',yeniden(pg,lambda:None));pg.wait_for_timeout(1500)
   bak('S5 ikinci sekme yeniden açılır',iki.evaluate("!window._eski"));k=kayit(pg)
-  bak('S5 eski kayıt geri gelmez',k.get('money')==0 and not k.get('done') and k.get('full')==1 and k.get('lang')=='tr',k)
+  bak('S5 eski kayıt geri gelmez',temiz(k),k)
+  for ad,s in(('silen sekme',pg),('ikinci sekme',iki)):
+   k=s.evaluate('SAVE');bak('S5 '+ad+' temiz',temiz(k),k)
+   s.bring_to_front();a=yeniden(s,lambda:s.reload());k=[s.evaluate('SAVE'),kayit(s)];bak('S5 '+ad+' yeniden açılınca da temiz',a and all(map(temiz,k)),k)
   o=pg.evaluate("l=>l.map(k=>localStorage.getItem(k))",list(ORTAK));bak('S3 ortak ayarlar silinir',o==[None]*4,o)
   # öbür sekmenin geç yerleşen eski yazışı açılışta atılır; silmeden sonraki gerçek ilerleme kalır
   pg.evaluate("SAVE.money=1234;save()");yeniden(pg,lambda:pg.reload());bak('S5 silmeden sonraki ilerleme kalır',kayit(pg).get('money')==1234,kayit(pg))
-  iki.close();pg.evaluate("v=>localStorage.setItem('kervanyolu_v1',v)",json.dumps(KAYIT));yeniden(pg,lambda:pg.reload());k=pg.evaluate('SAVE');bak('S5 geç yerleşen eski kayıt atılır',k['money']==0 and k['full']==1 and k['lang']=='tr',k);c.close()
+  iki.close();pg.evaluate("v=>localStorage.setItem('kervanyolu_v1',v)",json.dumps(KAYIT));yeniden(pg,lambda:pg.reload());k=pg.evaluate('SAVE');bak('S5 geç yerleşen eski kayıt atılır',temiz(k),k);c.close()
   # S1b: aynı noktaya art arda dokunuş (gerçek koordinatla). Silme yalnız sayılır, sayfa açık kalır
   c=b.new_context();pg=ac(c,{'y':{K:json.dumps(KAYIT)}});pg.evaluate("window.SILDI=0;eraseData=()=>{SILDI++}")
   # dokunuşlar sayfanın içinden, noktada o an ne varsa ona gider: aralık kesin olur; ilk dokunuş düğmenin ortasına ve iki kenarına
