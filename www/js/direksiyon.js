@@ -1,13 +1,14 @@
 /* Kervan Yolu · DOKUNMATİK DİREKSİYON (oyuncu görüşü, Google Play, 18 Aralık 2026: "bi de direksiyon").
-   Ayarlar › Direksiyon: Direksiyon (dokunmatikte varsayılan) / Oklar. Direksiyonda sol alttaki iki ok yerine çevrilen bir teker çıkar:
+   Ayarlar › Direksiyon: Oklar / Direksiyon / Otomatik (varsayılan: dokunmatikte direksiyon, bilgisayarda oklar). Direksiyonda sol alttaki iki ok yerine çevrilen bir teker çıkar:
    parmakla döndürülür (±135°), bırakınca kendiliğinden ortaya döner. Değer input.dir'e (-1..1, + sola) yazılır;
    vehStep okların yerine bunu kullanır, yani dönüş yumuşaklığı ve hıza bağlı sınır aynen geçerli. Tek yer burası. */
 (function(){
-const TR={satir:'Direksiyon',ok:'Oklar',teker:'Direksiyon',ipucu:'Direksiyonu parmağınla çevir, bırakınca ortalanır.'},
-      EN={satir:'Steering',ok:'Arrows',teker:'Wheel',ipucu:'Turn the wheel with your finger; let go and it centres.'};
+const TR={satir:'Direksiyon',ok:'Oklar',teker:'Direksiyon',oto:'Otomatik',ipucu:'Direksiyonu parmağınla çevir, bırakınca ortalanır.',ipucuOto:'Otomatik dokunmatik ekranda direksiyonu, bilgisayarda okları seçer.'},
+      EN={satir:'Steering',ok:'Arrows',teker:'Wheel',oto:'Auto',ipucu:'Turn the wheel with your finger; let go and it centres.',ipucuOto:'Auto picks the wheel on touch screens and arrows on a computer.'};
 const M=()=>L==='tr'?TR:EN;
 const MAX=135;let aci=0,tut=null,sonA=0,acik=false,donus=0;
-/* seçim yapılmamışsa: dokunmatikte direksiyon, bilgisayarda oklar (Emre, 26 Aralık 2026) */
+/* seçim yapılmamışsa ya da Otomatik seçiliyse: dokunmatikte direksiyon, bilgisayarda oklar (Emre, 26 Aralık 2026) */
+const secim=()=>{const d=typeof SAVE!=='undefined'&&SAVE.dirTip;return d==='teker'||d==='ok'?d:'oto'};
 const tip=()=>{const d=typeof SAVE!=='undefined'&&SAVE.dirTip;return d==='teker'||d==='ok'?d:matchMedia('(pointer:coarse)').matches?'teker':'ok'};
 
 const st=document.createElement('style');st.textContent=
@@ -45,12 +46,12 @@ const _sc=showCtl;showCtl=function(on){_sc(on);metin();const t=tip()==='teker';a
  if(t)document.getElementById('cl').classList.remove('on');if(!acik){aci=0;tut=null;input.left=0;input.right=0}cizim()};
 
 function satir(){const pb=document.querySelector('#setp .pbody');if(!pb||document.getElementById('rowDir'))return;const r=document.createElement('div');r.className='setrow';r.id='rowDir';
- r.innerHTML='<span id="sDirL"></span><span><button class="btn sm" data-dt="ok"></button> <button class="btn sm" data-dt="teker"></button></span>';
+ r.innerHTML='<span id="sDirL"></span><span><button class="btn sm" data-dt="ok"></button> <button class="btn sm" data-dt="teker"></button> <button class="btn sm" data-dt="oto"></button></span>';
  const ref=document.getElementById('rowGrafik')||document.getElementById('rowKisa')||document.getElementById('setErase').parentNode;pb.insertBefore(r,ref);
  r.querySelectorAll('[data-dt]').forEach(b=>b.addEventListener('click',()=>{const once=tip();SAVE.dirTip=b.dataset.dt;save();yaz();
   const surus=document.getElementById('cl').classList.contains('on')||w.classList.contains('on');showCtl(surus);
-  if(SAVE.dirTip==='teker'&&once!=='teker'&&typeof toast==='function')toast(M().ipucu,'#bfe4ff',3)}));yaz()}
-function yaz(){const r=document.getElementById('rowDir');if(!r)return;document.getElementById('sDirL').textContent=M().satir;const s=tip();
+  if(typeof toast==='function'){if(SAVE.dirTip==='oto')toast(M().ipucuOto,'#bfe4ff',3);else if(SAVE.dirTip==='teker'&&once!=='teker')toast(M().ipucu,'#bfe4ff',3)}}));yaz()}
+function yaz(){const r=document.getElementById('rowDir');if(!r)return;document.getElementById('sDirL').textContent=M().satir;const s=secim();
  r.querySelectorAll('[data-dt]').forEach(b=>{b.textContent=M()[b.dataset.dt];b.classList.toggle('gold',b.dataset.dt===s)})}
 const _fs=typeof fillSettings==='function'?fillSettings:null;if(_fs){fillSettings=function(){_fs.apply(this,arguments);satir();yaz()}}
 satir();

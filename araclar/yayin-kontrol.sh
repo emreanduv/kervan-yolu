@@ -58,4 +58,7 @@ if grep -qE 'html\.aydinlik *\{[^}]*--(txt|mut)' www/js/tema.js www/index.html; 
 if node araclar/testler/fm-nesil-denetimi.cjs >/dev/null 2>&1; then echo "✓ FM nesil denetimi"; else echo "::error::FM nesil denetimi başarısız (araclar/testler/fm-nesil-denetimi.cjs)"; hata=1; fi
 # Marka denetimi (HUKUK 6, G167): başka oyun/marka adı yok. Bulgu ya da araç hatası derlemeyi durdurur.
 _MD=$(mktemp 2>/dev/null || echo marka-denetimi.txt); if python3 "$(dirname "$0")/marka-denetimi.py" --liste "$(dirname "$0")/YASAK-ADLAR.txt" . >"$_MD" 2>&1; then echo "✓ marka denetimi (G167)"; else tail -25 "$_MD"; echo "::error::Başka oyun/marka adı var ya da denetim çalışmadı (araclar/marka-denetimi.py)"; exit 1; fi
+# Sürüm adı tek yerden (26 Aralık 2026): iş akışlarında sabit sürüm geride kalıyordu (1.3.36, oyun 1.3.38)
+if ! OYUN=$(bash "$(dirname "$0")/surum.sh"); then echo "::error::www/index.html içinde VERSION okunamadı"; hata=1
+elif grep -nE "version_name \|\| '[0-9]" .github/workflows/{android,ios,masaustu}.yml; then echo "::error::İş akışında sabit sürüm var; araclar/surum.sh kullanılmalı"; hata=1; else echo "✓ sürüm adı oyundan okunuyor ($OYUN)"; fi
 [ $hata -eq 0 ] && echo "Yayın kontrolü geçti." || { echo "Yayın kontrolü BAŞARISIZ — derleme durduruldu."; exit 1; }

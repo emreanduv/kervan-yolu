@@ -367,11 +367,11 @@ function santralCiz(){try{if(FT){scene.remove(FT.root);FT=null}if(!KULE)return;c
  for(const a of[-1.5,1.5])addBox(.14,3.2,.14,gri,a,1.6,0,lg);const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.4,2.1),new THREE.MeshBasicMaterial({map:sfLevha(),side:THREE.DoubleSide}));pl.position.y=3.6;lg.add(pl);
  FT={root,hubs}}catch(e){console.log('santral',e)}}
 window.SANTRAL={ciz:santralCiz,ft:()=>FT,ilerle:santralIlerle,tamam:santralTamam,FAZ};
-setInterval(()=>{try{if(FT)for(const h of FT.hubs)h.rotation.z+=.012}catch(e){}},33);
+setInterval(()=>{try{if(FT&&state!=='paused')for(const h of FT.hubs)h.rotation.z+=.012}catch(e){}},33);
 const _rgS=resetGame;resetGame=function(){const r=_rgS.apply(this,arguments);try{if(santralIlerle())setTimeout(()=>toast(T('sfYeni'),'#e8d6a8',3.2),900)}catch(e){console.log(e)}return r};
 
 // ---------- bölge kurulumu ----------
 const _br=buildRegion;buildRegion=function(r){_br(r);try{const root=new THREE.Group();scene.add(root);WOBJ.push(root);hzKur(root);manKur(root);kuleKur();santralIlerle()||santralCiz()}catch(e){console.log('santiye kur',e)}};
-setInterval(()=>{try{if(KULE&&KULE.hub.visible&&mtKayit().b>=3)KULE.hub.rotation.z+=.012}catch(e){}},33);
+setInterval(()=>{try{if(KULE&&state!=='paused'&&KULE.hub.visible&&mtKayit().b>=3)KULE.hub.rotation.z+=.012}catch(e){}},33);
 window.SANTIYE={montajBasla:(t,f,i)=>montajBasla(t,f,i),mtAdim:(dt)=>mtAdim(dt),hzAdim:(dt,r)=>hzAdim(dt,r),ISTIF:()=>ISTIF,hzSkor:()=>HZ&&HZ.skor,HZ:()=>HZ,MR:()=>MR,KULE:()=>KULE,MT:()=>MT};
 })();

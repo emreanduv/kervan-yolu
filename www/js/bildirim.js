@@ -43,7 +43,7 @@ function sor(){const d=document.createElement('div');d.id='bilBox';d.style.cssTe
 // Ayarlar satırı
 const _fs=fillSettings;fillSettings=function(){_fs();const r=document.getElementById('rowBil');if(!r)return;r.hidden=!LN();document.getElementById('sBilL').textContent=T('bilL');document.getElementById('sBil').textContent=acik()?T('ac'):T('kap')};
 document.getElementById('sBil').onclick=async()=>{const p=LN();if(!p)return;if(acik()){SAVE.bildirim=0;save();iptal()}else{try{const r=await p.requestPermissions();SAVE.bildirim=r.display==='granted'?1:0;save()}catch(e){}}fillSettings()};
-const _ed=eraseData;eraseData=function(){const arm=eraseArm;_ed();if(arm)iptal()};document.getElementById('setErase').onclick=eraseData;
+const _ed=eraseData;eraseData=function(){_ed();iptal()};
 // uygulama arka plana gidince planla, öne gelince eskileri temizle; bildirime dokununca acil sefer
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)iptal()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)planla()});

@@ -27,9 +27,23 @@ function bosluk(ds){const B=new Uint8Array(NS);const kapat=(i,m)=>{const r=Math.
  try{for(const e of(window.ETUT?ETUT.EN():[]))kapat(e.i,40)}catch(e){}
  for(const o of((window.KENAR&&typeof KENAR.liste==='function')?KENAR.liste():[])){const p=o.position;let bi=0,bd=1e18;for(let k=0;k<NS;k+=2){const d=(RS[k].x-p.x)**2+(RS[k].z-p.z)**2;if(d<bd){bd=d;bi=k}}if(bd<60*60)kapat(bi,50)}
  return B}
-function kesim(i0,i1,s){malz();const ds=ROADLEN/(NS-1);const adim=Math.max(1,Math.round(2/ds));
- const P=[];for(let i=i0;i<=i1;i+=adim){const p=sideAt(i,s*kenarUzak(i,s,KENAR));P.push({x:p.x,z:p.z,y:getH(p.x,p.z),i})}
- if(P.length<4)return;
+/* rayın durabileceği yer: dorsenin süpürdüğü alanın 1,2 m dışında ve hiçbir yol kolunun asfaltında değil */
+const EKSEN=4.9,PAYI=1.2;
+function bos(x,z,i){if(window.supurmeRay&&supurmeRay(x,z,PAYI))return false;for(let k=Math.max(0,i-150);k<=Math.min(NS-1,i+150);k++)if((RS[k].x-x)**2+(RS[k].z-z)**2<EKSEN*EKSEN)return false;return true}
+function aciklik(a,b,i){const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.5));for(let k=1;k<n;k++)if(!bos(a.x+(b.x-a.x)*k/n,a.z+(b.z-a.z)*k/n,i))return false;return true}
+/* i noktasında rayın yeri: olağan yer (KENAR ya da süpürmenin 1,6 m dışı). Orası olmuyorsa (firketenin içi) ya da zemin yoldan 45 cm'den çok
+   aşağıdaysa asfalta en yakın boş yer aranır; hiç yoksa null (firkete göbeğinin ortası) */
+function yer(i,s){const u=kenarUzak(i,s,KENAR),p=sideAt(i,s*u);const sigar=kenarSigar(i,s,KENAR);if(sigar&&(u<KENAR+.6||getH(p.x,p.z)>RY[i]-.45))return p;
+ for(let q=EKSEN+.1;q<=(sigar?u:12);q+=.2){const r=sideAt(i,s*q);if(bos(r.x,r.z,i))return r}return sigar?p:null}
+/* rayın çizgisi: noktalar 2 m aralıkla; firketenin içinde iki kolun rayı göbek ucunda birleşir. Birleşemeyen yerde bölünür, 12 m'den kısa parça konmaz (güdük kalmasın) */
+function cizgi(i0,i1,s){const Hm=[];for(let i=i0;i<=i1;i++){const p=yer(i,s);if(p)Hm.push({x:p.x,z:p.z,i})}
+ const L=[];let c=[];for(const q of Hm){const o=c[c.length-1];if(o){const d=Math.hypot(q.x-o.x,q.z-o.z);if(d<.4&&q.i<i1)continue;if(q.i-o.i>1||d>3.4){if(d>9||!aciklik(o,q,q.i)){L.push(c);c=[]}}}c.push(q)}L.push(c);
+ const R=[];for(let P of L){if(P.length<4)continue;const ara=()=>{const Y=[P[0]];let kal=2;for(let k=1;k<P.length;k++){let a=P[k-1];const b=P[k];let d=Math.hypot(b.x-a.x,b.z-a.z);while(d>=kal){const f=kal/d;a={x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f,i:f<.5?a.i:b.i};Y.push(a);d-=kal;kal=2}kal-=d}return Y};
+  P=ara();for(let t=0;t<6;t++){const E=P.map(q=>({x:q.x,z:q.z}));for(let k=1;k<P.length-1;k++){const x=(E[k-1].x+2*E[k].x+E[k+1].x)/4,z=(E[k-1].z+2*E[k].z+E[k+1].z)/4;if((x-E[k].x)**2+(z-E[k].z)**2<1e-4||!bos(x,z,P[k].i))continue;P[k].x=x;P[k].z=z}}
+  P=ara();if((P.length-1)*2<12)continue;R.push(P)}return R}
+function kesim(i0,i1,s){for(const P of cizgi(i0,i1,s))parca(P,s)}
+function parca(P,s){malz();const i0=P[0].i,i1=P[P.length-1].i;
+ /* yükseklik yola göre: zemin yol kenarından düşse de ray yolun en çok 10 cm altından ölçülür, dikme zemine kadar uzar */for(const q of P){let j=q.i,bd=1e18;for(let k=Math.max(0,q.i-30);k<=Math.min(NS-1,q.i+30);k++){const d=(RS[k].x-q.x)**2+(RS[k].z-q.z)**2;if(d<bd){bd=d;j=k}}q.y=Math.max(getH(q.x,q.z),RY[j]-.1)}
  /* uçlar: ilk ve son 4 m'de ray yere iner (kıvrık uç başlığı) */
  const n=P.length,pos=[],nor=[],idx=[];
  const yuk=k=>{const u=Math.min(k,n-1-k)*2;return Math.min(1,u/4)};
@@ -43,12 +57,12 @@ function kesim(i0,i1,s){malz();const ds=ROADLEN/(NS-1);const adim=Math.max(1,Mat
  /* dikmeler: C profil gibi ince kutu, 2 m arayla, rayın arkasında */
  const D=new THREE.BoxGeometry(.1,1.05,.14);D.translate(0,.42,0);const dm=new THREE.InstancedMesh(D,DMAT,n);const o3=new THREE.Object3D();let c=0;
  for(let k=0;k<n;k++){if(yuk(k)<1)continue;const q=P[k];const a=P[Math.max(0,k-1)],b=P[Math.min(n-1,k+1)];const h=Math.atan2(b.x-a.x,b.z-a.z);
-  const p=sideAt(q.i,s*(kenarUzak(q.i,s,KENAR)+.12));o3.position.set(p.x,getH(p.x,p.z)-.3,p.z);o3.rotation.set(0,h,0);o3.updateMatrix();dm.setMatrixAt(c++,o3.matrix)}
- dm.count=c;dm.castShadow=true;dm.userData.ince=1;dm.userData.korkuluk=1;dm.userData.parca=ray.userData.parca;dm.userData.ray=ray;/* q. dikme, rayın q+2. sütununda (uçtaki ikişer sütun yere iner) */dm.frustumCulled=false;scene.add(dm);KUR.push(dm)}
+  const nx=-Math.cos(h)*s*.12,nz=Math.sin(h)*s*.12,p={x:q.x+nx,z:q.z+nz},t=getH(p.x,p.z)-.3;o3.position.set(p.x,t,p.z);o3.rotation.set(0,h,0);o3.scale.y=Math.max(1,(q.y+.645-t)/.945);o3.updateMatrix();dm.setMatrixAt(c++,o3.matrix)}
+ dm.count=c;dm.castShadow=true;dm.userData.ince=1;dm.userData.kenarSabit=1;/* yeri rayla birlikte sınandı: kenar serbestliği (kati.js) dikmeyi kaldırıp rayı havada bırakmasın */dm.userData.korkuluk=1;dm.userData.parca=ray.userData.parca;dm.userData.ray=ray;/* q. dikme, rayın q+2. sütununda (uçtaki ikişer sütun yere iner) */dm.frustumCulled=false;scene.add(dm);KUR.push(dm)}
 function kur(){temizle();if(typeof RS==='undefined'||!RS.length||!RY)return;const ds=ROADLEN/(NS-1);const B=bosluk(ds);const cift=RG().cift;
  for(const s of(cift?[1]:[1,-1])){let bas=-1;const enAz=Math.round(36/ds),birles=Math.round(30/ds);let son=-1e9;
   const kapat=(a,b)=>{if(b-a>=enAz)kesim(a,b,s)};
-  for(let i=2;i<NS-2;i++){const kapali=B[i]||!kenarSigar(i,s,KENAR);const ok=!kapali&&gerekli(i,s,ds);if(ok){if(bas<0)bas=i;son=i}else if(bas>=0&&(kapali||i-son>birles)){kapat(bas,son);bas=-1}}
+  for(let i=2;i<NS-2;i++){const kapali=B[i];const ok=!kapali&&gerekli(i,s,ds);if(ok){if(bas<0)bas=i;son=i}else if(bas>=0&&(kapali||i-son>birles)){kapat(bas,son);bas=-1}}
   if(bas>=0)kapat(bas,son)}}
 if(typeof window.parcaAdim==='function'){const _pa=window.parcaAdim;window.parcaAdim=function(ti){_pa(ti);for(const m of KUR){const i0=m.userData.parca;if(i0==null)continue;const v=ti>i0-700&&ti<i0+1200;if(m.visible!==v)m.visible=v}}}
 const _br=buildRegion;buildRegion=function(r){_br(r);try{kur()}catch(e){console.log('korkuluk',e)}};
