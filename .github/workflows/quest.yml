@@ -9,7 +9,7 @@ on:
     inputs:
       commit: { description: "Emre'nin tamam dediği commit (40 hane)", required: true }
       version_name: { description: "Sürüm adı", required: true }
-      version_code: { description: "Sürüm kodu (son yüklenenden büyük)", required: true }
+      version_code: { description: "Sürüm kodu (quest-onay.json'daki son_kod'dan büyük; Aralık 2026'da 16)", required: true }
 permissions:
   contents: write
 jobs:
@@ -17,6 +17,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # Derlemeden önce dur: aynı şartları sonda ortak quest-paket de arar
+      - name: Girdiler
+        env: { C: "${{ inputs.commit }}", V: "${{ inputs.version_name }}", K: "${{ inputs.version_code }}" }
+        run: |
+          set -euo pipefail
+          dur() { echo "::error::$1"; exit 1; }
+          [[ "$C" =~ ^[0-9a-f]{40}$ ]] || dur "Commit 40 haneli olmalı: $C"
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || dur "Sürüm adı a.b.c olmalı: $V"
+          [[ "$K" =~ ^[1-9][0-9]*$ ]] || dur "Sürüm kodu sayı olmalı: $K"
+          SON=$(curl -fsS https://raw.githubusercontent.com/emreanduv/emreanduv-tamga-yolu/main/ortak/quest-onay.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["com.anduv.kervanyolu.vr"]["son_kod"])')
+          [ "$K" -gt "$SON" ] || dur "Sürüm kodu $SON'dan büyük olmalı: $K"
       - uses: actions/checkout@v5
         with: { ref: "${{ inputs.commit }}" }
       - name: Yayın öncesi kontrol
@@ -54,13 +65,15 @@ jobs:
           for i in 1 2 3; do ./gradlew assembleRelease --no-daemon && exit 0; echo "::warning::Gradle denemesi $i başarısız (Maven 429 olabilir), 60 sn sonra yeniden"; sleep 60; done; exit 1
       - name: Quest şartlarını denetle
         run: |
-          APK=android/app/build/outputs/apk/release/app-release.apk
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          $BT/aapt dump badging $APK | grep -E "package:|sdkVersion|targetSdkVersion|uses-permission|uses-feature"
-          $BT/aapt dump badging $APK | grep -q "targetSdkVersion:'34'"
-          $BT/aapt dump badging $APK | grep -q "name='com.anduv.kervanyolu.vr'"
-          ! $BT/aapt dump permissions $APK | grep -E "BILLING|POST_NOTIFICATIONS|SCHEDULE_EXACT_ALARM"
-          rm -f $RUNNER_TEMP/upload.jks
+          set -euo pipefail
+          dur() { echo "::error::$1"; exit 1; }
+          rm -f "$RUNNER_TEMP/upload.jks"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt" dump badging android/app/build/outputs/apk/release/app-release.apk > "$RUNNER_TEMP/kunye.txt"
+          grep -E "package:|sdkVersion|targetSdkVersion|uses-permission|uses-feature" "$RUNNER_TEMP/kunye.txt"
+          grep -q "targetSdkVersion:'34'" "$RUNNER_TEMP/kunye.txt" || dur "Hedef SDK 34 değil"
+          grep -q "^package: name='com.anduv.kervanyolu.vr'" "$RUNNER_TEMP/kunye.txt" || dur "Paket adı yanlış"
+          ! grep -E "BILLING|POST_NOTIFICATIONS|SCHEDULE_EXACT_ALARM" "$RUNNER_TEMP/kunye.txt" || dur "Quest'e uymayan izin var"
       - name: İmzala, denetle, Releases'a koy
         uses: emreanduv/emreanduv-tamga-yolu/.github/actions/quest-paket@main
         with:
