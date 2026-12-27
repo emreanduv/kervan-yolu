@@ -1,11 +1,11 @@
 name: Kervan Yolu (Google Play'e yükle)
 # Yüzde yüz otomasyon kuralı (Emre, 15 Aralık 2026; Gelişim Defteri G141): Android paketi (AAB) main'de
 # derlenince Google Play Developer API ile kendiliğinden Play'e gider; tarayıcıdan elle yükleme gerekmez.
-# Android derlemesi yalnız Emre'nin onayıyla tetiklenir (store/TETIK-ANDROID), bu iş onun devamıdır.
+# Android derlemesi yalnız elle başlatılır (Emre'nin onayıyla), bu iş onun devamıdır.
 # Anahtarsız giriş (17 Aralık 2026): GitHub'ın OIDC kimliği Google Cloud Workload Identity Federation ile
 # mranduv-play-yayin hizmet hesabına geçer (proje malazgirt-511900, havuz "github", yalnız emreanduv repoları).
 # Repoda ya da Secrets'ta anahtar yoktur. Play Console'da bu hesaba Kervan Yolu için üretim + test kanalı yayın izni verildi.
-# Bağlantı kurulamazsa iş başarısız olmaz, uyarı yazıp durur.
+# Bağlantı kurulamazsa iş kırmızı biter: Play'e hiçbir şey gitmemiştir.
 # İncelemedeki sürüme dokunulmaz: Google "inceleme sürüyor" derse yükleme yapılmaz, uyarı yazılır;
 # onay gelince bu iş akışı elle çalıştırılır (aynı derlemenin run kimliği verilir ya da boş bırakılır = en son derleme).
 on:
@@ -54,25 +54,17 @@ jobs:
         run: python3 araclar/marka-denetimi.py .
       - name: Google'a anahtarsız giriş
         id: auth
-        continue-on-error: true
         uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ env.WIF_SAGLAYICI }}
           service_account: ${{ env.WIF_HESAP }}
-      - name: Giriş oldu mu
-        id: sir
-        run: |
-          if [ "${{ steps.auth.outcome }}" != "success" ]; then
-            echo "::warning::Google'a giriş kurulamadı; Google Play yüklemesi atlandı."
-            echo "var=0" >> $GITHUB_OUTPUT
-          else echo "var=1" >> $GITHUB_OUTPUT; fi
       - name: Bağlantı denemesi (yükleme yok)
-        if: steps.sir.outputs.var == '1' && github.event.inputs.deneme == 'true'
+        if: github.event.inputs.deneme == 'true'
         run: |
           pip install -q google-auth requests
           python3 araclar/play-yukle.py --deneme "$KANAL"
       - name: Hangi derleme
-        if: steps.sir.outputs.var == '1' && github.event.inputs.deneme != 'true'
+        if: github.event.inputs.deneme != 'true'
         id: run
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,17 +83,19 @@ jobs:
           echo "Derleme $RID → $AD (sürüm $SURUM)"
           echo "rid=$RID" >> $GITHUB_OUTPUT; echo "ad=$AD" >> $GITHUB_OUTPUT; echo "surum=$SURUM" >> $GITHUB_OUTPUT
       - uses: actions/download-artifact@v7
-        if: steps.sir.outputs.var == '1' && github.event.inputs.deneme != 'true'
+        if: github.event.inputs.deneme != 'true'
         with:
           name: ${{ steps.run.outputs.ad }}
           run-id: ${{ steps.run.outputs.rid }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/aab
       - uses: actions/setup-python@v6
-        if: steps.sir.outputs.var == '1' && github.event.inputs.deneme != 'true'
+        if: github.event.inputs.deneme != 'true'
         with: { python-version: "3.12" }
       - name: Google Play'e gönder
-        if: steps.sir.outputs.var == '1' && github.event.inputs.deneme != 'true'
+        if: github.event.inputs.deneme != 'true'
         run: |
           pip install -q google-auth requests
           python3 araclar/play-yukle.py "$RUNNER_TEMP/aab/app-release.aab" "$KANAL" "${{ steps.run.outputs.surum }}"
+      - if: failure() && steps.auth.outcome == 'failure'
+        run: echo "::error::Google'a giriş kurulamadı; Play'e gönderilmedi."
