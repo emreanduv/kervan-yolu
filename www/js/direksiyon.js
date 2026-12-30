@@ -9,8 +9,7 @@ const M=()=>L==='tr'?TR:EN;
 const MAX=135;let aci=0,tut=null,sonA=0,acik=false,donus=0;
 /* seçim yapılmamışsa ya da Otomatik seçiliyse: dokunmatikte direksiyon, bilgisayarda oklar (Emre, 26 Aralık 2026) */
 const secim=()=>{const d=typeof SAVE!=='undefined'&&SAVE.dirTip;return d==='teker'||d==='ok'?d:'oto'};
-const otoTip=()=>matchMedia('(pointer:coarse)').matches?'teker':'ok';
-const tip=()=>{const d=typeof SAVE!=='undefined'&&SAVE.dirTip;return d==='teker'||d==='ok'?d:otoTip()};
+const cihaz=()=>matchMedia('(pointer:coarse)').matches?'teker':'ok';const tip=()=>{const d=typeof SAVE!=='undefined'&&SAVE.dirTip;return d==='teker'||d==='ok'?d:cihaz()};
 
 const st=document.createElement('style');st.textContent=
 '#dirW{position:fixed;z-index:12;display:none;left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);width:156px;height:156px;touch-action:none;-webkit-user-select:none;user-select:none}'+
@@ -52,8 +51,10 @@ function satir(){const pb=document.querySelector('#setp .pbody');if(!pb||documen
  r.querySelectorAll('[data-dt]').forEach(b=>b.addEventListener('click',()=>{const once=tip();SAVE.dirTip=b.dataset.dt;save();yaz();
   const surus=document.getElementById('cl').classList.contains('on')||w.classList.contains('on');showCtl(surus);
   if(typeof toast==='function'){if(SAVE.dirTip==='oto')toast(M().ipucuOto,'#bfe4ff',3);else if(SAVE.dirTip==='teker'&&once!=='teker')toast(M().ipucu,'#bfe4ff',3)}}));yaz()}
+/* Otomatik neyi seçtiyse yanında yazar: "Otomatik (Direksiyon)"; Grafik ve Yazı boyutu satırlarıyla aynı biçim (G163) */
+const ad=d=>d==='oto'?M().oto+' ('+M()[cihaz()]+')':M()[d];
 function yaz(){const r=document.getElementById('rowDir');if(!r)return;document.getElementById('sDirL').textContent=M().satir;const s=secim();
- r.querySelectorAll('[data-dt]').forEach(b=>{const o=b.dataset.dt==='oto';b.textContent=M()[b.dataset.dt]+(o?' ('+M()[otoTip()]+')':'');b.classList.toggle('gold',b.dataset.dt===s)})}
+ r.querySelectorAll('[data-dt]').forEach(b=>{b.textContent=ad(b.dataset.dt);b.classList.toggle('gold',b.dataset.dt===s)})}
 const _fs=typeof fillSettings==='function'?fillSettings:null;if(_fs){fillSettings=function(){_fs.apply(this,arguments);satir();yaz()}}
 satir();
 window.DIREKSIYON={aci:()=>aci,deger:()=>input.dir,acikMi:()=>acik};
