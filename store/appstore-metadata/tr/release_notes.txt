@@ -1,4 +1,3 @@
 1.3.43:
 • Geniş yük, yol kenarındaki direk, levha ve ağaçlara takılmıyor.
 • Kenara çekilen levhaların yerinde görünmez engel kalmıyor.
-• Ayarlar, seçili kumandayı açıkça yazıyor.
