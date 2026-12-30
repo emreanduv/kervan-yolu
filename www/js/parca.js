@@ -52,7 +52,7 @@ function bol(im,opt){opt=Object.assign({n:96},opt||{});const par=im.parent;if(!p
   for(let j=0;j<k;j++){const s0=ix[a+j];ma.set(src.subarray(s0*16,s0*16+16),j*16);if(ca)ca.set(col.array.subarray(s0*3,s0*3+3),j*3)}
   m.instanceMatrix.needsUpdate=true;if(ca)m.instanceColor=new THREE.InstancedBufferAttribute(ca,3);
   m.castShadow=im.castShadow;m.receiveShadow=im.receiveShadow;m.renderOrder=im.renderOrder;m.frustumCulled=false;m.customDepthMaterial=im.customDepthMaterial;m.customDistanceMaterial=im.customDistanceMaterial;
-  m.userData=Object.assign({},im.userData,{parca:1});/* sıra değişince gövde→tepe eşlemesi (kol) geçersiz; yalnız kuruluşta kullanılır */if(opt.sirala||opt.asilKalsin)delete m.userData.kol;if(opt.asilKalsin)delete m.userData.ince;
+  m.userData=Object.assign({},im.userData,{parca:1});/* sıra değişince gövde→tepe eşlemesi (kol) geçersiz; yalnız kuruluşta kullanılır */if(opt.sirala||opt.asilKalsin)delete m.userData.kol;if(opt.asilKalsin){delete m.userData.ince;m.userData.dikme=1/* geniş yük: çizilen kopya da çekilir (uzun-dorse.js) */}
   m.position.copy(im.position);m.quaternion.copy(im.quaternion);m.scale.copy(im.scale);par.add(m);out.push(m);
   const q={m,mask:m.layers.mask||1,geo:im.geometry,gs,lod:opt.lod||null,x:0,y:0,z:0,r:0,h:0,gor:opt.gor||500,pay:opt.pay==null?6:opt.pay,kosul:opt.kosul||null};kure(q);L.push(q)}
  if(opt.asilKalsin){im.layers.mask=0;im.userData.parcaAsil=1}else par.remove(im);return out}
