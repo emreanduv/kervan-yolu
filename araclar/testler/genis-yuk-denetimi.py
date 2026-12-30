@@ -4,7 +4,7 @@ dokuz bölgede, yolun iki yönünde, hiçbir direğe, ağaca, korkuluğa ve levh
 T1 gemiden inen yük: vinç sahnesi bitince yük dorsenin ortasındadır, çarpma kutusu da orada ölçülür (asılıyken ölçülürse kutu 10-14 m yana kayar).
 T2 karşı deney: yükün geçtiği yere konan ince direk her yönde yakalanır (denetim kör değil). Trafik kapalıdır, o serit-denetimi.py'nin işi.
 T3 levhanın çarpma alanı levhanın olduğu yerdedir (kenara itilen levhanın alanı eski yerinde kalıyordu: görünmez direk).
-T4 kanat yüklüyken gövdenin geçtiği yerde açık çarpma alanı ve ağaç kalmaz. T5 yük inince levha, ağaç ve alanlar aynen geri gelir.
+T4 kanat yüklüyken gövdenin geçtiği yerde açık çarpma alanı ve ağaç (çizilen kopyası dahil) kalmaz. T5 yük inince levha, ağaç ve alanlar aynen geri gelir.
 Kullanım: python3 genis-yuk-denetimi.py [bölgeler] [yükler]   (hepsi yaklaşık 1,5 saat; varsayılan hepsi; yük yerine "hiç": yalnız T1-T5)"""
 import sys,os,json
 from playwright.sync_api import sync_playwright
@@ -30,7 +30,7 @@ JS=r"""([t,y,kmh,direk])=>{/* serit takip + sabit hız; hareket engeli kapalı, 
 YER=r"""()=>{const U=UZUNDORSE(),yuk=t=>{for(const k in CARGO)CARGO[k].visible=k===t;G.job=Object.assign({},G.job,{type:t||'konteyner'});G.lifter=false;G.bl=0;phase='drive';for(let q=0;q<60;q++)trailerExt(1)};state='menu';yuk(null);
  const KE=()=>{const S=new Set();for(const a of KD.h.values())for(const e of a)if(e.o&&e.o.isInstancedMesh&&e.o.userData.ince)S.add(e);return[...S]},iz=()=>{let h=0,n=0;scene.traverse(m=>{if(!m.isInstancedMesh)return;const a=m.instanceMatrix.array;for(let q=0;q<m.count*16;q++){h=(h*31+Math.round(a[q]*1000))|0;n++}});return h+'/'+n+'/'+OBS.map(o=>(o.r||0)+','+Math.round((o.x||0)*10)).join(';').length+'/'+OBS.reduce((s,o)=>s+(o.r||0),0).toFixed(3)+'/'+KE().filter(e=>e.yok).length};
  const o={levha:U.L.length,kayik:U.L.filter(l=>l.o.r&&Math.hypot(l.g.position.x-l.o.x,l.g.position.z-l.o.z)>.05).length};const ilk=iz();yuk('kanat');const LB=+UZUNDORSE().hal;
- /* zincir alanının köprü tabelası sökülmez; 1,2 m sürücü payının içindedir, kanadın değmeden geçtiğini sürüş satırları sınar */const kopru=k=>CZ&&k.r===.5&&Math.abs(yakinRS(k.x,k.z)-(CZ.ci-26))<4;o.acik=OBS.filter(k=>k.c&&k.r>0&&!kopru(k)&&(i=>i>60&&i<NS-60&&Math.abs(laneOf(i,k.x,k.z))<60)(yakinRS(k.x,k.z))&&U.gecer(k.x,k.z,k.r,LB)).map(k=>[yakinRS(k.x,k.z),k.r]);const A=KE();o.cekilen=A.filter(e=>e.yok).length;o.agac=A.filter(e=>!e.yok&&U.gecer(e.position.x,e.position.z,.1,LB)).length;yuk(null);o.ayni=iz()===ilk;return o}"""
+ /* zincir alanının köprü tabelası sökülmez; 1,2 m sürücü payının içindedir, kanadın değmeden geçtiğini sürüş satırları sınar */const kopru=k=>CZ&&k.r===.5&&Math.abs(yakinRS(k.x,k.z)-(CZ.ci-26))<4;o.acik=OBS.filter(k=>k.c&&k.r>0&&!kopru(k)&&(i=>i>60&&i<NS-60&&Math.abs(laneOf(i,k.x,k.z))<60)(yakinRS(k.x,k.z))&&U.gecer(k.x,k.z,k.r,LB)).map(k=>[yakinRS(k.x,k.z),k.r]);const A=KE();o.cekilen=A.filter(e=>e.yok).length;o.agac=A.filter(e=>!e.yok&&U.gecer(e.position.x,e.position.z,.1,LB)).length;o.cizili=0;scene.traverse(m=>{if(!m.isInstancedMesh||!m.userData.parca||!m.parent)return;const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();if(g.boundingBox.max.y-g.boundingBox.min.y<.3)return;/* yere serili ışık lekesi engel değil */const a=m.instanceMatrix.array;for(let q=0;q<m.count;q++){const e=q*16;if((a[e]||a[e+2])&&UZUNDORSE().gecer(a[e+12],a[e+14],.1,LB))o.cizili++}});yuk(null);o.ayni=iz()===ilk;return o}"""
 with sync_playwright() as p:
   b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader']);pg=b.new_page(viewport={'width':390,'height':844});pg.set_default_timeout(600000);pg.on('pageerror',lambda e:print('SAYFA',str(e)[:200]))
   pg.goto('file://'+os.path.abspath(KOK+'/index.html'));pg.wait_for_function("window.AYAR_EKRANI&&document.readyState==='complete'");pg.evaluate("pickLang('tr')")
@@ -41,7 +41,7 @@ with sync_playwright() as p:
   for r in BOL:
     n=pg.evaluate("r=>{for(let n=1;n<3000;n++){let j;try{j=sefer(n)}catch(e){continue}if(j&&j.reg===r&&HEAVY.includes(j.type)&&j.type!=='acil')return n}}",r)
     pg.evaluate("n=>startGame('career',n)",n);pg.wait_for_function("built&&G&&state==='play'&&!document.getElementById('load').classList.contains('on')");pg.wait_for_timeout(1500)
-    o=pg.evaluate(YER);bak(f'T3 {r} çarpma alanı levhanın yerinde',o['levha']>0 and not o['kayik'],o);bak(f'T4 {r} kanadın yolu açık',not o['acik'] and not o['agac']);bak(f'T5 {r} yük inince aynen geri gelir',o['ayni'])
+    o=pg.evaluate(YER);bak(f'T3 {r} çarpma alanı levhanın yerinde',o['levha']>0 and not o['kayik'],o);bak(f'T4 {r} kanadın yolu açık',not o['acik'] and not o['agac'] and not o['cizili'],o['cizili']);bak(f'T5 {r} yük inince aynen geri gelir',o['ayni'])
     for y in(1,-1):
       o=pg.evaluate(JS,['nasel',y,50,True]);bak(f'T2 {r} yön {y} karşı deney direği yakalanır',any(w.get('tur')=='OBS' and w.get('r')==.51 for w in o['vur']),o['vur'][:3])
       for t in TIP if TIP!=['hiç'] else []:

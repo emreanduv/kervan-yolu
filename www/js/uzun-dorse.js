@@ -21,7 +21,7 @@ function gecer(x,z,r,LB){const D=duruslar(LB),P=1.35+r+1.2/* sürücü payı */,
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=D.M.get((cx+a)*100003+cz+b);if(l)for(let e=0;e<l.length;e+=4){const dx=x-l[e],dz=z-l[e+1],boy=dx*l[e+2]+dz*l[e+3];if(boy<-1||boy>LB+3)continue;if(Math.abs(dx*l[e+3]-dz*l[e+2])<P)return true}}
  return false}
 /* kenar serbestliği (js/kati.js) levhayı yoldan uzağa iter, çarpma alanı eski yerinde kalıyordu: görünmez direk (27 Aralık 2026). Alan levhayla taşınır; kaldırılan levhanın alanı da kalkar */
-function esle(){for(const l of L){l.o.x=l.g.position.x;l.o.z=l.g.position.z;if(l.g.userData.kenarGizli)l.r=l.o.r=0}}
+function esle(){for(const l of L){l.o.x=l.g.position.x;l.o.z=l.g.position.z;if(l.g.userData.kenarGizli||!l.g.visible)l.r=l.o.r=0}}
 const deger=(l,LB)=>gecer(l.g.position.x,l.g.position.z,l.r,LB);
 /* Çelik korkuluk ve yol kenarı dikmeleri de aynı kuralla: gövdenin geçtiği kesim sökülür, yük inince takılır. Ray üçgenleri çizimden çıkar, dikmeler sıfır ölçeğe iner */
 function rayKur(m,LB){const u=m.userData,g=m.geometry,ix=g.index;if(!u.tamIdx)u.tamIdx=ix.array.slice();u.kol=null;if(!(LB>0)){if(u.sokuk){ix.array.set(u.tamIdx);ix.needsUpdate=true;g.setDrawRange(0,Infinity);u.sokuk=0}return}
