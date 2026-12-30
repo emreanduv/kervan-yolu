@@ -222,7 +222,7 @@ body.fotom #speedo,body.fotom #cl,body.fotom #cr,body.fotom #bcam,body.fotom #hS
 <script src="js/agac.js?v=2"></script>
 <script>
 "use strict";
-const VERSION='1.3.42';   // derleme iş akışları sürüm adını buradan okur (araclar/surum.sh)
+const VERSION='1.3.43';   // derleme iş akışları sürüm adını buradan okur (araclar/surum.sh)
 // ================= METİNLER =================
 const STR={
 tr:{lGece:"Taşıma izni",lRefakat:"Güvenlik refakati",rf_polis:"Trafik polisi",rf_jandarma:"Jandarma trafik",docsSart:"İZİN ŞARTLARI",docsGece:"Yalnız gece taşınır (22:00–06:00), gece ücreti navlunda.",docsRef:"Önde {k} refakat eder, köy girişlerinde trafiği durdurur.",docsHiz:"Hız: yerleşimde 30, dışında 50 km/sa.",tz_pol_polis:"Trafik polisi: Konvoy hazır, önden yolu açıyoruz. Bizi takip edin.",tz_pol_jandarma:"Jandarma: Konvoy hazır, önden yolu açıyoruz. Bizi takip edin.",tz_koyPol:"Refakat: Köy girişini kapattık, karşı yön bekliyor. 20 ile geçin.",t_yakitHint:"Akaryakıt tesisi {m} m ileride: sağdaki cebe gir, turuncu YAKIT halkasında dur, YAKIT AL'a bas.",tz_karsi2:"Eskort 1: Karşıdan araç geliyor, sağında kal.",k_ordino:"Liman çıkış belgesi (ordino) ve irsaliye",docsTxtF:"Limandan çıkan her yükün belgeleri kapıda kontrol edilir: çıkış belgesi ve irsaliye; ağır ve gabari dışı yükte özel izinler, ithal yükte gümrük beyannamesi. Serbest modda bedel yok, belgeleri teslim et.",docsOkF:"BELGELERİ TESLİM ET",t_gumrukF:"İthal yük: önce gümrük muayenesi, sonra belgeler ve çıkış kapısı.",tz_acik:"Eskort 1: Önümüz açık, aynı tempoda devam.",tz_karsi:"Eskort 1: Karşıdan araç geliyor, bankete aldım, dörtlüsü yanıyor. Sağında kal, gelebilirsin.",tz_karsiV:"Eskort 1: Karşıdan gelen aracı virajdan önce durdurdum, kanat ucu karşı şeridi süpürecek. Viraj senin, geniş al.",tz_kopru:"Eskort 2: Arka temiz, şerit bizde.",tz_viraj1:"Eskort 1: Önde keskin viraj, karşı şerit kapalı, gelebilirsin.",tz_viraj2:"Eskort 1: Viraj temiz, sağa yanaş, yavaş gel.",tz_viraj3:"Eskort 1: Kanat ucu bariyere yakın, kaldırma payın var, ağır gel.",tz_koy:"Eskort 1: Köy girişi, yayalar var. 20 ile geçiyoruz.",tz_arka:"Eskort 2: Arkada trafik birikti, uygun yerde sağa çekip geçirelim.",tz_son:"Eskort 1: Saha girişi göründü. Eline sağlık usta.",fb_yol:"{r} hattında {to} yönü açık, ağır vasıta trafiği normal.",fb_ruzgar:"Bölgede rüzgâr {w} m/s; uzun yük taşıyanlar dikkatli olsun.",fb_buz:"Yaylada buzlanma uyarısı: zincirsiz yokuşa girmeyin.",fb_gece:"Gece sürüşünde eskort ışıklarınızı açık tutun, iyi yolculuklar.",fb_konvoy:"Özel yük konvoyu yolda; sürücülerden sabır rica ediyoruz.",fb_mola:"4,5 saatte bir mola: takograf dostunuzdur.",yakitL:"Yakıt",a_yakit:"YAKIT AL",a_kantar:"TARTIL",k_yakit:"Motorin",t_yakitAl:"Pompa çalışıyor…",t_yakitOk:"{l} L motorin alındı: {tl}",t_yakitAz:"Yakıt sahaya yetmez ({l} L). {m} m ileride dinlenme tesisinde yakıt al.",t_yakitRez:"Yedek depoya düştün!",t_yakitBitti:"Yakıt bitti! Kenara çek, yakıt servisi geliyor.",t_yakitServis:"Yol yardım 60 L motorin getirdi: {tl}",t_kantarHint:"{m} m ileride kantar: sağdaki cebe gir, ağır yük tartılmadan geçilmez.",t_kantar:"Kantar fişi: toplam {t} t (yük {y} t, çekici ve dorse {d} t).",t_aks:"Aks yükleri: ön aks {o} t, diğer her aks hattı {a} t ({n} dorse hattı, lastik başı {l} t). İzin belgesine uygun.",t_aksIzin:"Aks hattı yükü özel izinle taşınıyor.",t_kantarCeza:"Kantara girmeden geçtin: 5.000 ₺ ceza.",t_kantarKacti:"Kantarı atladın.",foto:"Fotoğraf modu",fCek:"Çek",fSaat:"Saat",fYuk:"Yakın",fKapat:"Kapat",fIpucu:"Sürükle: döndür · iki parmak / tekerlek: yaklaş",fKaydet:"Fotoğrafı kaydet ya da paylaş",fSure:"Kervan Yolu ile çektim",sub:"Uzun yolun ustası ol",free:"Serbest Sürüş",career:"Seferler",
@@ -1007,7 +1007,7 @@ function buildFields(){const N=MOBILE?2600:4200;const head=new THREE.InstancedMe
  for(let k=0;k<400&&oc<160;k++){const x=TX0+60+rnd()*(TX1-TX0-120),z=TZ0+60+rnd()*(TZ1-TZ0-120);const h=getH(x,z);if(h<4||getRD(x,z)<14||yardMask(x,z)>.01||siteMask(x,z)>.01||fieldAt(x,z))continue;if(world.turbines.some(p=>Math.hypot(p.x-x,p.z-z)<12))continue;const s=.8+rnd()*.5;d.position.set(x,h+3.2*s+2*s,z);d.scale.set(s*1.2,s,s*1.2);d.rotation.set(0,rnd()*6,0);d.updateMatrix();oak.setMatrixAt(oc++,d.matrix);d.position.set(x,h+1.5*s,z);d.scale.set(s,s,s);d.updateMatrix();tr.setMatrixAt(tc++,d.matrix)}
  pop.count=pc;oak.count=oc;tr.count=tc;for(const m of[pop,oak,tr]){m.castShadow=true;m.receiveShadow=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;scene.add(m)}
  // rüzgâr tulumları
- world.socks=[];for(const i of[90,300,520]){const p=sideAt(i,-9);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);scene.add(g);addCyl(.08,.1,6,6,MAT.steel,0,3,0,g);obsC(p.x,p.z,.5);
+ world.socks=[];for(const i of[90,300,520]){const p=sideAt(i,-9);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);scene.add(g);addCyl(.08,.1,6,6,MAT.steel,0,3,0,g);obsC(p.x,p.z,.5);if(window.levhaYaz)levhaYaz(g);
   const arm=new THREE.Group();arm.position.y=5.9;g.add(arm);const sk=new THREE.Group();arm.add(sk);for(let k=0;k<5;k++){const r0=.38-k*.05;const c=new THREE.Mesh(new THREE.CylinderGeometry(r0-.04,r0,.6,10,1,true),new THREE.MeshLambertMaterial({color:k%2?0xffffff:0xff5a1a,side:THREE.DoubleSide}));c.rotation.x=Math.PI/2;c.position.z=.35+k*.6;sk.add(c)}world.socks.push({arm,sk})}
  // Trakya'ya özgü tabela
  const p=sideAt(Math.round(NS*.55),7.8);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);addBox(.15,3.6,.15,MAT.steel,0,1.8,0,g);const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.8,1.35),new THREE.MeshBasicMaterial({map:signTex(L==='tr'?'Dikkat · Yan rüzgâr':'Caution · Crosswind'),side:THREE.DoubleSide}));pl.position.y=3.7;g.add(pl);obsC(p.x,p.z,.25);if(window.levhaYaz)levhaYaz(g)}
@@ -1263,7 +1263,7 @@ function yolAracKoy(o,f,off,dirS,dt,len){const p=yolPoz(f,off);const h=Math.atan
  o._eg=(o._eg===undefined)?eg:o._eg+(eg-o._eg)*Math.min(1,dt*10);o.g.position.set(p.x,o._y,p.z);o.g.rotation.set(0,h,0);return h}
 function sideAt(i,off){const a=RS[Math.max(0,i-1)],b=RS[Math.min(NS-1,i+1)];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz);tx/=l;tz/=l;return{x:RS[i].x-tz*off,z:RS[i].z+tx*off,ang:Math.atan2(tx,tz)}}
 function buildRoadside(){
- (TILED?Array.from({length:Math.max(1,Math.floor((NS-300)/1100))},(_,k)=>70+k*1100):[70,260,470,600]).forEach((i,bi)=>{const p=sideAt(i,-15);const h=getH(p.x,p.z);const g=new THREE.Group();g.position.set(p.x,h,p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);obsC(p.x,p.z,1.2);
+ (TILED?Array.from({length:Math.max(1,Math.floor((NS-300)/1100))},(_,k)=>70+k*1100):[70,260,470,600]).forEach((i,bi)=>{const p=sideAt(i,-15);const h=getH(p.x,p.z);const g=new THREE.Group();g.position.set(p.x,h,p.z);g.rotation.y=p.ang+Math.PI;scene.add(g);obsC(p.x,p.z,1.2);if(window.levhaYaz)levhaYaz(g);
   addBox(.35,6,.35,MAT.steel,-3,3,0,g);addBox(.35,6,.35,MAT.steel,3,3,0,g);addBox(9.4,4.9,.3,MAT.dark2,0,7.6,0,g);
   const c=document.createElement('canvas');c.width=512;c.height=256;const tx=new THREE.CanvasTexture(c);const m=new THREE.MeshBasicMaterial({map:tx});
   const f=new THREE.Mesh(new THREE.PlaneGeometry(9,4.5),m);f.position.set(0,7.6,-.16);f.rotation.y=Math.PI;g.add(f);const f2=f.clone();f2.position.z=.16;f2.rotation.y=0;g.add(f2);
@@ -1686,7 +1686,7 @@ function katiDunyaKur(){KD.h=new Map();KD.n=0;const skip=new Set([world.terrain,
   for(const c of o.children)yuru(c)};
  scene.updateMatrixWorld(true);for(const o of scene.children)yuru(o);return KD.n}
 const _kdP=new THREE.Vector3();
-function katiDunyaVar(x,y,z){const a=KD.h.get(Math.floor(x/KD.cs)+','+Math.floor(z/KD.cs));if(!a)return null;for(const e of a){if(e.o&&!kdGorunur(e.o))continue;_kdP.set(x,y,z).applyMatrix4(e.inv);const b=e.b;if(_kdP.x>b.min.x&&_kdP.x<b.max.x&&_kdP.y>b.min.y&&_kdP.y<b.max.y&&_kdP.z>b.min.z&&_kdP.z<b.max.z)return e}return null}
+function katiDunyaVar(x,y,z){const a=KD.h.get(Math.floor(x/KD.cs)+','+Math.floor(z/KD.cs));if(!a)return null;for(const e of a){if(e.yok||e.o&&!kdGorunur(e.o))continue;_kdP.set(x,y,z).applyMatrix4(e.inv);const b=e.b;if(_kdP.x>b.min.x&&_kdP.x<b.max.x&&_kdP.y>b.min.y&&_kdP.y<b.max.y&&_kdP.z>b.min.z&&_kdP.z<b.max.z)return e}return null}
 // Modüller kendi katı cisimlerini buraya ekler (ör. hemzemin geçitteki tren): window.KATI_EK.push(grup)
 window.KATI_EK=window.KATI_EK||[];
 // tesis zemini (akaryakıt asfaltı, kantar pedi) düz levha değil, araziye serilir: tır tekerleği (getH+0,2) ile aynı yüzeyde. Denetim: zemin-denetimi.py
@@ -2125,14 +2125,14 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/cep.js"></script>
 <script src="js/bina-model.js?v=4"></script>
 <script src="js/dunya.js?v=14"></script>
-<script src="js/otoyol.js"></script>
+<script src="js/otoyol.js?v=2"></script>
 <script src="js/acil.js?v=11"></script>
 <script src="js/surucu.js?v=7"></script>
 <script src="js/bayrak.js?v=2"></script>
 <script src="js/duvar.js?v=2"></script>
 <script src="js/yasam.js?v=4"></script>
 <script src="js/tesis.js?v=4"></script>
-<script src="js/kenar.js?v=4"></script><script src="js/supurme.js?v=3"></script><script src="js/uzun-dorse.js?v=2"></script>
+<script src="js/kenar.js?v=4"></script><script src="js/supurme.js?v=3"></script><script src="js/uzun-dorse.js?v=3"></script>
 <script src="js/korkuluk.js?v=4"></script><script src="js/sis.js?v=1"></script><script src="js/yolkenari.js?v=4"></script>
 <script src="js/grafik.js?v=2"></script>
 <script src="js/direksiyon.js?v=5"></script>
@@ -2150,7 +2150,7 @@ function fmSet(){const F=window.MrAnduvFM;if(!F)return;$('rowFM').hidden=!F.hazi
 <script src="js/gorsel.js?v=3"></script><script src="js/telsiz.js?v=3"></script><script src="js/camyagmur.js?v=1"></script><script src="js/gece.js?v=1"></script><script src="js/ses-ek.js?v=1"></script><script src="js/ses-tir.js?v=3"></script><script src="js/ufuk.js?v=1"></script><script src="js/yesil.js?v=1"></script><script src="js/bulut.js?v=1"></script><script src="js/kanatuc.js?v=1"></script>
 <script src="js/otomobil.js?v=7"></script><script src="js/direk.js?v=4"></script>
 <script src="js/firkete.js?v=2"></script>
-<script src="js/kar-koridoru.js?v=1"></script>
+<script src="js/kar-koridoru.js?v=2"></script>
 <script src="js/yogun-sis.js?v=1"></script>
 <script src="js/hava-secim.js?v=1"></script>
 <script src="js/kati.js?v=4"></script>

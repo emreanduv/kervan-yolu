@@ -71,7 +71,7 @@ function kur(root){const s0=yerSec();if(s0===null)return null;const i0=s0,i1=s0+
  /* giriş levhaları: iki uçta, gelen araca bakar */
  const lev=(i,ang)=>{for(const off of[8.6,-8.6]){const p=sideAt(i,off);const g=new THREE.Group();g.position.set(p.x,getH(p.x,p.z),p.z);g.rotation.y=p.ang+ang;root.add(g);addBox(.14,3.4,.14,MAT.steel,0,1.7,0,g);
   const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.fillStyle='#f2c21b';x.fillRect(0,0,512,256);x.strokeStyle='#111';x.lineWidth=12;x.strokeRect(8,8,496,240);x.fillStyle='#111';x.textAlign='center';x.font='800 92px "Barlow Condensed",sans-serif';x.fillText(T('kk_lev1'),256,110);x.font='600 38px "Barlow Condensed",sans-serif';x.fillText(T('kk_lev2'),256,190);
-  const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));pl.position.y=3.5;g.add(pl);if(typeof obsC==='function')obsC(p.x,p.z,.5)}};
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));pl.position.y=3.5;g.add(pl);if(typeof obsC==='function'){obsC(p.x,p.z,.5);if(window.levhaYaz)levhaYaz(g)}}};
  lev(i0-38,Math.PI);lev(i1+38,0);
  /* savrulan kar: duvar tepesinden rüzgârla uçan ince toz */
  const sm=new THREE.SpriteMaterial({map:TEX.soft,color:0xffffff,transparent:true,opacity:.0,depthWrite:false});const toz=[];for(let k=0;k<(MOBILE?10:18);k++){const s=new THREE.Sprite(sm.clone());s.scale.set(5,2,1);s.visible=false;root.add(s);toz.push({s,t:Math.random()*3,i:i0,y:0})}
